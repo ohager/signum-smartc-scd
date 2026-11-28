@@ -1,11 +1,18 @@
 import { useState, type ReactNode } from "react";
 import { useAtomValue } from "jotai";
 import { toast } from "sonner";
-import { GitBranchIcon, GitCommitHorizontalIcon, GitPullRequestArrowIcon, UnlinkIcon } from "lucide-react";
+import {
+  ExternalLinkIcon,
+  GitBranchIcon,
+  GitCommitHorizontalIcon,
+  GitPullRequestArrowIcon,
+  UnlinkIcon,
+} from "lucide-react";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
-import { DropdownMenuItem, DropdownMenuLabel } from "@/components/ui/dropdown-menu";
+import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { lockedProjectsAtom } from "@/features/assistant/state";
 import { t } from "@/i18n/runtime";
+import { linkLocation, linkWebUrl } from "@/lib/git-sync/link-location";
 import { CommitDialog } from "./commit-dialog";
 import { toastGitError } from "./git-error-toast";
 import { useGitSync, useRepoLink } from "./git-sync-context";
@@ -43,6 +50,16 @@ export function useProjectGit(projectId: string): { items: ReactNode; dialogs: R
 
   const items = link ? (
     <>
+      <DropdownMenuSeparator />
+      <DropdownMenuLabel className="max-w-[190px] whitespace-normal break-words font-mono text-[11px] font-normal text-muted-foreground">
+        {linkLocation(link)}
+      </DropdownMenuLabel>
+      <DropdownMenuItem asChild>
+        <a href={linkWebUrl(link)} target="_blank" rel="noopener noreferrer">
+          <ExternalLinkIcon className="h-4 w-4" />
+          {t("project.git.menu.openOnGithub")}
+        </a>
+      </DropdownMenuItem>
       <DropdownMenuItem disabled={locked || busy} onClick={() => void pull()}>
         <GitPullRequestArrowIcon className="h-4 w-4" />
         {t("project.git.menu.pull")}
@@ -59,6 +76,7 @@ export function useProjectGit(projectId: string): { items: ReactNode; dialogs: R
         {t("project.git.menu.unlink")}
       </DropdownMenuItem>
       {lockNote}
+      <DropdownMenuSeparator />
     </>
   ) : (
     <>
