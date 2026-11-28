@@ -1,6 +1,6 @@
 import { useTheme } from "next-themes";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
-import { climateById, DEFAULT_CLIMATE } from "@/theme/climates";
+import { climateById, DEFAULT_CLIMATE } from "@smartc-studio/climates";
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme } = useTheme();

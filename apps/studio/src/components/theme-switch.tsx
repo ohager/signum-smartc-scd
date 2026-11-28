@@ -1,5 +1,5 @@
 import { useTheme } from "next-themes";
-import { CLIMATES } from "@/theme/climates";
+import { CLIMATES } from "@smartc-studio/climates";
 import {
   Tooltip,
   TooltipContent,

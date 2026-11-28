@@ -1,5 +1,5 @@
 import { useTheme } from "next-themes";
-import { DEFAULT_CLIMATE, climateById } from "./climates";
+import { DEFAULT_CLIMATE, climateById } from "@smartc-studio/climates";
 import { asmThemeName, jsonThemeName, smartcThemeName } from "./monaco-themes";
 
 /**

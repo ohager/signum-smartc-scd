@@ -1,0 +1,12 @@
+{
+  "name": "@smartc-studio/climates",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "main": "src/climates.ts",
+  "exports": {
+    ".": "./src/climates.ts",
+    "./climates.css": "./climates.css"
+  }
+}
