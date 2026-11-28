@@ -1,8 +1,7 @@
 import type { ToolArgs } from "@smartc-studio/assistant-protocol";
-import { isContractFile } from "@/features/project/contract";
 import { AssistantFailure } from "./errors";
 import { isWritableName, pathSegments, resolveFolderPath, resolveProject, type WorkspaceFs } from "./paths";
-import type { ToolOutput, Touched } from "./workspace-tools";
+import { fileTypeFor, type ToolOutput, type Touched } from "./workspace-tools";
 
 function refused(message: string, hint?: string): never {
   throw new AssistantFailure("path_not_allowed", message, hint);
@@ -92,15 +91,21 @@ export function createFsTools(fs: WorkspaceFs) {
         refused(`${args.from} cannot be moved into itself.`);
       }
       if (kind === "file") {
+        if (!isWritableName(src.name)) {
+          refused(`"${src.name}" is generated and cannot be moved or renamed on its own.`, "Move the folder that holds it instead.");
+        }
+        // The type picks the editor and the checks (a scenario is validated), so a rename must keep it.
+        if (fileTypeFor(src.name) !== fileTypeFor(dst.name)) {
+          refused(
+            `Renaming "${src.name}" to "${dst.name}" would change the file type.`,
+            "Create the new file with write_file and remove the old one with delete_file.",
+          );
+        }
         if (!isWritableName(dst.name)) {
           refused(
             `"${dst.name}" is not a writable file type.`,
             "Writable files end in .smart.c, .test.ts, .ts, .scenario.json, .labels.json, .inspect.json or .md.",
           );
-        }
-        if (isContractFile(dst.name) && !isContractFile(src.name)) {
-          const contracts = fs.listFilesRecursive(projectId).filter((f) => isContractFile(f.name));
-          if (contracts.length > 0) refused(`A project holds one contract; ${contracts[0]!.path} is already there.`);
         }
       }
 

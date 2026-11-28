@@ -203,8 +203,15 @@ export function createToolRegistry(deps: ToolRegistryDeps): { call(tool: string,
       if (!def) return failure("protocol_mismatch", `Unknown tool "${toolName}".`);
       const tool = def.name;
       const callId = String(nextCallId++);
-      const raw = (args ?? {}) as { path?: unknown; project?: unknown };
-      const target = typeof raw.path === "string" ? raw.path : typeof raw.project === "string" ? raw.project : null;
+      const raw = (args ?? {}) as { path?: unknown; project?: unknown; from?: unknown; to?: unknown };
+      const target =
+        typeof raw.path === "string"
+          ? raw.path
+          : typeof raw.from === "string" && typeof raw.to === "string"
+            ? `${raw.from} → ${raw.to}`
+            : typeof raw.project === "string"
+              ? raw.project
+              : null;
 
       let projectId: string | null = null;
       let outcome: ToolOutcome;

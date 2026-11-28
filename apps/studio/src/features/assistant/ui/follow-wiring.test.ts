@@ -124,3 +124,22 @@ describe("wireFollow", () => {
     expect(log.baselines.at(-1)).toEqual({ p1: CP });
   });
 });
+
+describe("wireFollow and moves", () => {
+  it("treats a moved file as renamed: the diff compares with its old path and the baseline follows it", async () => {
+    const old: CheckpointFile[] = [{ relPath: "lib/a.smart.c", type: "smartc", content: "l1\nl2\nl3" }];
+    const { w, log, settle } = setup({ store: { get: async () => ({ files: old }) as never } });
+    await settle();
+    w.onCallStarted!({ callId: "9", tool: "move_path", projectId: "p1", target: "/p/lib → /p/src", at: 0 });
+    w.onCallEnded!({
+      callId: "9",
+      outcome: { ok: true, data: { from: "/p/lib", to: "/p/src", kind: "folder", moved: ["/p/src/a.smart.c"] } },
+      touched: [{ fileId: "f1", projectId: "p1" }],
+      at: 0,
+    });
+    await settle();
+    expect((log.reveals[0] as unknown[])[2]).toEqual([{ from: 2, to: 2 }, { from: 4, to: 4 }]);
+    const last = log.baselines.at(-1) as Record<string, CheckpointFile[]>;
+    expect(last.p1!.map((f) => f.relPath)).toEqual(["src/a.smart.c"]);
+  });
+});

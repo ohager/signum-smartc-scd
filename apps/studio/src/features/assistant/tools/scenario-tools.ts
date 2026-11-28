@@ -10,13 +10,22 @@ import { checkScenarioText, isScenarioName } from "./scenario-check";
 
 export const MAX_MEMORY_VARS = 200;
 export const MAX_LEDGER_TXS = 200;
+export const MAX_REPORTED_BLOCKS = 200;
+export const MAX_EMITTED_TXS = 50;
+/* A far-off block (a timelock) is fine; a typo like block 100000000 must not hang the tab. */
+export const MAX_RUN_BLOCKS = 1000;
+/* About five blocks at the simulator's per-block limit: enough for real contracts, bounded for loops. */
+export const MAX_TOTAL_STEPS = 5_000_000;
 const DEFAULT_EXTRA_BLOCKS = 1;
+const DEFAULT_BLOCK_STEP_LIMIT = 1_000_000;
 
 export interface ScenarioToolDeps {
   fs: WorkspaceFs;
   /* A fresh engine per run, so a run never shares state with the debugger. */
   createEngine: () => SimulatorEngine;
   compile: (source: string) => CompileError[] | null;
+  /** The engine's per-block step limit; reaching it means the contract loops. */
+  blockStepLimit?: number;
 }
 
 export interface ScenarioBlock {
@@ -72,29 +81,36 @@ export function createScenarioTools(deps: ScenarioToolDeps) {
 
       // applyScenario has already forged block 1; each later block is forged after the previous one ran.
       const lastTxBlock = scenario.transactions.reduce((max, tx) => Math.max(max, tx.block), 1);
-      const lastBlock = lastTxBlock + (args.extraBlocks ?? DEFAULT_EXTRA_BLOCKS);
+      const wanted = lastTxBlock + (args.extraBlocks ?? DEFAULT_EXTRA_BLOCKS);
+      const lastBlock = Math.min(wanted, MAX_RUN_BLOCKS);
+      const blockLimit = deps.blockStepLimit ?? DEFAULT_BLOCK_STEP_LIMIT;
+      let truncated = wanted > lastBlock;
+      let totalSteps = 0;
       const blocks: ScenarioBlock[] = [];
       for (let block = 1; block <= lastBlock; block++) {
         if (block > 1) engine.forgeNextBlock();
         const s = engine.continue();
-        const entry: ScenarioBlock = { block, status: s.status, balance: s.balance, steps: s.steps, emittedTx: s.emittedTx };
+        const steps = engine.blockSteps();
+        totalSteps += steps;
+        const entry: ScenarioBlock = { block, status: s.status, balance: s.balance, steps, emittedTx: s.emittedTx.slice(0, MAX_EMITTED_TXS) };
+        if (s.emittedTx.length > MAX_EMITTED_TXS) truncated = true;
         if (s.error) entry.error = s.error;
-        /*
-         * continue() runs synchronously until the contract halts; the simulator's fee
-         * accounting ends runaway loops. A contract still running afterwards hit that limit.
-         */
-        if (s.status === "running") {
+        if (steps >= blockLimit) {
           entry.status = "error";
-          entry.error = "The contract did not finish the block (step limit reached).";
+          entry.error = `The contract hit the per-block step limit (${blockLimit} steps); it probably loops forever.`;
+        } else if (totalSteps > MAX_TOTAL_STEPS) {
+          entry.status = "error";
+          entry.error = `The run exceeded the step limit of ${MAX_TOTAL_STEPS} steps in total.`;
         }
-        blocks.push(entry);
+        if (blocks.length < MAX_REPORTED_BLOCKS) blocks.push(entry);
+        else truncated = true;
         if (entry.status === "error") break;
       }
 
       const end = engine.getState();
       const vars = Object.entries(end.memory);
       const ledger = engine.getLedger();
-      const truncated = vars.length > MAX_MEMORY_VARS || ledger.transactions.length > MAX_LEDGER_TXS;
+      truncated ||= vars.length > MAX_MEMORY_VARS || ledger.transactions.length > MAX_LEDGER_TXS;
       return {
         result: {
           ok: true,

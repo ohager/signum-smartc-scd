@@ -147,7 +147,22 @@ describe("move_path", () => {
     const lib = await fs.createFolder(p, "lib");
     await fs.addFile(lib, "other.ts", "ts", "y");
     const e = await failure(tools.move_path({ from: "/p/lib/other.ts", to: "/p/lib/other.smart.c" }));
+    // Only a type change can add a contract, and move_path never changes a file's type.
     expect(e.code).toBe("path_not_allowed");
-    expect(e.message).toContain("one contract");
+    expect(fs.getFileIdByPath("/p/lib/other.smart.c")).toBeNull();
+  });
+});
+
+describe("move_path and file types", () => {
+  it("refuses a rename that changes the file type", async () => {
+    await fs.addFile(p, "draft.md", "doc", "x");
+    const e = await failure(tools.move_path({ from: "/p/draft.md", to: "/p/flow.scenario.json" }));
+    expect(e.code).toBe("path_not_allowed");
+    expect(e.hint).toContain("write_file");
+  });
+
+  it("refuses to move or rename a generated file on its own", async () => {
+    await fs.addFile(p, "x.asm", "asm", "x");
+    expect((await failure(tools.move_path({ from: "/p/x.asm", to: "/p/x.md" }))).code).toBe("path_not_allowed");
   });
 });

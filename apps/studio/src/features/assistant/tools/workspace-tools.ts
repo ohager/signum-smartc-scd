@@ -45,7 +45,7 @@ function lineCount(text: string): number {
   return text.endsWith("\n") ? n - 1 : n;
 }
 
-function fileTypeFor(name: string): string {
+export function fileTypeFor(name: string): string {
   if (name.toLowerCase().endsWith(".md")) return FileTypes.Doc;
   return acceptedFileType(name) ?? FileTypes.Doc;
 }

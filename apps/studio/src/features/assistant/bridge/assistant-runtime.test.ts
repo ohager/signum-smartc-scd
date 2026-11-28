@@ -184,4 +184,23 @@ describe("git tools in the runtime", () => {
     expect((await fs.loadFile<string>(bId)).content).toBe("b");
     expect(links.get(projectId)!.baseCommit).toBe(baseBefore);
   });
+
+  it("restoring a round without a pull leaves a link the user made afterwards alone", async () => {
+    let links!: RepoLinks;
+    const { runtime, relay, fs, p } = await setup(async ({ storage }) => {
+      links = new RepoLinks(storage);
+    });
+    const sync = { isLinked: (id: string) => links.get(id) !== null } as never;
+    runtime.attachGit({ sync, links, confirmPush: async () => null });
+    const rounds: string[] = [];
+    runtime.events.subscribe({ onRoundStarted: (e) => rounds.push(e.roundId) });
+    expect((await relay.call("write_file", { path: "/p/a.ts", content: "two" })).ok).toBe(true);
+
+    const link = { provider: "github", owner: "o", repo: "r", branch: "main", path: "", marker: { format: 1 }, baseCommit: "c1", baseFiles: {} } as never;
+    links.set(p, link);
+    const plan = await runtime.restoreRound(rounds[0]!);
+    await plan.confirm();
+    expect((await fs.loadFile<string>(fs.getFileIdByPath("/p/a.ts")!)).content).toBe("one");
+    expect(links.get(p)).toEqual(link);
+  });
 });

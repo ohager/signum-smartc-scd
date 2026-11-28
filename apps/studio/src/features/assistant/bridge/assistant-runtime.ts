@@ -12,7 +12,7 @@ import { compileErrors } from "../tools/build-tools";
 import { createScenarioTools } from "../tools/scenario-tools";
 import { createGitTools, type GitToolDeps } from "../tools/git-tools";
 import type { CheckpointLinks } from "../rounds/checkpoints";
-import { ScSimulatorEngine } from "@/features/simulator/engine/simulator-engine";
+import { BLOCK_STEP_LIMIT, ScSimulatorEngine } from "@/features/simulator/engine/simulator-engine";
 import type { SimulatorEngine } from "@/features/simulator/engine/engine.types";
 import { loadRoundDiff, restoreRound, undoRestore } from "../activity/restore-round";
 import { AssistantConnection } from "./connection";
@@ -90,7 +90,6 @@ export function createAssistantRuntime(deps: AssistantRuntimeDeps) {
         files: await captureProject(deps.fs, projectId),
         folders: captureFolders(deps.fs, projectId),
       };
-      if (git) cp.link = git.links.get(projectId);
       await deps.checkpointStore.put(cp);
       await deps.checkpointStore.prune(projectId, MAX_CHECKPOINTS);
       return cp;
@@ -109,6 +108,20 @@ export function createAssistantRuntime(deps: AssistantRuntimeDeps) {
     },
   });
 
+  /*
+   * Spec §7: only a round in which the agent pulls restores the GitHub link, and it
+   * restores the link as it was before the round's first pull. Other rounds leave links
+   * alone, so a restore never unlinks or rewinds a link the user changed later.
+   */
+  async function rememberLinkBeforePull(projectId: string): Promise<void> {
+    const round = rounds.active(projectId);
+    const ref = round ? roundCheckpoints.get(round.roundId) : undefined;
+    if (!ref || !git) return;
+    const cp = await deps.checkpointStore.get(ref.checkpointId);
+    if (!cp || cp.link !== undefined) return;
+    await deps.checkpointStore.put({ ...cp, link: git.links.get(projectId) });
+  }
+
   const rounds = new RoundTracker({ idleMs: deps.idleMs ?? IDLE_MS, clock: deps.clock, hooks });
 
   const workspace = createWorkspaceTools(deps.fs);
@@ -126,11 +139,12 @@ export function createAssistantRuntime(deps: AssistantRuntimeDeps) {
       test,
       editor: deps.editor,
       fsOps: createFsTools(deps.fs),
-      git: createGitTools(deps.fs, () => git),
+      git: createGitTools(deps.fs, () => git, { beforePull: rememberLinkBeforePull }),
       scenario: createScenarioTools({
         fs: deps.fs,
         createEngine: deps.tools.createEngine ?? (() => new ScSimulatorEngine()),
         compile: compileErrors,
+        blockStepLimit: BLOCK_STEP_LIMIT,
       }),
     }),
     rounds,

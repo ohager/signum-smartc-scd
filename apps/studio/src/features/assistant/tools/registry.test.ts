@@ -301,6 +301,14 @@ describe("createToolRegistry", () => {
   });
 });
 
+describe("move_path in the feed", () => {
+  it("reports from → to as the call's target", async () => {
+    const h = harness();
+    await h.registry.call("move_path", { from: "/p/a.ts", to: "/p/b.ts" });
+    expect(h.events.started.at(-1)!.target).toBe("/p/a.ts → /p/b.ts");
+  });
+});
+
 describe("composeHandlers / asHandler", () => {
   it("asHandler wraps a plain result", async () => {
     expect(await asHandler(async (a: { x: number }) => a.x + 1)({ x: 1 })).toEqual({ result: 2 });

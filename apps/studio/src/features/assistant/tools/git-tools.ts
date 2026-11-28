@@ -45,7 +45,13 @@ export function mapGitError(e: unknown): AssistantFailure {
   return new AssistantFailure("internal", e instanceof Error ? e.message : String(e));
 }
 
-export function createGitTools(fs: WorkspaceFs, getDeps: () => GitToolDeps | null, opts: { pushDeadlineMs?: number } = {}) {
+export interface GitToolOptions {
+  pushDeadlineMs?: number;
+  /** Runs right before a pull changes the project, so the round can remember the link to restore. */
+  beforePull?: (projectId: string) => Promise<void>;
+}
+
+export function createGitTools(fs: WorkspaceFs, getDeps: () => GitToolDeps | null, opts: GitToolOptions = {}) {
   const deadlineMs = opts.pushDeadlineMs ?? PUSH_DEADLINE_MS;
 
   function wired(): GitToolDeps {
@@ -103,6 +109,7 @@ export function createGitTools(fs: WorkspaceFs, getDeps: () => GitToolDeps | nul
           const paths = prepared.conflicts.map((c) => c.relPath).sort();
           throw new AssistantFailure("git_conflicts", `Conflicts with GitHub in: ${paths.join(", ")}.`);
         }
+        await opts.beforePull?.(projectId);
         const { written, deleted } = await deps.sync.applyPull(prepared, {}, ASSISTANT);
         const projectPath = fs.getFolder(projectId).path;
         const touched: Touched[] = written

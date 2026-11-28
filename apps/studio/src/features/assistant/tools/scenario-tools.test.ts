@@ -1,10 +1,9 @@
 import { describe, it, expect, beforeEach } from "bun:test";
-import { createScenarioTools } from "./scenario-tools";
+import { createScenarioTools, MAX_REPORTED_BLOCKS } from "./scenario-tools";
 import { compileErrors } from "./build-tools";
 import { AssistantFailure } from "./errors";
 import { createTestFs } from "./test-fs";
 import { ScSimulatorEngine } from "@/features/simulator/engine/simulator-engine";
-import type { DebugState, SimulatorEngine } from "@/features/simulator/engine/engine.types";
 import type { FileSystem } from "@/lib/file-system/file-system";
 
 const SUMMER = `#pragma maxAuxVars 3
@@ -59,6 +58,7 @@ describe("run_scenario", () => {
     expect(r.final.memory.total).toBe(String(5_0000_0000 - 1000 + 3_0000_0000 - 1000));
     expect(r.ledger.transactions.map((t) => t.amount)).toEqual(["500000000", "300000000"]);
     expect(r.truncated).toBe(false);
+    expect(r.blocks[0]!.steps).toBeGreaterThan(0);
   });
 
   it("honours extraBlocks", async () => {
@@ -91,23 +91,32 @@ describe("run_scenario edge cases", () => {
     expect((await failure(tools.run_scenario({ path: "/p/two.scenario.json" }))).code).toBe("file_not_found");
   });
 
-  it("ends the run with an error when the contract does not finish its block", async () => {
-    await fs.addFile(p, "c.smart.c", "smartc", SUMMER);
-    await fs.addFile(p, "two.scenario.json", "scenario", SCENARIO);
-    const state = { status: "running", memory: {}, balance: "0", steps: 0, emittedTx: [] } as unknown as DebugState;
-    const stuck = {
-      load() {},
-      applyScenario() {},
-      continue: () => state,
-      forgeNextBlock: () => state,
-      getState: () => state,
-      getLedger: () => ({ currentBlock: 1, accounts: [], transactions: [] }),
-    } as unknown as SimulatorEngine;
-    const t = createScenarioTools({ fs, createEngine: () => stuck, compile: () => null });
-    const r = (await t.run_scenario({ path: "/p/two.scenario.json" })).result;
+  it("stops a contract that loops forever at the per-block step limit", async () => {
+    await fs.addFile(p, "loop.smart.c", "smartc", "#pragma maxAuxVars 1\nlong a;\nvoid main() { while (true) { a++; } }");
+    await fs.addFile(
+      p,
+      "rich.scenario.json",
+      "scenario",
+      '{ "version": 2, "creator": "555", "accounts": [{ "id": "1001", "balance": "1000000_0000_0000" }], "transactions": [{ "block": 1, "sender": "1001", "amount": "100000_0000_0000" }] }',
+    );
+    const r = (await tools.run_scenario({ path: "/p/rich.scenario.json", extraBlocks: 100 })).result;
     if (!r.ok) throw new Error("expected a run");
     expect(r.blocks).toHaveLength(1);
     expect(r.blocks[0]!.status).toBe("error");
     expect(r.blocks[0]!.error).toContain("step limit");
+  });
+
+  it("caps the blocks it runs and reports, and says so", async () => {
+    await fs.addFile(p, "c.smart.c", "smartc", SUMMER);
+    await fs.addFile(
+      p,
+      "far.scenario.json",
+      "scenario",
+      '{ "version": 2, "creator": "555", "accounts": [{ "id": "1001", "balance": "100_0000_0000" }], "transactions": [{ "block": 5000, "sender": "1001", "amount": "1_0000_0000" }] }',
+    );
+    const r = (await tools.run_scenario({ path: "/p/far.scenario.json" })).result;
+    if (!r.ok) throw new Error("expected a run");
+    expect(r.truncated).toBe(true);
+    expect(r.blocks.length).toBe(MAX_REPORTED_BLOCKS);
   });
 });

@@ -207,7 +207,8 @@ export async function restoreWithUndo(
     files: await captureProject(deps.fs, projectId),
     folders: captureFolders(deps.fs, projectId),
   };
-  if (deps.links) undo.link = deps.links.get(projectId);
+  // The undo puts the link back only if this restore changes it.
+  if (deps.links && target.link !== undefined) undo.link = deps.links.get(projectId);
   await deps.store.put(undo);
   await restoreProject(deps.fs, projectId, target.files, target.folders);
   if (deps.links && target.link !== undefined) {

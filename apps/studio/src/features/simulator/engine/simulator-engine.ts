@@ -5,6 +5,9 @@ import { toEngineTxs } from "../scenario/to-engine-txs";
 
 type ContractDump = ReturnType<CONTRACT["dumpContractData"]>;
 
+/** The simulator's per-block step limit; a contract that reaches it is frozen until the next block. */
+export const BLOCK_STEP_LIMIT = Number(Constants.maxStepsEachBlock);
+
 /** Real engine adapter driving deleterium's `smartc-signum-simulator` (SimNode). */
 export class ScSimulatorEngine implements SimulatorEngine {
   private node: SimNode | null = null;
@@ -120,6 +123,12 @@ export class ScSimulatorEngine implements SimulatorEngine {
   reset(): DebugState {
     this.init();
     return this.getState();
+  }
+
+  /* `continue()` does not count steps; the execution fee of the current block does. */
+  blockSteps(): number {
+    const d = this.dump();
+    return d ? Number(d.executionFee / Constants.stepfee) : 0;
   }
 
   getAssembly(): string {
