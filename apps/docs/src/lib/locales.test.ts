@@ -138,6 +138,12 @@ describe.each(TRANSLATED_LOCALES.map((l) => [l.dir] as const))("docs in %s", (di
       it.if(exists)("keeps the frontmatter fields", () => {
         expect(frontmatterKeys(tr)).toEqual(frontmatterKeys(en));
       });
+
+      it.if(exists)("has frontmatter Astro can parse", () => {
+        // An unquoted `: ` inside a translated description breaks the build.
+        const fm = tr.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
+        expect(() => Bun.YAML.parse(fm)).not.toThrow();
+      });
     });
   }
 });

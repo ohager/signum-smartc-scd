@@ -1,0 +1,54 @@
+---
+title: Документация SmartC Studio
+description: Создавайте, тестируйте, симулируйте и разворачивайте смарт-контракты Signum прямо в браузере.
+template: splash
+hero:
+  tagline: Создавайте, тестируйте, симулируйте и разворачивайте смарт-контракты Signum — в браузере, без установки.
+  actions:
+    - text: Ваш первый контракт за 15 минут
+      link: /ru/quick-start/
+      icon: right-arrow
+    - text: Открыть SmartC Studio
+      link: https://smartc-studio.signum-network.dev
+      icon: external
+      variant: minimal
+---
+
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+## С чего вы начинаете?
+
+Выберите подходящий старт. Все приходят к одному и тому же быстрому старту.
+
+<CardGrid>
+  <LinkCard
+    title="Я знаю Signum"
+    description="У вас есть аккаунт, вы знакомы с SIGNA и Testnet. Переходите сразу к созданию первого контракта."
+    href="/ru/quick-start/"
+  />
+  <LinkCard
+    title="Я разработчик, но с Signum не знаком"
+    description="Вы умеете программировать, возможно, на Solidity или JavaScript. Сначала узнайте, чем контракты Signum отличаются."
+    href="/ru/start-here/concepts/"
+  />
+  <LinkCard
+    title="Я новичок во всём этом"
+    description="Знание блокчейна не требуется. Начните с того, что такое смарт-контракт, простыми словами."
+    href="/ru/start-here/what-is-a-smart-contract/"
+  />
+</CardGrid>
+
+## Что здесь есть
+
+<CardGrid>
+  <LinkCard
+    title="Руководства"
+    description="По странице на каждую часть Studio: проекты, написание кода, тесты, симуляция, развертывание, ИИ-ассистент и синхронизация с GitHub."
+    href="/ru/guides/projects-and-files/"
+  />
+  <LinkCard
+    title="Справочник"
+    description="Сочетания клавиш, типы файлов, глоссарий и ответы на частые вопросы."
+    href="/ru/reference/faq/"
+  />
+</CardGrid>
