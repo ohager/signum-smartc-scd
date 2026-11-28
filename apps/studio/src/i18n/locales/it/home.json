@@ -30,29 +30,6 @@
       "blurb": "Connetti il tuo wallet e pubblica sulla Testnet o sulla Mainnet di Signum."
     }
   },
-  "learn": {
-    "heading": "Impara",
-    "smartc-repo": {
-      "title": "Linguaggio e compilatore SmartC",
-      "blurb": "Riferimento della sintassi, funzioni integrate e il compilatore stesso."
-    },
-    "signum-docs": {
-      "title": "Documentazione di Signum",
-      "blurb": "Come funzionano la rete Signum, gli account e le transazioni."
-    },
-    "signum-network": {
-      "title": "Rete Signum",
-      "blurb": "Il progetto, il suo ecosistema e la sua community."
-    },
-    "docs": {
-      "title": "Documentazione di SmartC Studio",
-      "blurb": "Guide per ogni parte dello Studio, dal primo contratto alla distribuzione."
-    },
-    "quick-start": {
-      "title": "Guida rapida",
-      "blurb": "Il tuo primo contratto in 15 minuti: scrivi, testa, simula, distribuisci."
-    }
-  },
   "continue": {
     "heading": "Riprendi da dove avevi lasciato",
     "justNow": "proprio ora",

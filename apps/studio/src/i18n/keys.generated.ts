@@ -96,17 +96,6 @@ export type MessageParams = {
   "home.howItWorks.simulate.blurb": undefined;
   "home.howItWorks.deploy.title": undefined;
   "home.howItWorks.deploy.blurb": undefined;
-  "home.learn.heading": undefined;
-  "home.learn.smartc-repo.title": undefined;
-  "home.learn.smartc-repo.blurb": undefined;
-  "home.learn.signum-docs.title": undefined;
-  "home.learn.signum-docs.blurb": undefined;
-  "home.learn.signum-network.title": undefined;
-  "home.learn.signum-network.blurb": undefined;
-  "home.learn.docs.title": undefined;
-  "home.learn.docs.blurb": undefined;
-  "home.learn.quick-start.title": undefined;
-  "home.learn.quick-start.blurb": undefined;
   "home.continue.heading": undefined;
   "home.continue.justNow": undefined;
   "home.continue.minutesAgo": { minutes: string | number };

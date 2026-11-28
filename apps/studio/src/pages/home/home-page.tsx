@@ -6,7 +6,6 @@ import { HomeFooter } from "@/features/home/docs-entry";
 import { HowItWorks } from "@/features/home/how-it-works";
 import { ContinueList } from "@/features/home/continue-list";
 import { ProjectGrid } from "@/features/home/project-grid";
-import { LearnRail } from "@/features/home/learn-rail";
 import { SmallScreenNotice } from "@/features/home/small-screen-notice";
 import { useRecentFiles } from "@/hooks/use-recent-files";
 import { acceptedFileType } from "@/features/project/filetype-icons";
@@ -77,13 +76,10 @@ export function HomePage() {
           onImportGitHubClick={() => setIsGitHubImportOpen(true)}
         />
 
-        <div className="flex flex-col lg:flex-row">
-          <div className="min-w-0 flex-1">
-            {!isEmptyWorkspace && <ContinueList recents={recents} />}
-            {!isEmptyWorkspace && <ProjectGrid projects={projects} />}
-            <HowItWorks />
-          </div>
-          <LearnRail />
+        <div className="min-w-0 flex-1">
+          {!isEmptyWorkspace && <ContinueList recents={recents} />}
+          {!isEmptyWorkspace && <ProjectGrid projects={projects} />}
+          <HowItWorks />
         </div>
         <HomeFooter />
       </PageContent>

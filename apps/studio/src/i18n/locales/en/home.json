@@ -30,29 +30,6 @@
       "blurb": "Connect your wallet and publish to Signum testnet or mainnet."
     }
   },
-  "learn": {
-    "heading": "Learn",
-    "smartc-repo": {
-      "title": "SmartC language & compiler",
-      "blurb": "Syntax reference, built-in functions and the compiler itself."
-    },
-    "signum-docs": {
-      "title": "Signum documentation",
-      "blurb": "How the Signum network, accounts and transactions work."
-    },
-    "signum-network": {
-      "title": "Signum network",
-      "blurb": "The project, its ecosystem and community."
-    },
-    "docs": {
-      "title": "SmartC Studio docs",
-      "blurb": "Guides for every part of the Studio, from your first contract to deployment."
-    },
-    "quick-start": {
-      "title": "Quick start",
-      "blurb": "Your first contract in 15 minutes: write, test, simulate, deploy."
-    }
-  },
   "continue": {
     "heading": "Continue where you left off",
     "justNow": "just now",

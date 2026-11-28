@@ -64,6 +64,7 @@ export default defineConfig({
             { slug: "reference/file-types" },
             { slug: "reference/glossary" },
             { slug: "reference/faq" },
+            { slug: "reference/resources" },
             { slug: "privacy" },
           ],
         },

@@ -34,7 +34,6 @@ by a host, and some features talk to services you choose. These are all of them:
 | **Signum nodes** | when you connect a wallet, deploy, inspect a contract or check deployments | the requests for that: your account id, contract ids, transactions. Which node is up to you: the one your wallet uses, a default public node (`europe.signum.network`, `europe3.testnet.signum.network`), your own, or the [Sandbox](/guides/sandbox/) on your computer. |
 | **GitHub** (`api.github.com`) | only if you use GitHub sync | your token and the repository content you push or pull. |
 | **The AI assistant relay** | only if you connect the [AI assistant](/guides/ai-assistant/) | it runs on your own computer (`127.0.0.1`); what it sends on is up to the AI tool you connect to it. |
-| **YouTube** (`img.youtube.com`) | only if the Studio's home page lists videos | your IP address, when the video thumbnails load. Playing a video opens YouTube itself. |
 
 Fonts are bundled with the Studio and the docs, so no font service sees your visit.
 Links to other sites (the block explorer, GitHub, Signum's documentation) only take
