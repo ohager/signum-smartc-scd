@@ -4,6 +4,7 @@ import { SimulatorTestbed, asHexMessage, type TransactionObj } from "signum-smar
 import { FileTypes } from "./filetype-icons";
 import { validateScenario } from "@/features/simulator/scenario/scenario-io";
 import { EXAMPLE_ENTRY, EXAMPLE_FILES } from "./example-project";
+import { lintContract } from "@/features/analysis/lint/lint";
 
 const file = (name: string) =>
   EXAMPLE_FILES.find((f) => f.name === name)!.content;
@@ -56,6 +57,12 @@ describe("the Tip Jar example", () => {
     expect(() =>
       new SmartC({ language: "C", sourceCode: contract() }).compile(),
     ).not.toThrow();
+  });
+
+  it("is lint clean, as the quick start promises (this includes the gas check)", () => {
+    const result = lintContract(contract());
+    expect(result.compiled).toBe(true);
+    expect(result.findings).toEqual([]);
   });
 
   it("asks for the activation amount its tests and scenario use", () => {

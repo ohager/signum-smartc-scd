@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { existsSync, readFileSync } from "fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "fs";
 import path from "path";
 import {
   DOCS_ANCHORS,
@@ -81,6 +81,26 @@ describe("links into apps/docs", () => {
           anchor,
           found: true,
         });
+    }
+  });
+});
+
+describe("links from the Studio", () => {
+  /** Every Studio source file except tests and this module itself. */
+  function sources(dir: string): string[] {
+    return readdirSync(dir).flatMap((name) => {
+      const full = path.join(dir, name);
+      if (statSync(full).isDirectory()) return sources(full);
+      return /\.tsx?$/.test(name) && !/\.test\.tsx?$/.test(name) && !full.endsWith("docs-links.ts")
+        ? [full]
+        : [];
+    });
+  }
+  const studio = sources(path.resolve(import.meta.dir, "..")).map((f) => readFileSync(f, "utf8")).join("\n");
+
+  it("uses every page it lists, so the list is the Studio's real entry points", () => {
+    for (const page of DOCS_PAGES) {
+      expect({ page, linked: studio.includes(`"${page}"`) }).toEqual({ page, linked: true });
     }
   });
 });

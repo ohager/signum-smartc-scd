@@ -47,6 +47,11 @@ describe("ClimateProvider", () => {
     expect(script).toMatch(/define:vars=\{\{[^}]*ids: CLIMATE_IDS/);
   });
 
+  it("drops ?climate= from the address once applied, so a reload keeps the reader's own choice", () => {
+    expect(script).toContain('searchParams.delete("climate")');
+    expect(script).toContain("history.replaceState");
+  });
+
   it("stores under the same key as the picker", () => {
     expect(script).toMatch(/import \{[^}]*STORAGE_KEY[^}]*\} from "\.\.\/lib\/climate"/);
     expect(script).toContain("key: STORAGE_KEY");

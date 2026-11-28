@@ -16,9 +16,15 @@ On a Mac, <kbd>Ctrl</kbd> is <kbd>⌘</kbd>, <kbd>Shift</kbd> is <kbd>⇧</kbd> 
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>   | Compile the contract (SmartC editor)      |
 
 The editors are built on Monaco, the editor of VS Code, so its usual shortcuts work
-too: <kbd>Ctrl</kbd>+<kbd>F</kbd> to find, <kbd>Ctrl</kbd>+<kbd>H</kbd> to replace,
-<kbd>Ctrl</kbd>+<kbd>/</kbd> to comment a line, <kbd>Ctrl</kbd>+<kbd>Space</kbd> for
-suggestions, <kbd>F1</kbd> for the command palette.
+too. These differ on a Mac beyond swapping <kbd>Ctrl</kbd> for <kbd>⌘</kbd>:
+
+| Action          | Windows/Linux                     | Mac                                  |
+| --------------- | --------------------------------- | ------------------------------------ |
+| Find            | <kbd>Ctrl</kbd>+<kbd>F</kbd>      | <kbd>⌘</kbd><kbd>F</kbd>             |
+| Replace         | <kbd>Ctrl</kbd>+<kbd>H</kbd>      | <kbd>⌥</kbd><kbd>⌘</kbd><kbd>F</kbd> |
+| Comment a line  | <kbd>Ctrl</kbd>+<kbd>/</kbd>      | <kbd>⌘</kbd><kbd>/</kbd>             |
+| Suggestions     | <kbd>Ctrl</kbd>+<kbd>Space</kbd>  | <kbd>⌃</kbd><kbd>Space</kbd> (Control, not Command) |
+| Command palette | <kbd>F1</kbd>                     | <kbd>F1</kbd>                        |
 
 ## Everywhere
 

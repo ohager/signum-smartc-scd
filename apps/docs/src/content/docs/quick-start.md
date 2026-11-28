@@ -30,7 +30,7 @@ You can do the first three steps without any wallet at all.
 
 1. Open [SmartC Studio](https://smartc-studio.signum-network.dev).
 2. Click **New Project**. As **Project Type**, choose **Start with an example (Tip
-   Jar)**, give the project a name and click **Create**.
+   Jar)**, give the project a name of at least 4 characters and click **Create**.
 
    The Studio creates four files and opens the contract, `tip-jar.smart.c`:
 
@@ -146,8 +146,9 @@ watch it work.
 5. Check the result: `totalTips` is `800000000` (8 SIGNA) and `unpaidTips` is `0`,
    because the creator collected the tips in block 4.
 6. Click **⛏ Next block** once more and open **Ledger Status**: the payment the
-   contract sent arrives with this block, and the creator's account (555) has
-   grown by the 8 SIGNA in tips.
+   contract sent arrives with this block. The creator's account (555) started with
+   100 SIGNA, paid 0.25 SIGNA for the withdraw request and received the 8 SIGNA in
+   tips, so it now holds 107.75 SIGNA (`10775000000` planck).
 
 To pause at a particular line, click its line number to set a breakpoint, and use
 **Step** to go through the code one statement at a time. **⟳ Reset** starts over.

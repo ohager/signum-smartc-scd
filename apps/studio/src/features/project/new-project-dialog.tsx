@@ -22,6 +22,7 @@ import { useFileSystem } from "@/hooks/use-file-system.ts";
 import { FileTypes } from "@/features/project/filetype-icons.tsx";
 import { smartcStarter } from "./smartc-starter";
 import { EXAMPLE_ENTRY, EXAMPLE_FILES } from "./example-project";
+import { DocsLink } from "@/components/ui/docs-link";
 import { uniqueName } from "./file-naming";
 import { useNavigate } from "react-router";
 import { emptyWatchlist } from "@/features/inspector/model/watchlist";
@@ -108,7 +109,12 @@ export function NewProjectDialog({ close }: Props) {
       <SubmitOnEnter onSubmit={handleCreateClicked} isEnabled={canSubmit}>
         <DialogHeader>
           <DialogTitle>{t("project.newProject.title")}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogDescription>
+            {description}{" "}
+            <DocsLink page="guides/projects-and-files" className="whitespace-nowrap text-[var(--accent-2)] underline-offset-2 hover:underline">
+              {t("common.docs.readGuide")} ↗
+            </DocsLink>
+          </DialogDescription>
         </DialogHeader>
         <section className="flex flex-col gap-y-2 my-4">
           <Label htmlFor="type">{t("project.newProject.type")}</Label>

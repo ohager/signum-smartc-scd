@@ -54,7 +54,7 @@ struct TXINFO {
     long message[4];
 } currentTx;
 
-// Code outside main() runs once, when the contract is deployed.
+// Code outside main() runs once, on the contract's first activation.
 creator = getCreator();
 totalTips = 0;
 unpaidTips = 0;

@@ -26,4 +26,11 @@ const light = CLIMATES.filter((c) => c.base === "vs").map((c) => c.id);
   try {
     localStorage.setItem(key, climate);
   } catch {}
+  // The link's climate has done its job once stored: drop it from the address,
+  // so a reload (or a shared link) does not override the reader's own choice.
+  if (fromQuery !== null) {
+    const url = new URL(location.href);
+    url.searchParams.delete("climate");
+    history.replaceState(history.state, "", url);
+  }
 </script>
