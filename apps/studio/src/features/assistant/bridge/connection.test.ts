@@ -38,7 +38,7 @@ class FakeSocket implements SocketLike {
   }
   hello(client: { name: string; version: string } | null = { name: "Claude Code", version: "1" }, occupied = false) {
     this.open();
-    this.reply(METHODS.hello, { protocolVersion: 1, catalogHash: "h", client, occupied });
+    this.reply(METHODS.hello, { protocolVersion: 2, catalogHash: "h", client, occupied });
   }
 }
 
@@ -113,8 +113,8 @@ describe("AssistantConnection", () => {
     expect(h.conn.state).toEqual({ kind: "connecting", port: 6890 });
     expect(h.last().url).toBe("ws://127.0.0.1:6890");
     h.last().open();
-    expect(h.last().lastRequest(METHODS.hello).params).toEqual({ supported: [1], catalogHash: "hash123", studioVersion: "9.9.9" });
-    h.last().reply(METHODS.hello, { protocolVersion: 1, catalogHash: "h", client: { name: "Claude Code", version: "1" }, occupied: false });
+    expect(h.last().lastRequest(METHODS.hello).params).toEqual({ supported: [2], catalogHash: "hash123", studioVersion: "9.9.9" });
+    h.last().reply(METHODS.hello, { protocolVersion: 2, catalogHash: "h", client: { name: "Claude Code", version: "1" }, occupied: false });
     await tick();
     expect(h.conn.state).toEqual({ kind: "awaiting-approval", client: { name: "Claude Code", version: "1" }, occupied: false });
   });
@@ -146,7 +146,7 @@ describe("AssistantConnection", () => {
       h.fireMs(10_000);
       expect(h.conn.state).toEqual({ kind: "failed", reason: "closed" });
       expect(h.last().closedWith).not.toBe("never");
-      h.last().reply(METHODS.hello, { protocolVersion: 1, catalogHash: "hash123", client: null, occupied: false });
+      h.last().reply(METHODS.hello, { protocolVersion: 2, catalogHash: "hash123", client: null, occupied: false });
       await tick();
       expect(h.conn.state).toEqual({ kind: "failed", reason: "closed" });
       expect(h.live()).toHaveLength(0);
@@ -295,7 +295,7 @@ describe("AssistantConnection", () => {
     const h = setup();
     h.conn.connect(6890);
     h.last().open();
-    h.last().replyError(METHODS.hello, MISMATCH_ERROR, { relayVersion: 2 });
+    h.last().replyError(METHODS.hello, MISMATCH_ERROR, { relayVersion: 3 });
     await tick();
     expect(h.conn.state).toEqual({ kind: "mismatch", action: "reload-studio" });
     h.last().dropped();
@@ -306,7 +306,7 @@ describe("AssistantConnection", () => {
     const h = setup();
     h.conn.connect(6890);
     h.last().open();
-    h.last().replyError(METHODS.hello, MISMATCH_ERROR, { relayVersion: 0 });
+    h.last().replyError(METHODS.hello, MISMATCH_ERROR, { relayVersion: 1 });
     await tick();
     expect(h.conn.state).toEqual({ kind: "mismatch", action: "update-relay" });
   });

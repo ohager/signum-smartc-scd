@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { CATALOG, type ToolDef } from "./catalog";
 
-export const PROTOCOL_VERSION = 1;
-export const SUPPORTED_PROTOCOL_VERSIONS = [1];
+export const PROTOCOL_VERSION = 2;
+export const SUPPORTED_PROTOCOL_VERSIONS = [2];
 
 /* Object keys are sorted recursively so the hash does not depend on declaration order. */
 function canonical(value: unknown): string {

@@ -53,7 +53,7 @@ test("round-trips a tool call from the MCP client to the fake tab", async () => 
     }
   });
   const rpc = (id: number, method: string, params: unknown) => ws.send(JSON.stringify({ jsonrpc: "2.0", id, method, params }));
-  rpc(1, METHODS.hello, { supported: [1], catalogHash: "x", studioVersion: "test" });
+  rpc(1, METHODS.hello, { supported: [2], catalogHash: "x", studioVersion: "test" });
   await new Promise((r) => setTimeout(r, 200));
   rpc(2, METHODS.accept, { takeover: false });
   await new Promise((r) => setTimeout(r, 200));

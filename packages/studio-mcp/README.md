@@ -2,7 +2,7 @@
 
 MCP relay between a coding agent (Claude Code, Codex, ...) and [SmartC Studio](https://github.com/ohager/signum-smartc-scd) running in your browser. The agent speaks MCP over stdio; the relay forwards every tool call to the Studio tab you connected. Requires Node 20 or newer.
 
-The agent can read and edit project files, compile, lint, analyse gas and run tests. It cannot deploy, and it has no access to wallets, accounts, passphrases or networks.
+The agent can read and edit project files, create, move, rename and delete folders, compile, lint, analyse gas, run tests, write and run simulator scenarios, and pull from and push to a GitHub repo you linked in the Studio (every push needs your confirmation in the Studio; the GitHub token never leaves the browser). It cannot deploy, and it has no access to wallets, accounts, passphrases or networks.
 
 ## Setup
 

@@ -8,6 +8,7 @@ import { z } from "zod";
  */
 
 const path = z.string().startsWith("/");
+const project = z.string().min(1);
 
 const schemas = {
   list_projects: z.object({}).strict(),
@@ -23,6 +24,13 @@ const schemas = {
   analyze_gas: z.object({ path, loopCap: z.number().int().min(1).max(1000).optional() }).strict(),
   lint: z.object({ path }).strict(),
   run_tests: z.object({ project: z.string().min(1), file: path.optional(), test: z.array(z.string()).min(1).optional() }).strict(),
+  create_folder: z.object({ path }).strict(),
+  delete_folder: z.object({ path }).strict(),
+  move_path: z.object({ from: path, to: path }).strict(),
+  git_status: z.object({ project }).strict(),
+  git_pull: z.object({ project }).strict(),
+  git_push: z.object({ project, message: z.string().min(1).max(5000) }).strict(),
+  run_scenario: z.object({ path, extraBlocks: z.number().int().min(0).max(100).optional() }).strict(),
 };
 
 export type ToolName = keyof typeof schemas;
@@ -38,6 +46,14 @@ export interface ToolDef {
 }
 
 const P = "Paths are absolute within the Studio workspace: /<project>/<file>, e.g. /my-contract/contract.smart.c.";
+
+const SCENARIO_FORMAT = [
+  'Scenario file format (*.scenario.json, JSON5 allowed): { "version": 2, "creator": "<account id>",',
+  '"accounts": [{ "id": "<account id>", "balance": "<NQT>" }],',
+  '"transactions": [{ "block": <n>, "sender": "<account id>", "amount": "<NQT>", "txId"?: "<id>", "message"?: "<text>", "messageHex"?: "<hex>" }] }.',
+  "Ids and amounts are numeric strings; amounts are in NQT (1 Signa = 100000000) and may use _ separators, e.g. \"5_0000_0000\".",
+  "block 1 is the first forged block, the one that activates the contract; every sender should be listed in accounts with enough balance.",
+].join(" ");
 
 function def<N extends ToolName>(name: N, kind: ToolKind, timeoutMs: number, description: string): ToolDef {
   return { name, kind, timeoutMs, description, input: schemas[name] };
@@ -57,6 +73,13 @@ export const CATALOG: readonly ToolDef[] = [
   def("analyze_gas", "read", 30_000, `Analyses the gas cost of a SmartC file. Returns min/max steps and Signa per handler, the post-loop cost, flags and the comparison with activationAmount. ${P}`),
   def("lint", "read", 30_000, `Lints a SmartC file. Returns findings [{rule, severity, line, message, hint}]. ${P}`),
   def("run_tests", "read", 120_000, "Runs the project's tests in the Studio worker, exactly like the test panel. Returns a summary and failures with expected/actual, source position and truncated console output."),
+  def("create_folder", "write", 10_000, `Creates one folder inside a project; its parent folder must exist. Projects themselves cannot be created this way (use create_project). ${P}`),
+  def("delete_folder", "write", 10_000, `Deletes a folder inside a project with everything in it and returns the deleted file paths. Covered by checkpoints, so the user can undo it. ${P}`),
+  def("move_path", "write", 10_000, `Renames or moves a file or folder inside one project, like mv. 'to' must not exist and its parent folder must exist; moving between projects is not allowed. Covered by checkpoints. ${P}`),
+  def("git_status", "read", 30_000, "Shows the GitHub sync state of a project: whether it is linked, the repo, branch and folder, the local changes since the last sync and whether GitHub has newer commits."),
+  def("git_pull", "write", 60_000, "Pulls the linked branch from GitHub into the project when that is conflict-free. It never resolves conflicts: with conflicts nothing changes and the conflicting paths are returned for the user to resolve in the Studio. Covered by checkpoints."),
+  def("git_push", "write", 300_000, "Commits the project's local changes with the given message and pushes them to the linked GitHub branch in one step. The user must confirm the push in the Studio and may edit the message; a denied push fails with rejected_by_user."),
+  def("run_scenario", "read", 60_000, `Runs a scenario against the project's contract in the simulator, headless, and returns per block the contract status, balance, steps and emitted transactions, plus the final contract variables and the ledger. Runs up to the last transaction's block plus extraBlocks (default 1). ${SCENARIO_FORMAT} ${P}`),
 ];
 
 export function toolDef(name: string): ToolDef | undefined {

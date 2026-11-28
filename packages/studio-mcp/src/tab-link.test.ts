@@ -283,7 +283,7 @@ describe("TabLink", () => {
   test("protocol mismatch: relay older than the Studio", async () => {
     const { link, port } = await startLink();
     const tab = await Tab.open(port);
-    const res = await tab.hello([2]);
+    const res = await tab.hello([PROTOCOL_VERSION + 1]);
     expect(res.error.code).toBe(MISMATCH_ERROR);
     expect(res.error.data).toEqual({ relayVersion: PROTOCOL_VERSION });
     expect(link.state).toBe("mismatch");
