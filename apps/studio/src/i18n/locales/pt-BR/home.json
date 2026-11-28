@@ -40,6 +40,14 @@
     "signum-network": {
       "title": "Rede Signum",
       "blurb": "O projeto, seu ecossistema e comunidade."
+    },
+    "docs": {
+      "title": "Documentação do SmartC Studio",
+      "blurb": "Guias para cada parte do Studio, do seu primeiro contrato à implantação."
+    },
+    "quick-start": {
+      "title": "Início rápido",
+      "blurb": "Seu primeiro contrato em 15 minutos: escrever, testar, simular, implantar."
     }
   },
   "continue": {

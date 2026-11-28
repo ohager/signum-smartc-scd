@@ -21,12 +21,14 @@ import {
 import { useFileSystem } from "@/hooks/use-file-system.ts";
 import { FileTypes } from "@/features/project/filetype-icons.tsx";
 import { smartcStarter } from "./smartc-starter";
+import { EXAMPLE_ENTRY, EXAMPLE_FILES } from "./example-project";
+import { DocsLink } from "@/components/ui/docs-link";
 import { uniqueName } from "./file-naming";
 import { useNavigate } from "react-router";
 import { emptyWatchlist } from "@/features/inspector/model/watchlist";
 import { t } from "@/i18n/runtime";
 
-type ProjectType = "create" | "inspect";
+type ProjectType = "example" | "create" | "inspect";
 
 interface Props {
   close: () => void;
@@ -57,6 +59,19 @@ export function NewProjectDialog({ close }: Props) {
     );
     const fileName = replaceWhitespace(name);
 
+    if (projectType === "example") {
+      // The quick start walks through these exact files, so their names stay
+      // as they are; only the project folder takes the chosen name.
+      let entryId = "";
+      for (const file of EXAMPLE_FILES) {
+        const id = await fs.addFile(folderId, file.name, file.type, file.content);
+        if (file.name === EXAMPLE_ENTRY) entryId = id;
+      }
+      close();
+      navigate(`/projects/${folderId}/files/${entryId}`);
+      return;
+    }
+
     if (projectType === "create") {
       const baseName = fileName.toLowerCase();
       await fs.addFile(
@@ -82,16 +97,24 @@ export function NewProjectDialog({ close }: Props) {
     close();
   };
 
-  const description = projectType === "create"
-    ? t("project.newProject.createDescription")
-    : t("project.newProject.inspectDescription");
+  const description =
+    projectType === "example"
+      ? t("project.newProject.exampleDescription")
+      : projectType === "create"
+        ? t("project.newProject.createDescription")
+        : t("project.newProject.inspectDescription");
 
   return (
     <DialogContent className="sm:max-w-[425px]">
       <SubmitOnEnter onSubmit={handleCreateClicked} isEnabled={canSubmit}>
         <DialogHeader>
           <DialogTitle>{t("project.newProject.title")}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogDescription>
+            {description}{" "}
+            <DocsLink page="guides/projects-and-files" className="whitespace-nowrap text-[var(--accent-2)] underline-offset-2 hover:underline">
+              {t("common.docs.readGuide")} ↗
+            </DocsLink>
+          </DialogDescription>
         </DialogHeader>
         <section className="flex flex-col gap-y-2 my-4">
           <Label htmlFor="type">{t("project.newProject.type")}</Label>
@@ -100,6 +123,9 @@ export function NewProjectDialog({ close }: Props) {
               <SelectValue placeholder={t("project.newProject.selectType")} />
             </SelectTrigger>
             <SelectContent>
+                <SelectItem value={"example"}>
+                  {t("project.newProject.example")}
+                </SelectItem>
                 <SelectItem value={"create"}>
                   {t("project.newProject.create")}
                 </SelectItem>

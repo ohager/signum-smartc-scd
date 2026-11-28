@@ -1,9 +1,4 @@
-import { HelpCircle } from "lucide-react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { AreaHelp } from "@/components/ui/area-help";
 import { Panel } from "@/components/ui/panel.tsx";
 import { ToolbarButton } from "@/components/ui/surface-toolbar.tsx";
 import { t } from "@/i18n/runtime";
@@ -23,31 +18,17 @@ export const SIMULATOR_MODEL = [
   "simulator.help.model.breakpoints",
 ] as const;
 
-/**
- * The same trigger shape as `testbed/ui/devtools-help.tsx`, so the two helps in
- * this application behave identically.
- */
+/** The `?` in the debug toolbar: the model on hover, the guide on click. */
 export function SimulatorHelp() {
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <button
-          type="button"
-          aria-label={t("simulator.help.title")}
-          className="shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--ring)]"
-        >
-          <HelpCircle className="h-4 w-4 text-[var(--dim)] hover:text-[var(--text)]" />
-        </button>
-      </TooltipTrigger>
-      <TooltipContent className="max-w-sm space-y-1 text-xs">
-        <p className="font-medium">{t("simulator.help.title")}</p>
-        <ul className="space-y-0.5">
-          {SIMULATOR_MODEL.map((key) => (
-            <li key={key}>{t(key)}</li>
-          ))}
-        </ul>
-      </TooltipContent>
-    </Tooltip>
+    <AreaHelp label={t("simulator.help.title")} docsPage="guides/simulating">
+      <p className="font-medium">{t("simulator.help.title")}</p>
+      <ul className="space-y-0.5">
+        {SIMULATOR_MODEL.map((key) => (
+          <li key={key}>{t(key)}</li>
+        ))}
+      </ul>
+    </AreaHelp>
   );
 }
 
@@ -69,7 +50,9 @@ export function SimulatorInvitation({
   return (
     <div className="flex h-full items-center justify-center p-6">
       <Panel variant="bracketed" className="max-w-[460px] p-5">
-        <h2 className="mb-2 text-sm font-medium">{t("simulator.help.noScenario")}</h2>
+        <h2 className="mb-2 text-sm font-medium">
+          {t("simulator.help.noScenario")}
+        </h2>
         <ul className="mb-4 space-y-1.5 text-xs text-[var(--dim)]">
           {SIMULATOR_MODEL.map((key) => (
             <li key={key}>{t(key)}</li>

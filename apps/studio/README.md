@@ -24,11 +24,21 @@ bun start
 
 ## AI Assistant
 
-Studio can let a coding agent such as Claude Code or Codex work on your projects. See the [AI Assistant guide](../../docs/assistant.md).
+Studio can let a coding agent such as Claude Code or Codex work on your projects. See the [AI assistant guide](https://docs.smartc-studio.signum-network.dev/guides/ai-assistant/).
+
+### Developing Studio locally with the relay
+
+A Studio dev server runs on `http://localhost`, and the relay refuses localhost origins by default. Any local web server can serve a page from localhost (another project's dev server, a script from a package you installed), and such a page could then connect in Studio's place and ask for your Allow. When you work on Studio itself, start the relay with `--dev` (or `SMARTC_STUDIO_DEV=1`) to accept `http://localhost` and `http://127.0.0.1` on any port:
+
+```sh
+claude mcp add --scope user smartc-studio -- npx -y @smartc-studio/mcp --dev
+```
+
+To allow just one local origin without `--dev`, name it: `--allow-origin http://localhost:3000`.
 
 ## GitHub sync
 
-Studio can import, pull and push a project against a folder of a GitHub repo. See the [GitHub sync guide](../../docs/git-sync.md).
+Studio can import, pull and push a project against a folder of a GitHub repo. See the [GitHub sync guide](https://docs.smartc-studio.signum-network.dev/guides/github-sync/).
 
 ## Languages
 

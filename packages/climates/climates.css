@@ -1,0 +1,105 @@
+/*
+ * The four SmartC Studio climates — one palette for the Studio and the docs.
+ *
+ * The Studio switches climates with `[data-theme]` (next-themes). The docs
+ * cannot: Starlight owns `data-theme` for its own light/dark styles, so they
+ * switch with `[data-climate]`. Every block answers to both.
+ */
+
+:root,
+[data-theme="nexus"],
+[data-climate="nexus"] {
+  --bg: #050810;
+  --bg2: #080d1a;
+  --panel: rgba(8, 16, 40, 0.85);
+  --border-1: rgba(0, 102, 255, 0.18);
+  --border-2: rgba(0, 170, 255, 0.3);
+  --accent-1: #0066ff;
+  --accent-2: #00aaff;
+  --accent-3: #60c8ff;
+  --green: #00ffaa;
+  --mag: #ff0055;
+  --amber: #ff9500;
+  --gold: #ffd700;
+  --text: #d0e4ff;
+  --dim: #5a7090;
+  --code: #0a0f1c;
+  --gutter: #2e3c55;
+  --grid-line: rgba(0, 102, 255, 0.04);
+  --card-hover: 0 8px 32px rgba(0, 102, 255, 0.18);
+  --glow: 0 0 20px rgba(0, 102, 255, 0.35);
+}
+
+[data-theme="dawn"],
+[data-climate="dawn"] {
+  --bg: #eef2fb;
+  --bg2: #e2e8f8;
+  --panel: rgba(255, 255, 255, 0.94);
+  --border-1: rgba(0, 102, 255, 0.14);
+  --border-2: rgba(0, 102, 255, 0.26);
+  --accent-1: #0055cc;
+  --accent-2: #0066ff;
+  --accent-3: #3388ff;
+  --green: #00956b;
+  --mag: #cc0044;
+  --amber: #c06000;
+  --gold: #b87000;
+  --text: #1a2540;
+  --dim: #6678a0;
+  --code: #f7f9ff;
+  --gutter: #a8b6d4;
+  --grid-line: rgba(0, 102, 255, 0.06);
+  --card-hover: 0 6px 24px rgba(0, 102, 255, 0.12);
+  /* In daylight a glow reads as dirt. It becomes a drop shadow instead. */
+  --glow: 0 2px 12px rgba(0, 102, 255, 0.18);
+}
+
+[data-theme="solaris"],
+[data-climate="solaris"] {
+  --bg: #0d0906;
+  --bg2: #1a1204;
+  --panel: rgba(36, 20, 4, 0.88);
+  --border-1: rgba(255, 149, 0, 0.2);
+  --border-2: rgba(255, 200, 0, 0.32);
+  --accent-1: #ff9500;
+  --accent-2: #ffd700;
+  --accent-3: #ffe566;
+  --green: #39d353;
+  --mag: #ff3d6b;
+  /* Not the sandbox's #ff9500: there it is the accent colour as well, and a
+     compiler warning cannot look like a primary button. */
+  --amber: #ff7a00;
+  --gold: #ffd700;
+  --text: #ffe8c0;
+  --dim: #9a7040;
+  --code: #120c05;
+  --gutter: #5c4520;
+  --grid-line: rgba(255, 149, 0, 0.05);
+  --card-hover: 0 8px 32px rgba(255, 149, 0, 0.18);
+  --glow: 0 0 20px rgba(255, 149, 0, 0.35);
+}
+
+[data-theme="terminal"],
+[data-climate="terminal"] {
+  --bg: #000a00;
+  --bg2: #001400;
+  --panel: rgba(0, 20, 0, 0.9);
+  --border-1: rgba(0, 255, 0, 0.16);
+  --border-2: rgba(0, 255, 0, 0.32);
+  --accent-1: #00cc00;
+  --accent-2: #00ff00;
+  --accent-3: #66ff66;
+  --green: #00ff00;
+  --mag: #ff3300;
+  --amber: #ff8800;
+  --gold: #ffcc00;
+  --text: #90ee90;
+  --dim: #3a7a3a;
+  --code: #001200;
+  --gutter: #2a5a2a;
+  --grid-line: rgba(0, 255, 0, 0.05);
+  --card-hover: 0 0 20px rgba(0, 255, 0, 0.16);
+  --glow: 0 0 16px rgba(0, 255, 0, 0.4);
+  /* Terminal is the mono climate: the whole surface, not just the code. */
+  --font-body: "JetBrains Mono", ui-monospace, monospace;
+}

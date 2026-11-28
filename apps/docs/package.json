@@ -1,0 +1,19 @@
+{
+  "name": "@signum-smartc-scd/docs",
+  "type": "module",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@smartc-studio/climates": "workspace:*",
+    "@astrojs/starlight": "0.43.1",
+    "astro": "7.4.12",
+    "sharp": "0.35.3",
+    "starlight-links-validator": "0.27.0"
+  }
+}

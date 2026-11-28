@@ -66,6 +66,10 @@ describe("release", () => {
     expect(w.log).toContain("bun install");
     expect(w.log).toContain("bun test");
     expect(w.log).toContain("bun run --cwd apps/studio build");
+    // The docs describe the released Studio, so a broken docs build blocks the release.
+    expect(w.log.indexOf("bun run --cwd apps/docs build")).toBeGreaterThan(
+      w.log.indexOf("bun run --cwd apps/studio build"),
+    );
     expect(w.log).toContain("git add CHANGELOG.md apps/studio/package.json bun.lock");
     expect(w.log).toContain('git commit -m "chore(release): 0.2.0-alpha.1"');
     expect(w.log).toContain('git tag -a v0.2.0-alpha.1 -m "0.2.0-alpha.1"');

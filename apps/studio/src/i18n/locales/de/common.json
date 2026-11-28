@@ -82,7 +82,11 @@
     "compiling": "Wird kompiliert…",
     "simulate": "Simulieren",
     "replayNote": "Spielt ab, was dieser Test gesendet hat. Assertions werden beim schrittweisen Ausführen nicht neu ausgewertet, und nur der zuletzt vom Test geladene Contract lässt sich durchschreiten",
-    "replayScenario": "aus {test}"
+    "replayScenario": "aus {test}",
+    "deployHelp": {
+      "title": "So funktioniert das Deployen",
+      "text": "Beim Deployen wird der kompilierte Contract auf Signum veröffentlicht; das kostet eine Gebühr. Ein deployter Contract lässt sich nicht mehr ändern – probiere ihn deshalb zuerst im Testnet aus."
+    }
   },
   "debugDashboard": {
     "block": "Block {block}",
@@ -98,5 +102,9 @@
   "boot": {
     "failed": "Studio konnte nicht geladen werden. Prüf deine Verbindung und lade die Seite neu.",
     "reload": "Neu laden"
+  },
+  "docs": {
+    "readGuide": "Anleitung lesen",
+    "openGuide": "Klicken, um die Anleitung zu öffnen"
   }
 }

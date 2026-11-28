@@ -85,5 +85,10 @@
       "message": "`{name}` es un parámetro de despliegue, pero esta línea lo escribe antes de que se ejecute `main`, así que el valor desplegado se reemplaza en la primera activación.",
       "hint": "Elimina la escritura, o asigna solo cuando la ranura aún no esté definida (`if (x == 0) { x = … }`) dentro de `main`."
     }
+  },
+  "help": {
+    "title": "Cómo funciona el editor",
+    "live": "Los errores se marcan mientras escribes. Pasa el cursor sobre una función integrada para leer su documentación.",
+    "compile": "Compilar escribe el archivo ensamblador (.asm) junto a tu contrato."
   }
 }

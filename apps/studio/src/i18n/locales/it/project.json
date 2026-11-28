@@ -39,7 +39,9 @@
     "create": "Crea un nuovo smart contract",
     "inspect": "Ispeziona smart contract",
     "name": "Nome",
-    "namePlaceholder": "Il mio nuovo progetto"
+    "namePlaceholder": "Il mio nuovo progetto",
+    "example": "Inizia con un esempio (Tip Jar)",
+    "exampleDescription": "Un piccolo contratto commentato, con test e uno scenario: quello seguito dalla guida rapida."
   },
   "git": {
     "errors": {

@@ -1,4 +1,5 @@
 import {
+  railGuides,
   railLinks,
   railVideos,
   youtubeThumbnailUrl,
@@ -7,6 +8,28 @@ import {
 import { ArrowUpRightIcon, PlayIcon } from "lucide-react";
 import { useState } from "react";
 import { t } from "@/i18n/runtime";
+import { DocsLink } from "@/components/ui/docs-link";
+import type { LearnEntry } from "@/features/home/learn-content";
+
+const ENTRY_CLASS =
+  "group block rounded-md border border-transparent px-2 py-1.5 -mx-2 transition-colors hover:border-border hover:bg-muted/60";
+
+/** Title, outward arrow and blurb — the same for an outbound link and a docs guide. */
+function EntryBody({ entry }: { entry: LearnEntry }) {
+  return (
+    <>
+      <span className="flex items-center gap-1.5 text-xs font-medium">
+        {t(entry.titleKey)}
+        <ArrowUpRightIcon className="h-3 w-3 shrink-0 text-muted-foreground transition-all group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-[var(--accent-2)]" />
+      </span>
+      {entry.blurbKey && (
+        <span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground">
+          {t(entry.blurbKey)}
+        </span>
+      )}
+    </>
+  );
+}
 
 function VideoCard({ youtubeId, title }: { youtubeId: string; title: string }) {
   const [thumbnailFailed, setThumbnailFailed] = useState(false);
@@ -41,6 +64,7 @@ function VideoCard({ youtubeId, title }: { youtubeId: string; title: string }) {
 }
 
 export function LearnRail() {
+  const guides = railGuides();
   const videos = railVideos();
   const links = railLinks();
 
@@ -50,6 +74,19 @@ export function LearnRail() {
         {t("home.learn.heading")}
         <span className="h-px flex-1 bg-border lg:hidden" />
       </h2>
+
+      {/* The Studio's own docs come first: they are about this app. */}
+      {guides.length > 0 && (
+        <ul className="mb-5 flex flex-col gap-3">
+          {guides.map((guide) => (
+            <li key={guide.id}>
+              <DocsLink page={guide.docsPage!} className={ENTRY_CLASS}>
+                <EntryBody entry={guide} />
+              </DocsLink>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {videos.length > 0 && (
         <div className="mb-5 flex flex-col gap-2.5">
@@ -62,21 +99,8 @@ export function LearnRail() {
       <ul className="flex flex-col gap-3">
         {links.map((link) => (
           <li key={link.id}>
-            <a
-              href={link.href}
-              target="_blank"
-              rel="noreferrer"
-              className="group block rounded-md border border-transparent px-2 py-1.5 -mx-2 transition-colors hover:border-border hover:bg-muted/60"
-            >
-              <span className="flex items-center gap-1.5 text-xs font-medium">
-                {t(link.titleKey)}
-                <ArrowUpRightIcon className="h-3 w-3 shrink-0 text-muted-foreground transition-all group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-[var(--accent-2)]" />
-              </span>
-              {link.blurbKey && (
-                <span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground">
-                  {t(link.blurbKey)}
-                </span>
-              )}
+            <a href={link.href} target="_blank" rel="noreferrer" className={ENTRY_CLASS}>
+              <EntryBody entry={link} />
             </a>
           </li>
         ))}

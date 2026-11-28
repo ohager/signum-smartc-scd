@@ -8,9 +8,9 @@
  * are written by a person, not generated. The script then checks that the
  * branch is development and even with origin, that nothing else is
  * uncommitted, that the version is new and greater, bumps
- * apps/studio/package.json and bun.lock, runs the tests and the build, and
- * commits and tags. Nothing leaves the machine unless --publish is given: then
- * development and the tag are pushed and main is fast-forwarded to
+ * apps/studio/package.json and bun.lock, runs the tests and both builds (Studio
+ * and docs), and commits and tags. Nothing leaves the machine unless --publish
+ * is given: then development and the tag are pushed and main is fast-forwarded to
  * development, which deploys production.
  */
 
@@ -88,6 +88,8 @@ export async function release(
     io.run("bun install");
     io.run("bun test");
     io.run("bun run --cwd apps/studio build");
+    // The docs deploy with the release (from main): a broken docs build blocks it.
+    io.run("bun run --cwd apps/docs build");
   } catch (error) {
     io.write(PACKAGE, pkg);
     io.run("git checkout -- bun.lock");

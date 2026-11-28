@@ -63,6 +63,8 @@ export type MessageParams = {
   "common.pages.simulate": undefined;
   "common.pages.replayNote": undefined;
   "common.pages.replayScenario": { test: string | number };
+  "common.pages.deployHelp.title": undefined;
+  "common.pages.deployHelp.text": undefined;
   "common.debugDashboard.block": { block: string | number };
   "common.debugDashboard.step": { step: string | number };
   "common.debugDashboard.live": undefined;
@@ -72,6 +74,8 @@ export type MessageParams = {
   "common.locale.label": { language: string | number };
   "common.boot.failed": undefined;
   "common.boot.reload": undefined;
+  "common.docs.readGuide": undefined;
+  "common.docs.openGuide": undefined;
   "home.hero.pitch": undefined;
   "home.hero.tagline": undefined;
   "home.hero.createFirst": undefined;
@@ -95,6 +99,10 @@ export type MessageParams = {
   "home.learn.signum-docs.blurb": undefined;
   "home.learn.signum-network.title": undefined;
   "home.learn.signum-network.blurb": undefined;
+  "home.learn.docs.title": undefined;
+  "home.learn.docs.blurb": undefined;
+  "home.learn.quick-start.title": undefined;
+  "home.learn.quick-start.blurb": undefined;
   "home.continue.heading": undefined;
   "home.continue.justNow": undefined;
   "home.continue.minutesAgo": { minutes: string | number };
@@ -140,6 +148,8 @@ export type MessageParams = {
   "project.newProject.inspect": undefined;
   "project.newProject.name": undefined;
   "project.newProject.namePlaceholder": undefined;
+  "project.newProject.example": undefined;
+  "project.newProject.exampleDescription": undefined;
   "project.git.errors.no_token": undefined;
   "project.git.errors.auth": undefined;
   "project.git.errors.forbidden": undefined;
@@ -459,6 +469,9 @@ export type MessageParams = {
   "smartc-editor.analysis.catchRecurringFault.hintRecursion": undefined;
   "smartc-editor.analysis.overwrittenParam.message": { name: string | number };
   "smartc-editor.analysis.overwrittenParam.hint": undefined;
+  "smartc-editor.help.title": undefined;
+  "smartc-editor.help.live": undefined;
+  "smartc-editor.help.compile": undefined;
   "asm-editor.editor.deploy": undefined;
   "asm-editor.editor.deployHint": undefined;
   "asm-editor.editor.handEdits": undefined;

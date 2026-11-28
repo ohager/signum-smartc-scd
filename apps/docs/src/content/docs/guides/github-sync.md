@@ -1,6 +1,20 @@
-# GitHub sync
+---
+title: GitHub sync
+description: Keep a project in sync with a folder of a GitHub repository — import, pull, resolve conflicts, commit and push.
+---
+
+## What this is for
+
+Keep a contract in a GitHub repository: share it, back it up, work on it with others,
+or keep it next to the rest of your code, all from the Studio.
+
+## How it works
 
 SmartC Studio can keep a project in sync with a folder of a GitHub repo. You import a contract from GitHub, pull other people's changes, resolve conflicts, and commit and push your own, all from the project menu. Nothing runs outside your browser: Studio talks to `api.github.com` directly.
+
+A Studio project is linked to **one folder** of **one branch**. **Pull** brings in
+what changed on GitHub, **Commit & Push** sends your changes there. There are no
+branches or pull requests inside the Studio.
 
 ## One project, one contract
 

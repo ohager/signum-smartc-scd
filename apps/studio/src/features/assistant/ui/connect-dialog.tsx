@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { DocsLink } from "@/components/ui/docs-link";
 import { useAtom } from "jotai";
 import { Button } from "@/components/ui/button";
 import { DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -47,7 +48,12 @@ export function ConnectDialog({ close }: { close: () => void }) {
       <SubmitOnEnter onSubmit={submit} isEnabled={canSubmit}>
         <DialogHeader>
           <DialogTitle>{t("assistant.connect.title")}</DialogTitle>
-          <DialogDescription>{t("assistant.connect.description")}</DialogDescription>
+          <DialogDescription>
+            {t("assistant.connect.description")}{" "}
+            <DocsLink page="guides/ai-assistant" className="whitespace-nowrap text-[var(--accent-2)] underline-offset-2 hover:underline">
+              {t("common.docs.readGuide")} ↗
+            </DocsLink>
+          </DialogDescription>
         </DialogHeader>
         <SetupSteps target={{ port, origin: location.origin }} />
         <section className="flex flex-col gap-y-2 my-4 border-t pt-4">

@@ -41,6 +41,31 @@ describe("ScSimulatorEngine (real smartc-signum-simulator)", () => {
     expect(["finished", "stopped", "error"]).toContain(s.status);
   });
 
+  it("does not mistake a catch handler for an error", () => {
+    // `void catch()` sets the contract's error-handler address (the simulator's
+    // ERR field). That is the recovery the linter asks for, not a fault.
+    const e = new ScSimulatorEngine();
+    e.load("#pragma maxAuxVars 2\nlong n;\nvoid main() { n = 3; }\nvoid catch() { n = 0; }");
+    e.applyScenario(defaultScenario());
+    let s = e.getState();
+    for (let i = 0; i < 200 && !["finished", "stopped", "error"].includes(s.status); i++)
+      s = e.stepInto();
+    expect(s.error).toBeUndefined();
+    expect(s.status).not.toBe("error");
+    expect(s.memory.n).toBe("3");
+  });
+
+  it("still reports a real fault as an error", () => {
+    const e = new ScSimulatorEngine();
+    e.load("#pragma optimizationLevel 0\n#pragma maxAuxVars 2\nlong a, b, c;\nvoid main() { c = 0; b = 7; a = b / c; }");
+    e.applyScenario(defaultScenario());
+    let s = e.getState();
+    for (let i = 0; i < 200 && !["finished", "stopped", "error"].includes(s.status); i++)
+      s = e.stepInto();
+    expect(s.status).toBe("error");
+    expect(s.error).toBe("Division by zero");
+  });
+
   const MULTILINE = [
     "#pragma maxAuxVars 2",
     "long n, acc;",

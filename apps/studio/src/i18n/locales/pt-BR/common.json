@@ -82,7 +82,11 @@
     "compiling": "Compilando…",
     "simulate": "Simular",
     "replayNote": "Reproduz o que este teste enviou. As asserções não são reavaliadas enquanto você avança passo a passo, e só o último contrato carregado pelo teste pode ser executado passo a passo.",
-    "replayScenario": "de {test}"
+    "replayScenario": "de {test}",
+    "deployHelp": {
+      "title": "Como funciona a implantação",
+      "text": "Implantar publica o contrato compilado na Signum e custa uma taxa. Um contrato implantado não pode ser alterado, então teste-o primeiro na Testnet."
+    }
   },
   "debugDashboard": {
     "block": "bloco {block}",
@@ -98,5 +102,9 @@
   "boot": {
     "failed": "Não foi possível carregar o Studio. Verifique sua conexão e recarregue a página.",
     "reload": "Recarregar"
+  },
+  "docs": {
+    "readGuide": "Ler o guia",
+    "openGuide": "Clique para abrir o guia"
   }
 }

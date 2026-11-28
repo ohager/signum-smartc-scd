@@ -80,7 +80,11 @@
     "compiling": "编译中…",
     "simulate": "模拟",
     "replayNote": "回放此测试发送的内容。单步执行时不会重新计算断言，且只能单步调试测试最后加载的合约。",
-    "replayScenario": "来自 {test}"
+    "replayScenario": "来自 {test}",
+    "deployHelp": {
+      "title": "部署如何进行",
+      "text": "部署会把编译后的合约发布到 Signum，并需要支付手续费。合约部署后无法更改，所以请先在 Testnet 上试用。"
+    }
   },
   "debugDashboard": {
     "block": "区块 {block}",
@@ -96,5 +100,9 @@
   "boot": {
     "failed": "无法加载 Studio。请检查网络连接并重新加载页面。",
     "reload": "重新加载"
+  },
+  "docs": {
+    "readGuide": "阅读指南",
+    "openGuide": "点击打开指南"
   }
 }

@@ -1,4 +1,4 @@
-import { CLIMATES, type Climate, type ClimateId } from "./climates";
+import { CLIMATES, type Climate, type ClimateId } from "@smartc-studio/climates";
 
 /**
  * Monaco themes generated from the climates.

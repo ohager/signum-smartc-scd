@@ -1,8 +1,9 @@
 /**
  * The four climates, as far as TypeScript needs to know them.
  *
- * The chrome's palette lives in `styles/globals.css` — one source, switched by
- * `[data-theme]`. What cannot be reached from CSS is Monaco, which takes its
+ * The chrome's palette lives in `../climates.css` — one source for the Studio
+ * (switched by `[data-theme]`) and the docs (`[data-climate]`). What cannot be
+ * reached from CSS is Monaco and the docs' code blocks, which take their
  * colours as a JavaScript object, and the picker, which needs a label and a
  * dot. That, and nothing else, is what this file holds.
  */

@@ -7,6 +7,7 @@ import { useProjectFacts } from "@/features/workflow/use-project-facts";
 import { DeploymentView } from "@/features/asm-editor/deployment-view/deployment-view";
 import type { MachineData } from "@/features/asm-editor/machine-data";
 import { SmartC } from "smartc-signum-compiler";
+import { AreaHelp } from "@/components/ui/area-help";
 import { InspectDeployedButton } from "@/features/inspector/ui/inspect-deployed-button";
 import { t } from "@/i18n/runtime";
 
@@ -62,6 +63,10 @@ export function DeployPage() {
       <PageHeader>
         <h1 className="text-sm font-semibold">{t("common.pages.deploy")}</h1>
         <Badge variant="secondary">Signum</Badge>
+        <AreaHelp label={t("common.pages.deployHelp.title")} docsPage="guides/deploying">
+          <p className="font-medium">{t("common.pages.deployHelp.title")}</p>
+          <p>{t("common.pages.deployHelp.text")}</p>
+        </AreaHelp>
       </PageHeader>
       {/* No `overflow-auto` here: `DeploymentView` wraps itself in an
           `AdaptiveScrollArea`, and two scroll containers give two scrollbars. */}

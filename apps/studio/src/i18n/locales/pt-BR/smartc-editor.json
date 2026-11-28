@@ -85,5 +85,10 @@
       "message": "`{name}` é um parâmetro de implantação, mas esta linha o grava antes de `main` rodar, então o valor implantado é substituído na primeira ativação.",
       "hint": "Remova a escrita, ou atribua só quando o slot ainda não estiver definido (`if (x == 0) { x = … }`) dentro de `main`."
     }
+  },
+  "help": {
+    "title": "Como o editor funciona",
+    "live": "Os erros são marcados enquanto você digita. Passe o mouse sobre uma função embutida para ler a documentação dela.",
+    "compile": "Compilar grava o arquivo assembly (.asm) ao lado do seu contrato."
   }
 }

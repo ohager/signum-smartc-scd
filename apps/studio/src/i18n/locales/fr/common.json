@@ -82,7 +82,11 @@
     "compiling": "Compilation…",
     "simulate": "Simuler",
     "replayNote": "Rejoue ce que ce test a envoyé. Les assertions ne sont pas réévaluées pendant l'exécution pas à pas, et seul le dernier contrat chargé par le test peut être parcouru pas à pas.",
-    "replayScenario": "depuis {test}"
+    "replayScenario": "depuis {test}",
+    "deployHelp": {
+      "title": "Comment fonctionne le déploiement",
+      "text": "Déployer publie le contrat compilé sur Signum et coûte des frais. Un contrat déployé ne peut plus être modifié, alors essayez-le d’abord sur le Testnet."
+    }
   },
   "debugDashboard": {
     "block": "bloc {block}",
@@ -98,5 +102,9 @@
   "boot": {
     "failed": "Impossible de charger Studio. Vérifiez votre connexion et rechargez la page.",
     "reload": "Recharger"
+  },
+  "docs": {
+    "readGuide": "Lire le guide",
+    "openGuide": "Cliquez pour ouvrir le guide"
   }
 }

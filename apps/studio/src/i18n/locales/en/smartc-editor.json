@@ -85,5 +85,10 @@
       "message": "`{name}` is a deploy parameter, but this line writes it before `main` runs, so the deployed value is replaced on first activation.",
       "hint": "Drop the write, or only assign when the slot is still unset (`if (x == 0) { x = … }`) inside `main`."
     }
+  },
+  "help": {
+    "title": "How the editor works",
+    "live": "Errors are marked as you type. Hover a built-in function to read its documentation.",
+    "compile": "Compile writes the assembly file (.asm) next to your contract."
   }
 }

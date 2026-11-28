@@ -1,6 +1,26 @@
-# AI Assistant
+---
+title: AI assistant
+description: Let a coding agent such as Claude Code work on your projects, while you watch and stay in control.
+---
 
-SmartC Studio can let a coding agent such as Claude Code or Codex work on your projects. The agent talks MCP to a small local relay, `@smartc-studio/mcp`, and the relay forwards every tool call to the Studio tab you connected. You watch what it does, can take over at any moment, and can undo any round of its work with one click.
+## What this is for
+
+Let a coding agent such as Claude Code or Codex write, test and fix your contract
+for you, inside SmartC Studio, while you watch every change and can stop or undo it
+at any time.
+
+## How it works
+
+The agent talks MCP to a small local relay, `@smartc-studio/mcp`, and the relay forwards every tool call to the Studio tab you connected. You watch what it does, can take over at any moment, and can undo any round of its work with one click.
+
+Three ideas carry the rest of this guide:
+
+- **Rounds.** The assistant works in rounds. While a round runs, the project is
+  locked for you; when it ends, you get the project back.
+- **You stay in charge.** You allow the connection, you can take over at any moment,
+  and you can restore the project to how it was before any round.
+- **No money, ever.** The assistant has no tools for wallets, passphrases, accounts or
+  deploying. Those stay yours.
 
 ## What the assistant can and cannot do
 
@@ -10,7 +30,7 @@ It can also:
 
 - **Create, delete, move and rename folders and files** inside one project. It cannot create, delete or rename whole projects (it can create a new one), and it cannot move anything between projects. A project keeps one contract: a rename that would add a second `.smart.c` is refused.
 - **Write and run scenarios.** Scenario files the simulator cannot read are refused when the assistant writes them. `run_scenario` runs a scenario against the project's contract in the background, the same simulator as the debugger, and reports per block the contract status, balance and emitted transactions, plus the final variables and the ledger. It never touches your debugger session.
-- **Sync with GitHub** on projects you linked: check the status, pull and push. A pull goes through only when it has no conflicts; conflicts are yours to resolve with **Pull** in the project menu. Every push opens a confirmation dialog with the changed files and the commit message, which you can edit; **Deny** or closing the dialog stops the push. The GitHub token stays in your browser, and the assistant never sees it. See [GitHub sync](git-sync.md).
+- **Sync with GitHub** on projects you linked: check the status, pull and push. A pull goes through only when it has no conflicts; conflicts are yours to resolve with **Pull** in the project menu. Every push opens a confirmation dialog with the changed files and the commit message, which you can edit; **Deny** or closing the dialog stops the push. The GitHub token stays in your browser, and the assistant never sees it. See [GitHub sync](/guides/github-sync/).
 
 All of this belongs to the assistant's round: Restore undoes folder changes and a pull too, including the GitHub link, so the next push does not revert GitHub. A push cannot be undone by Restore; it is already on GitHub.
 
@@ -82,16 +102,6 @@ command = "npx"
 args = ["-y", "@smartc-studio/mcp", "--allow-origin", "https://studio.example.com"]
 ```
 
-### Developing Studio locally
-
-A Studio dev server runs on `http://localhost`, and the relay refuses localhost origins by default. Any local web server can serve a page from localhost (another project's dev server, a script from a package you installed), and such a page could then connect in Studio's place and ask for your Allow. When you work on Studio itself, start the relay with `--dev` (or `SMARTC_STUDIO_DEV=1`) to accept `http://localhost` and `http://127.0.0.1` on any port:
-
-```sh
-claude mcp add --scope user smartc-studio -- npx -y @smartc-studio/mcp --dev
-```
-
-To allow just one local origin without `--dev`, name it: `--allow-origin http://localhost:3000`.
-
 ## Working with the assistant
 
 ### Rounds and the lock
@@ -135,7 +145,7 @@ The assistant uses the same checks through its `lint` and `analyze_gas` tools.
 
 **Outdated relay or Studio / `protocol_mismatch`.** Relay and Studio speak different protocol versions. If Studio says the relay is outdated, run `npx @smartc-studio/mcp@latest` and restart your agent. If it asks you to reload, reload the Studio tab.
 
-**Browser local-network permission prompt (to be confirmed).** A page on `https://` connecting to `ws://127.0.0.1` may make some browsers ask for permission to access devices on your local network. Allow it. Behaviour in Chrome, Firefox, Safari and Brave is still being checked; see `docs/superpowers/notes/ai-assistant-spike.md`.
+**Browser local-network permission prompt (to be confirmed).** A page on `https://` connecting to `ws://127.0.0.1` may make some browsers ask for permission to access devices on your local network. Allow it. Behaviour in Chrome, Firefox, Safari and Brave is still being checked.
 
 **Studio could not reach the relay.** Check that your agent is running, that the port matches, and that Studio's origin is allowed (`--allow-origin` for self-hosted Studio).
 

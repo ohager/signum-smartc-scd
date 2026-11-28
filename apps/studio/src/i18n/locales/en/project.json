@@ -39,7 +39,9 @@
     "create": "Create new Smart Contract",
     "inspect": "Inspect Smart Contract(s)",
     "name": "Name",
-    "namePlaceholder": "My new project"
+    "namePlaceholder": "My new project",
+    "example": "Start with an example (Tip Jar)",
+    "exampleDescription": "A small, commented contract with tests and a scenario — the one the quick start walks through."
   },
   "git": {
     "errors": {

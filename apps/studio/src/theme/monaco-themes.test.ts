@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { CLIMATES, climateById } from "./climates";
+import { CLIMATES, climateById } from "@smartc-studio/climates";
 import {
   asmThemeName,
   buildAsmTheme,
