@@ -104,6 +104,25 @@ their path.
   only ever point at pages that ship in the same release.
 - SmartC syntax highlighting: C highlighting is acceptable for v1.
 
+### Look: the Studio's own climates
+
+The owner's requirement: the docs look as close to the Studio as possible,
+with the same themes.
+
+- The four climates (Nexus, Dawn, Solaris, Terminal; default Nexus) get one
+  source shared by both apps: a workspace package `packages/climates` holding
+  the palette CSS (today in `apps/studio/styles/globals.css`) and the climate
+  data (today `apps/studio/src/theme/climates.ts`). The Studio imports it
+  instead of defining it; nothing about the Studio's look changes.
+- The docs map Starlight's colour, font and code variables onto the climate
+  tokens, use the Studio's fonts (Exo 2 body, Orbitron display, JetBrains Mono
+  code; Terminal is mono throughout) and replace Starlight's light/dark picker
+  with a climate picker. Code blocks are coloured per climate from the same
+  editor colours Monaco uses.
+- The Studio and the docs are on different hosts, so they cannot share
+  `localStorage`. Every docs link from the Studio carries the current climate
+  (`?climate=<id>`); the docs apply it and remember it.
+
 ### Information architecture
 
 ```
@@ -184,5 +203,4 @@ copy.
 - The beginner example contract itself (small, readable, covers messages,
   a map and sending SIGNA; must compile, lint clean and have passing tests).
 - Exact tutorial list beyond the quick start.
-- Visual theme of the docs site (should feel related to the Studio's look).
 - Where "Start with an example" lives in the UI (new-project dialog vs. home).
