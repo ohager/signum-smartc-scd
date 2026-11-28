@@ -56,7 +56,9 @@
     "addWatch": "— añade una variable para vigilar —",
     "line": "línea {line}",
     "contractStatus": "Estado del contrato",
-    "ledgerStatus": "Estado del libro mayor"
+    "ledgerStatus": "Estado del libro mayor",
+    "maps": "Mapas",
+    "mapKey1": "key1 {k1}"
   },
   "ledger": {
     "title": "Libro mayor · bloque {block}",

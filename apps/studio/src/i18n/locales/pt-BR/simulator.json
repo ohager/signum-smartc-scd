@@ -56,7 +56,9 @@
     "addWatch": "— adicione uma variável para observar —",
     "line": "linha {line}",
     "contractStatus": "Estado do contrato",
-    "ledgerStatus": "Estado do ledger"
+    "ledgerStatus": "Estado do ledger",
+    "maps": "Mapas",
+    "mapKey1": "key1 {k1}"
   },
   "ledger": {
     "title": "Ledger · bloco {block}",

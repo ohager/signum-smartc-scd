@@ -56,7 +56,9 @@
     "addWatch": "— добавьте переменную для отслеживания —",
     "line": "строка {line}",
     "contractStatus": "Состояние контракта",
-    "ledgerStatus": "Состояние реестра"
+    "ledgerStatus": "Состояние реестра",
+    "maps": "Карты",
+    "mapKey1": "key1 {k1}"
   },
   "ledger": {
     "title": "Реестр · блок {block}",

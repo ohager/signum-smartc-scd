@@ -339,6 +339,8 @@ export type MessageParams = {
   "simulator.panels.line": { line: string | number };
   "simulator.panels.contractStatus": undefined;
   "simulator.panels.ledgerStatus": undefined;
+  "simulator.panels.maps": undefined;
+  "simulator.panels.mapKey1": { k1: string | number };
   "simulator.ledger.title": { block: string | number };
   "simulator.ledger.noLedger": undefined;
   "simulator.ledger.accounts": undefined;

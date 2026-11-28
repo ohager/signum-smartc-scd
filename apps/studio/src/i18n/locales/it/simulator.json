@@ -56,7 +56,9 @@
     "addWatch": "— aggiungi una variabile da osservare —",
     "line": "riga {line}",
     "contractStatus": "Stato del contratto",
-    "ledgerStatus": "Stato del registro"
+    "ledgerStatus": "Stato del registro",
+    "maps": "Map",
+    "mapKey1": "key1 {k1}"
   },
   "ledger": {
     "title": "Registro · blocco {block}",

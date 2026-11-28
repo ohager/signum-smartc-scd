@@ -56,7 +56,9 @@
     "addWatch": "— 添加要监视的变量 —",
     "line": "第 {line} 行",
     "contractStatus": "合约状态",
-    "ledgerStatus": "账本状态"
+    "ledgerStatus": "账本状态",
+    "maps": "映射",
+    "mapKey1": "key1 {k1}"
   },
   "ledger": {
     "title": "账本 · 区块 {block}",

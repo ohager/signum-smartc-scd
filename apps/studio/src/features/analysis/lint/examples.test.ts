@@ -27,5 +27,7 @@ describe("lint over examples/", () => {
       return findings.map((f) => ({ file, rule: f.rule, line: f.line }));
     });
     expect(triples).toMatchSnapshot();
-  });
+    // Compiles and lints every example: ~3 s on its own, over Bun's 5 s
+    // default on a loaded machine.
+  }, 30_000);
 });

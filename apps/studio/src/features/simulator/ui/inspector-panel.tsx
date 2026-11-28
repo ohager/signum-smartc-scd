@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { DebugState } from "../engine/engine.types";
 import { isInternalVar } from "./vars";
+import { groupMaps, mapEntryKey } from "./maps";
 import { useChangedValues } from "@/motion/use-changed-values";
 import { t } from "@/i18n/runtime";
 
-type Tab = "variables" | "registers" | "watch" | "breakpoints" | "emitted";
+type Tab = "variables" | "registers" | "maps" | "watch" | "breakpoints" | "emitted";
 
 /** At most this many rows may announce themselves at once. */
 const ARRIVAL_CEILING = 8;
@@ -24,6 +25,16 @@ export function InspectorPanel({ state, onRemoveBreakpoint }: Props) {
   // Stepping is the event. A value that moved says so once; a panel merely
   // opening says nothing.
   const changed = useChangedValues(memory);
+  const maps = state?.maps;
+  // Same event for map entries: a value written by the last step flashes once.
+  // Memoized: useChangedValues compares on identity, and a fresh object each
+  // render would clear the flash on the very next render.
+  const mapValues = useMemo(
+    () => Object.fromEntries((maps ?? []).map((e) => [mapEntryKey(e), e.value])),
+    [maps],
+  );
+  const changedMaps = useChangedValues(mapValues);
+  const mapGroups = useMemo(() => groupMaps(maps ?? []), [maps]);
   // Emitted transactions are the one list here that genuinely grows, so they
   // are the one list that gets an arrival. Capped, because a contract that
   // sends in a loop would otherwise light up the whole panel.
@@ -33,7 +44,7 @@ export function InspectorPanel({ state, onRemoveBreakpoint }: Props) {
   useEffect(() => {
     seenEmitted.current = emitted.length;
   }, [emitted.length]);
-  const tabs: Tab[] = ["variables", "registers", "watch", "breakpoints", "emitted"];
+  const tabs: Tab[] = ["variables", "registers", "maps", "watch", "breakpoints", "emitted"];
 
   return (
     <div className="flex flex-col h-full text-xs">
@@ -71,6 +82,22 @@ export function InspectorPanel({ state, onRemoveBreakpoint }: Props) {
 
         {tab === "registers" &&
           Object.entries(state?.registers ?? {}).map(([name, value]) => <Row key={name} name={name} value={value} />)}
+
+        {tab === "maps" && (
+          <>
+            {mapGroups.length === 0 && <div className="opacity-50 font-sans">{t("simulator.panels.none")}</div>}
+            {mapGroups.map((group) => (
+              <div key={group.k1} className="mb-2">
+                <div className="opacity-60">{t("simulator.panels.mapKey1", { k1: group.k1 })}</div>
+                {group.entries.map((e) => (
+                  <div key={e.k2} className="pl-3">
+                    <Row name={e.k2} value={e.value} flash={changedMaps.has(mapEntryKey(e))} />
+                  </div>
+                ))}
+              </div>
+            ))}
+          </>
+        )}
 
         {tab === "watch" && (
           <>
