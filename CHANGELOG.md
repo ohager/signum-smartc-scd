@@ -18,9 +18,12 @@
   refused) and run them in the simulator, and check, pull and push GitHub sync.
   Every push needs your confirmation in a dialog where you can edit the commit
   message; conflicts and the token stay yours. Restore undoes folder changes
-  and pulls, including the GitHub link. The relay speaks protocol version 2:
-  update it with `npx @smartc-studio/mcp@latest`. See the
+  and pulls, including the GitHub link. See the
   [assistant guide](docs/assistant.md).
+- **Relay 0.2.0 required** — this Studio and `@smartc-studio/mcp` 0.2.0 speak
+  assistant protocol version 2 and only work together: an older relay is
+  refused with a hint to update. Update with `npx @smartc-studio/mcp@latest`
+  (the signum-smartc plugin picks it up via `/plugin`).
 
 ## 0.4.0-alpha.3 — 2026-11-27
 
