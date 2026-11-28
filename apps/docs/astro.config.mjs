@@ -2,6 +2,7 @@
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 import starlightLinksValidator from "starlight-links-validator";
+import { climateCodeThemes, codeThemeSelector } from "./src/lib/code-themes.ts";
 
 // https://astro.build/config
 export default defineConfig({
@@ -11,6 +12,31 @@ export default defineConfig({
     starlight({
       title: "SmartC Studio Docs",
       favicon: "/favicon.svg",
+      // The Studio's fonts, loaded the same way the Studio loads them.
+      head: [
+        { tag: "link", attrs: { rel: "preconnect", href: "https://fonts.googleapis.com" } },
+        { tag: "link", attrs: { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: true } },
+        {
+          tag: "link",
+          attrs: {
+            rel: "stylesheet",
+            href: "https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&family=Orbitron:wght@400;700;900&display=swap",
+          },
+        },
+      ],
+      // The Studio's climates instead of Starlight's light/dark (see src/styles/climate.css).
+      customCss: ["./src/styles/climate.css"],
+      components: {
+        ThemeProvider: "./src/components/ClimateProvider.astro",
+        ThemeSelect: "./src/components/ClimateSelect.astro",
+      },
+      expressiveCode: {
+        themes: climateCodeThemes(),
+        themeCssSelector: codeThemeSelector,
+        useStarlightDarkModeSwitch: false,
+        useStarlightUiThemeColors: false,
+        styleOverrides: { borderColor: "var(--border-1)" },
+      },
       // English lives at the root, so today's URLs stay put when translations arrive.
       defaultLocale: "root",
       locales: { root: { label: "English", lang: "en" } },

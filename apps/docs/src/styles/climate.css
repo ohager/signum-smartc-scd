@@ -1,0 +1,161 @@
+/*
+ * The docs wear the Studio's climates.
+ *
+ * The palette comes from @smartc-studio/climates (the same file the Studio
+ * imports), switched by `[data-climate]` on <html>. Below, Starlight's own
+ * variables point at those tokens. This file is unlayered, so it wins over
+ * Starlight's `@layer starlight.*` defaults — including its light-mode block,
+ * which still applies for Dawn wherever we do not override it.
+ */
+@import "@smartc-studio/climates/climates.css";
+
+:root[data-climate],
+[data-climate] ::backdrop {
+  /* Neutral ramp: Starlight's white (strongest text) → black (ground), mixed
+     from the climate's text and ground so it works for dark and light alike. */
+  --sl-color-white: var(--text);
+  --sl-color-gray-1: color-mix(in srgb, var(--text) 92%, var(--bg));
+  --sl-color-gray-2: color-mix(in srgb, var(--text) 80%, var(--bg));
+  --sl-color-gray-3: var(--dim);
+  --sl-color-gray-4: color-mix(in srgb, var(--dim) 60%, var(--bg));
+  --sl-color-gray-5: color-mix(in srgb, var(--accent-1) 18%, var(--bg2));
+  --sl-color-gray-6: var(--bg2);
+  --sl-color-gray-7: color-mix(in srgb, var(--bg2) 50%, var(--bg));
+  --sl-color-black: var(--bg);
+
+  --sl-color-accent-low: color-mix(in srgb, var(--accent-1) 22%, var(--bg));
+  --sl-color-accent: var(--accent-1);
+  --sl-color-accent-high: var(--accent-2);
+
+  /* Aside / badge colours from the climate's signal slots. */
+  --sl-color-blue-low: color-mix(in srgb, var(--accent-2) 18%, var(--bg));
+  --sl-color-blue: var(--accent-2);
+  --sl-color-blue-high: color-mix(in srgb, var(--accent-2) 55%, var(--text));
+  --sl-color-purple-low: color-mix(in srgb, var(--green) 16%, var(--bg));
+  --sl-color-purple: var(--green);
+  --sl-color-purple-high: color-mix(in srgb, var(--green) 55%, var(--text));
+  --sl-color-green-low: color-mix(in srgb, var(--green) 16%, var(--bg));
+  --sl-color-green: var(--green);
+  --sl-color-green-high: color-mix(in srgb, var(--green) 55%, var(--text));
+  --sl-color-orange-low: color-mix(in srgb, var(--amber) 16%, var(--bg));
+  --sl-color-orange: var(--amber);
+  --sl-color-orange-high: color-mix(in srgb, var(--amber) 55%, var(--text));
+  --sl-color-red-low: color-mix(in srgb, var(--mag) 16%, var(--bg));
+  --sl-color-red: var(--mag);
+  --sl-color-red-high: color-mix(in srgb, var(--mag) 55%, var(--text));
+
+  --sl-color-text: var(--text);
+  --sl-color-text-accent: var(--accent-2);
+  --sl-color-text-invert: var(--bg);
+  --sl-color-bg: var(--bg);
+  --sl-color-bg-nav: var(--bg2);
+  --sl-color-bg-sidebar: var(--bg2);
+  --sl-color-bg-inline-code: var(--code);
+  --sl-color-bg-accent: var(--accent-2);
+  --sl-color-hairline-light: var(--border-2);
+  --sl-color-hairline: var(--border-1);
+  --sl-color-hairline-shade: var(--bg);
+  --sl-color-backdrop-overlay: color-mix(in srgb, var(--bg) 70%, transparent);
+
+  /* The Studio's type: Exo 2, JetBrains Mono for code; Terminal sets
+     --font-body to mono and so goes mono throughout, as in the Studio. */
+  --sl-font: var(--font-body, "Exo 2"), ui-sans-serif, system-ui, sans-serif;
+  --sl-font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* The Studio has square corners everywhere (--radius: 0). */
+  --sl-radius: 0;
+}
+
+/* The wordmark: the only Orbitron, as in the Studio's sidebar. */
+.site-title {
+  font-family: Orbitron, sans-serif;
+  font-weight: 900;
+  font-size: 0.8rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+/* Focus and hover as in the Studio: the bright accent. */
+:root[data-climate] :focus-visible {
+  outline-color: var(--accent-2);
+}
+
+/* Inline code sits on the editor ground with a hairline, like the Studio. */
+:root[data-climate] .sl-markdown-content code:not(:where(.not-content *)) {
+  border: 1px solid var(--border-1);
+  border-radius: 0;
+}
+
+/* Asides and cards: bracketed panels, square, on the panel ground. */
+:root[data-climate] .starlight-aside,
+:root[data-climate] .card,
+:root[data-climate] .sl-link-card {
+  border-radius: 0;
+}
+:root[data-climate] .card,
+:root[data-climate] .sl-link-card {
+  background: var(--panel);
+  border-color: var(--border-1);
+  box-shadow: none;
+}
+:root[data-climate] .sl-link-card:hover,
+:root[data-climate] .card:hover {
+  border-color: var(--accent-2);
+  box-shadow: var(--card-hover);
+}
+
+/* The splash hero gets the Studio hero's faint grid, on a layer behind the
+   text so the fade-out mask touches only the grid. */
+:root[data-climate] .hero {
+  position: relative;
+  isolation: isolate;
+}
+:root[data-climate] .hero::before {
+  content: "";
+  position: absolute;
+  inset: -2rem 0 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 60% 90% at 50% 0%, black, transparent);
+  pointer-events: none;
+}
+
+/* Thin, accent-tinted scrollbars, as in the Studio. */
+:root[data-climate] {
+  scrollbar-color: color-mix(in srgb, var(--accent-2) 35%, transparent) transparent;
+  scrollbar-width: thin;
+}
+
+/* Sidebar as in the Studio: the active entry is a quiet tint, not a filled
+   accent box; group labels are the Studio's section labels ("HOW IT WORKS"). */
+:root[data-climate] .sidebar-content a[aria-current="page"] {
+  background: var(--border-1);
+  color: var(--text);
+  font-weight: 500;
+}
+:root[data-climate] .sidebar-content a:not([aria-current="page"]):hover {
+  color: var(--accent-2);
+}
+:root[data-climate] .sidebar-content .group-label .large {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+/* Code reads like the Studio editor: no ligatures (`!=` stays `!=`). */
+:root[data-climate] :is(pre, code, kbd, samp) {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
+/* Square corners for Starlight's remaining rounded pieces. */
+:root[data-climate] :is(.pagination-links a, .search-input, button[data-open-modal], .sl-badge, .expressive-code .frame, starlight-menu-button button, mobile-starlight-toc summary, .toggle) {
+  border-radius: 0;
+}

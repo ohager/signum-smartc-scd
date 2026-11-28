@@ -20,6 +20,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@astrojs/starlight": "0.43.1",
+        "@smartc-studio/climates": "workspace:*",
         "astro": "7.4.12",
         "sharp": "0.35.3",
         "starlight-links-validator": "0.27.0",

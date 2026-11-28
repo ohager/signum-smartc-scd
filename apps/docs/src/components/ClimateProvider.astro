@@ -1,0 +1,29 @@
+---
+/**
+ * Replaces Starlight's ThemeProvider: applies the climate before first paint.
+ *
+ * Inline and render-blocking on purpose (no flash of Nexus). It mirrors
+ * `resolveClimate` / `climateBase` from `../lib/climate.ts`; the climate list,
+ * default, light set and storage key come in from the package at build time.
+ * Storage may be unavailable (private window, blocked site data): every access
+ * is guarded and the page still renders in the resolved climate.
+ */
+import { CLIMATES, CLIMATE_IDS, DEFAULT_CLIMATE } from "@smartc-studio/climates";
+import { STORAGE_KEY } from "../lib/climate";
+
+const light = CLIMATES.filter((c) => c.base === "vs").map((c) => c.id);
+---
+
+<script is:inline define:vars={{ ids: CLIMATE_IDS, fallback: DEFAULT_CLIMATE, light, key: STORAGE_KEY }}>
+  let stored = null;
+  try {
+    stored = localStorage.getItem(key);
+  } catch {}
+  const fromQuery = new URLSearchParams(location.search).get("climate");
+  const climate = ids.includes(fromQuery) ? fromQuery : ids.includes(stored) ? stored : fallback;
+  document.documentElement.dataset.climate = climate;
+  document.documentElement.dataset.theme = light.includes(climate) ? "light" : "dark";
+  try {
+    localStorage.setItem(key, climate);
+  } catch {}
+</script>

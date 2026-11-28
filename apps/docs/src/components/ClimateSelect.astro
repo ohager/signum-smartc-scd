@@ -1,0 +1,58 @@
+---
+/**
+ * Replaces Starlight's light/dark/auto picker with the Studio's climates.
+ * `ClimateProvider` has already applied the climate before paint; this only
+ * shows it and switches it.
+ */
+import Select from "@astrojs/starlight/components/Select.astro";
+import { CLIMATES } from "@smartc-studio/climates";
+import { STORAGE_KEY } from "../lib/climate";
+
+const light = CLIMATES.filter((c) => c.base === "vs").map((c) => c.id);
+---
+
+<smartc-climate-select data-key={STORAGE_KEY} data-light={light.join(" ")}>
+  <Select
+    label="Climate"
+    options={CLIMATES.map((c) => ({ label: c.label, value: c.id, selected: false }))}
+    width="7em"
+  >
+    <!-- The Studio's picker is a row of accent dots; this is the active one. -->
+    <Fragment slot="icon"><span class="climate-dot"></span></Fragment>
+  </Select>
+</smartc-climate-select>
+
+<style>
+  .climate-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: var(--accent-1);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-1) 35%, transparent);
+  }
+</style>
+
+<script>
+  class SmartcClimateSelect extends HTMLElement {
+    connectedCallback() {
+      const select = this.querySelector("select");
+      if (!select) return;
+      const key = this.dataset.key!;
+      const light = (this.dataset.light ?? "").split(" ");
+      select.value = document.documentElement.dataset.climate ?? select.value;
+      select.addEventListener("change", () => {
+        const climate = select.value;
+        document.documentElement.dataset.climate = climate;
+        document.documentElement.dataset.theme = light.includes(climate) ? "light" : "dark";
+        try {
+          localStorage.setItem(key, climate);
+        } catch {}
+        // Desktop header and mobile menu each render a picker; keep them in step.
+        document
+          .querySelectorAll<HTMLSelectElement>("smartc-climate-select select")
+          .forEach((other) => (other.value = climate));
+      });
+    }
+  }
+  customElements.define("smartc-climate-select", SmartcClimateSelect);
+</script>
