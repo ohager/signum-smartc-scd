@@ -41,6 +41,17 @@ describe("ScSimulatorEngine (real smartc-signum-simulator)", () => {
     expect(["finished", "stopped", "error"]).toContain(s.status);
   });
 
+  it("exposes the contract's map entries", () => {
+    const e = new ScSimulatorEngine();
+    e.load("#pragma maxAuxVars 3\nvoid main() { setMapValue(2, 7, 99); setMapValue(1, 1001, 42); }");
+    e.applyScenario(defaultScenario());
+    expect(e.getState().maps).toEqual([]);
+    let s = e.getState();
+    for (let i = 0; i < 300 && !["finished", "stopped", "error"].includes(s.status); i++) s = e.stepInto();
+    expect(s.maps).toContainEqual({ k1: "2", k2: "7", value: "99" });
+    expect(s.maps).toContainEqual({ k1: "1", k2: "1001", value: "42" });
+  });
+
   it("does not mistake a catch handler for an error", () => {
     // `void catch()` sets the contract's error-handler address (the simulator's
     // ERR field). That is the recovery the linter asks for, not a fault.

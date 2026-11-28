@@ -99,6 +99,7 @@ export class FakeEngine implements SimulatorEngine {
       registers: { A: "0", B: "0" },
       balance: "100_0000_0000",
       emittedTx: [],
+      maps: [],
       status: this.finished ? "finished" : this.steps === 0 ? "ready" : "running",
       steps: this.steps,
       breakpoints: [...this.breakpoints].sort((a, b) => a - b),

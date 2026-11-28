@@ -56,7 +56,9 @@
     "addWatch": "— ajoutez une variable à surveiller —",
     "line": "ligne {line}",
     "contractStatus": "État du contrat",
-    "ledgerStatus": "État du registre"
+    "ledgerStatus": "État du registre",
+    "maps": "Maps",
+    "mapKey1": "key1 {k1}"
   },
   "ledger": {
     "title": "Registre · bloc {block}",

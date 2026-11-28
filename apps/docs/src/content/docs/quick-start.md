@@ -144,7 +144,9 @@ watch it work.
 4. Click **⛏ Next block** to forge block 2, then **▶ Start** to run it. Do the same
    for blocks 3 and 4, and watch the variables after each block.
 5. Check the result: `totalTips` is `800000000` (8 SIGNA) and `unpaidTips` is `0`,
-   because the creator collected the tips in block 4.
+   because the creator collected the tips in block 4. The **Maps** tab shows the
+   `TIPS_BY_SENDER` map (`key1 1`): Alice (1001) tipped `700000000` in total, Bob
+   (1002) `100000000`.
 6. Click **⛏ Next block** once more and open **Ledger Status**: the payment the
    contract sent arrives with this block. The creator's account (555) started with
    100 SIGNA, paid 0.25 SIGNA for the withdraw request and received the 8 SIGNA in

@@ -1,5 +1,5 @@
 import { SimNode, Constants, type CONTRACT } from "smartc-signum-simulator";
-import type { DebugState, DebugStatus, EmittedTx, LedgerAccount, LedgerState, LedgerTx, SimulatorEngine } from "./engine.types";
+import type { DebugState, DebugStatus, EmittedTx, MapEntry, LedgerAccount, LedgerState, LedgerTx, SimulatorEngine } from "./engine.types";
 import type { ScenarioFile } from "../scenario/scenario.types";
 import { toEngineTxs } from "../scenario/to-engine-txs";
 
@@ -143,6 +143,7 @@ export class ScSimulatorEngine implements SimulatorEngine {
         currentSourceLine: null,
         currentBlock: this.node ? this.node.Blockchain.getCurrentBlock() : 0,
         memory: {},
+        maps: [],
         registers: {},
         balance: "0",
         emittedTx: [],
@@ -155,6 +156,9 @@ export class ScSimulatorEngine implements SimulatorEngine {
     const currentSourceLine = Array.isArray(d.cToAsmMap) ? (d.cToAsmMap[d.instructionPointer] ?? null) : null;
     const memory: Record<string, string> = {};
     for (const m of d.Memory ?? []) memory[m.varName] = String(m.value);
+    // The contract's working copy: it holds writes from the running block,
+    // which reach the chain only when the block ends.
+    const maps: MapEntry[] = (d.map ?? []).map((m) => ({ k1: String(m.k1), k2: String(m.k2), value: String(m.value) }));
     const registers: Record<string, string> = {};
     (d.A ?? []).forEach((v, i) => (registers[`A${i + 1}`] = String(v)));
     (d.B ?? []).forEach((v, i) => (registers[`B${i + 1}`] = String(v)));
@@ -172,6 +176,7 @@ export class ScSimulatorEngine implements SimulatorEngine {
       currentSourceLine: currentSourceLine === null ? null : Number(currentSourceLine),
       currentBlock: this.node ? this.node.Blockchain.getCurrentBlock() : 0,
       memory,
+      maps,
       registers,
       balance: String(d.balance),
       emittedTx,

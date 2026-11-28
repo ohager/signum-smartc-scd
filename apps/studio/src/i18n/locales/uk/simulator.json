@@ -56,7 +56,9 @@
     "addWatch": "— додайте змінну для стеження —",
     "line": "рядок {line}",
     "contractStatus": "Стан контракту",
-    "ledgerStatus": "Стан реєстру"
+    "ledgerStatus": "Стан реєстру",
+    "maps": "Мапи",
+    "mapKey1": "key1 {k1}"
   },
   "ledger": {
     "title": "Реєстр · блок {block}",

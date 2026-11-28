@@ -93,6 +93,9 @@ them.
 - **Variables**: every contract variable and its current value. Struct fields appear
   as `struct_field`. **show internals** adds the compiler's helper variables.
 - **Registers**: the AT registers A and B.
+- **Maps**: the contract's map entries, grouped by `key1`, each `key2` with its
+  value. It includes what the running block has written so far; a value a step
+  changes flashes.
 - **Watch**: only the variables you pick.
 - **Emitted**: the transactions the contract sent, with recipient and amount.
 

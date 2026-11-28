@@ -8,11 +8,19 @@ export interface EmittedTx {
   message?: string;
 }
 
+/** One entry of the contract's key/key/value map (64-bit values as decimal strings). */
+export interface MapEntry {
+  k1: string;
+  k2: string;
+  value: string;
+}
+
 export interface DebugState {
   instructionPointer: number; // assembly line index (0-based)
   currentSourceLine: number | null; // 1-based C line from the engine's C↔asm map; null if unmapped
   currentBlock: number; // current blockchain height (1-based user block)
   memory: Record<string, string>; // variable name -> value
+  maps: MapEntry[]; // the contract's map, including this block's unsaved writes
   registers: Record<string, string>;
   balance: string; // NQT as string
   emittedTx: EmittedTx[];

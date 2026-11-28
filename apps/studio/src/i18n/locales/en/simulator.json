@@ -56,7 +56,9 @@
     "addWatch": "— add a variable to watch —",
     "line": "line {line}",
     "contractStatus": "Contract Status",
-    "ledgerStatus": "Ledger Status"
+    "ledgerStatus": "Ledger Status",
+    "maps": "Maps",
+    "mapKey1": "key1 {k1}"
   },
   "ledger": {
     "title": "Ledger · block {block}",

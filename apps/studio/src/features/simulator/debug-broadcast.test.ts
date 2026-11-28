@@ -25,6 +25,7 @@ const snap = (block: number): DebugSnapshot => ({
     currentSourceLine: 1,
     currentBlock: block,
     memory: {},
+    maps: [],
     registers: {},
     balance: "0",
     emittedTx: [],
