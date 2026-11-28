@@ -4,8 +4,11 @@
  * The docs describe the released Studio and deploy with it, so the pages
  * linked below ship in the same release. `docs-links.test.ts` checks each page
  * and anchor against `apps/docs/src/content/docs`: renaming a docs page without
- * updating this file fails the build instead of 404-ing in production.
+ * updating this file fails the build instead of 404-ing in production. The
+ * same test checks each page's translation in every Studio locale.
  */
+
+import type { LocaleId } from "@/i18n/locales";
 
 /** Final: video descriptions link here too. */
 export const DOCS_BASE_URL = "https://docs.smartc-studio.signum-network.dev";
@@ -34,14 +37,23 @@ export const DOCS_ANCHORS = {
 } as const satisfies Partial<Record<DocsPage, readonly string[]>>;
 
 /**
- * A docs URL. The climate travels as `?climate=<id>` because the Studio and
- * the docs are on different hosts and cannot share `localStorage`.
+ * The docs' URL segment for a Studio locale: English at the root, every other
+ * language under its lower-cased tag (`pt-BR` → `/pt-br/`), as Starlight serves it.
+ */
+export function docsLocalePrefix(locale: LocaleId = "en"): string {
+  return locale === "en" ? "" : `/${locale.toLowerCase()}`;
+}
+
+/**
+ * A docs URL, in the Studio's language. The climate travels as
+ * `?climate=<id>` because the Studio and the docs are on different hosts and
+ * cannot share `localStorage`. Anchors are the English ones in every language.
  */
 export function docsUrl(
   page: DocsPage,
-  opts: { anchor?: string; climate?: string } = {},
+  opts: { anchor?: string; climate?: string; locale?: LocaleId } = {},
 ): string {
-  const path = page ? `/${page}/` : "/";
+  const path = docsLocalePrefix(opts.locale) + (page ? `/${page}/` : "/");
   const query = opts.climate
     ? `?climate=${encodeURIComponent(opts.climate)}`
     : "";

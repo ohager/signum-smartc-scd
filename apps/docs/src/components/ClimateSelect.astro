@@ -13,7 +13,7 @@ const light = CLIMATES.filter((c) => c.base === "vs").map((c) => c.id);
 
 <smartc-climate-select data-key={STORAGE_KEY} data-light={light.join(" ")}>
   <Select
-    label="Climate"
+    label={Astro.locals.t("climate.label")}
     options={CLIMATES.map((c) => ({ label: c.label, value: c.id, selected: false }))}
     width="7em"
   >

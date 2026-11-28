@@ -1,0 +1,135 @@
+---
+title: Simulación y depuración
+description: Recorre tu contrato paso a paso en una cadena simulada con escenarios y puntos de interrupción, e inspecciona contratos que ya están desplegados.
+---
+
+## Para qué sirve {#what-this-is-for}
+
+Ver cómo funciona tu contrato: ejecutarlo bloque a bloque en una blockchain de mentira,
+detenerte en cualquier línea, mirar cada variable y ver qué envía. Y, una vez
+desplegado, observar el contrato real en la cadena.
+
+## Cómo funciona {#how-it-works}
+
+- Tu contrato se ejecuta en una **cadena Signum inventada** dentro del navegador. No
+  ocurre nada en la red real.
+- Un **escenario** aporta las transacciones que lo activan: quién envía qué, en qué
+  bloque.
+- **Los bloques solo existen cuando los forjas**; eso es lo que hace **⛏ Siguiente
+  bloque**. Cada bloque entrega las transacciones programadas para él y el contrato se
+  ejecuta.
+- Los **puntos de interrupción** detienen el contrato en una línea; **Paso** avanza una
+  línea de código fuente.
+
+## Abrir el simulador {#open-the-simulator}
+
+Haz clic en **Simular** en el carril del flujo de trabajo. Elige un escenario en la
+lista **Escenario**, arriba. Un proyecto sin escenario ofrece dos maneras de empezar:
+**Crear el primer escenario** o **Recorrer paso a paso el predeterminado integrado**,
+una única transacción de activación, suficiente para ver arrancar el contrato.
+
+**+ Nuevo** crea otro escenario para este contrato.
+
+## Escribir un escenario {#write-a-scenario}
+
+Un escenario es un archivo `.scenario.json`:
+
+```json
+{
+  "version": 2,
+  "creator": "555",
+  "accounts": [
+    { "id": "1001", "balance": "100_0000_0000" }
+  ],
+  "transactions": [
+    { "block": 1, "sender": "1001", "amount": "2_2500_0000" },
+    { "block": 2, "sender": "555", "amount": "2500_0000", "messageHex": "0100000000000000" }
+  ]
+}
+```
+
+| Campo          | Significado                                                                |
+| -------------- | -------------------------------------------------------------------------- |
+| `creator`      | La cuenta que despliega el contrato                                        |
+| `accounts`     | Cuentas y sus saldos iniciales, en planck (1 SIGNA = `1_0000_0000`)        |
+| `transactions` | Lo que llega al contrato: `block` (desde 1), `sender`, `amount`            |
+| `message`      | Opcional: un mensaje de texto                                              |
+| `messageHex`   | Opcional: un mensaje binario, como un código de método (ver más abajo)     |
+| `txId`         | Opcional: un id de transacción fijo; aleatorio si se omite                 |
+
+Los números se escriben como cadenas y se permiten separadores `_`. El editor revisa el
+archivo mientras escribes y no simula un escenario que no puede leer; **Simular** en la
+barra de herramientas del editor de escenarios lo ejecuta.
+
+`messageHex` contiene el mensaje como números de 8 bytes cada uno, empezando por el
+byte menos significativo: el código de método `1` es `0100000000000000`, el método `2`
+con el argumento `100` es `0200000000000000` seguido de `6400000000000000`. En las
+pruebas, `asHexMessage([2n, 100n])` construye la misma cadena.
+
+## Ejecutar y avanzar paso a paso {#run-and-step}
+
+| Control                 | Qué hace                                                             |
+| ----------------------- | -------------------------------------------------------------------- |
+| **▶ Iniciar / Continuar** | Ejecuta hasta un punto de interrupción o hasta que termina la ronda |
+| **Paso**                | Avanza una línea de código fuente                                    |
+| **Paso de instrucción** | Avanza una instrucción AT (en la vista `asm`)                        |
+| **⛏ Siguiente bloque**  | Forja el siguiente bloque y entrega sus transacciones                |
+| **⟳ Restablecer**       | Vuelve a empezar el escenario                                        |
+
+La barra de herramientas muestra el bloque actual, el estado (**listo**, **en
+ejecución**, **detenido**, **finalizado** o **error**), los pasos dados y la línea
+actual. Cuando termina una ronda, forja el siguiente bloque y pulsa **▶ Iniciar** otra
+vez para ejecutarlo.
+
+Cambia entre **source** y **asm** para seguir el contrato en SmartC o en el ensamblador
+AT compilado.
+
+### Puntos de interrupción {#breakpoints}
+
+Haz clic en el número de una línea para poner o quitar un punto de interrupción. El
+panel **Puntos de interrupción** los enumera.
+
+## Mirar por dentro {#look-inside}
+
+**Estado del contrato**, a la derecha, tiene estas pestañas:
+
+- **Variables**: cada variable del contrato y su valor actual. Los campos de
+  estructuras aparecen como `struct_field`. **mostrar internas** añade las variables
+  auxiliares del compilador.
+- **Registros**: los registros AT A y B.
+- **Vigilar**: solo las variables que elijas.
+- **Emitidas**: las transacciones que envió el contrato, con destinatario e importe.
+
+**Estado del libro mayor** muestra la cadena simulada: cada cuenta con su saldo
+(incluidos el contrato y las comisiones pagadas) y cada transacción hasta el momento.
+Los pagos que envía el contrato llegan con el siguiente bloque.
+
+El botón de ventana emergente abre un **panel de depuración en vivo** en otra pestaña,
+útil en una segunda pantalla.
+
+:::tip
+Una prueba puede pasarle sus transacciones al simulador: selecciona la prueba en el
+editor de pruebas y haz clic en **Simular**. Consulta
+[Pruebas](/es/guides/testing/#step-through-what-a-test-did).
+:::
+
+## Inspeccionar un contrato desplegado {#inspect-a-deployed-contract}
+
+Cuando un contrato está en la cadena, el **inspector** muestra su estado en vivo. Crea
+un proyecto **Inspeccionar contrato(s) inteligente(s)** (o añade un archivo de **Lista
+de seguimiento de inspección**) y haz clic en **Añadir contrato**: introduce su id y
+elige la red (Mainnet, Testnet, una testnet local, el nodo que usa tu billetera o un
+nodo propio).
+
+Para cada contrato, el inspector muestra:
+
+- **Resumen**: nombre, descripción, creador, saldo, estado (en ejecución, detenido,
+  terminado, congelado o muerto), hash del código, bloque de creación y activación
+  mínima;
+- **Pila de datos**: la memoria en bruto, ranura por ranura, con cada interpretación de
+  un valor;
+- **Mapas**: las entradas de mapa del contrato, por `key1`.
+
+Un **Label Map** (`.labels.json`) da a las ranuras en bruto los nombres y formatos de
+sus variables. Tras desplegar desde Studio, **Inspeccionar** en el mensaje de éxito abre
+el nuevo contrato con etiquetas generadas a partir de tu código fuente.
