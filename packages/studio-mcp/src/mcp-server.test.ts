@@ -39,7 +39,7 @@ describe("mcp server", () => {
   test("lists all catalog tools with JSON schemas", async () => {
     const { client } = await setup();
     const { tools } = await client.listTools();
-    expect(tools).toHaveLength(13);
+    expect(tools).toHaveLength(20);
     const read = tools.find((t) => t.name === "read_file")!;
     expect(read.inputSchema.type).toBe("object");
     expect(read.inputSchema.required).toEqual(["path"]);

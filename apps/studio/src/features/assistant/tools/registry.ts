@@ -1,7 +1,8 @@
 import { DEFAULT_HINTS, toolDef, type AssistantError, type ToolArgs, type ToolName, type ToolOutcome } from "@smartc-studio/assistant-protocol";
 import type { RoundTracker, Clock } from "../rounds/round-tracker";
 import { AssistantFailure } from "./errors";
-import { resolveProject, resolveWorkspacePath, type WorkspaceFs } from "./paths";
+import { projectOfMove } from "./fs-tools";
+import { resolveFolderPath, resolveProject, resolveWorkspacePath, type WorkspaceFs } from "./paths";
 
 export interface TouchedFile {
   fileId: string;
@@ -45,11 +46,18 @@ export function asHandler<A, R>(fn: (args: A) => Promise<R> | R): (args: A) => P
 
 type Plain<N extends ToolName> = (args: ToolArgs<N>) => Promise<unknown> | unknown;
 
+type FsOpsHandlers = Pick<ToolHandlers, "create_folder" | "delete_folder" | "move_path">;
+type GitHandlers = Pick<ToolHandlers, "git_status" | "git_pull" | "git_push">;
+type ScenarioHandlers = Pick<ToolHandlers, "run_scenario">;
+
 export function composeHandlers(parts: {
   workspace: Pick<ToolHandlers, "list_projects" | "list_files" | "read_file" | "write_file" | "edit_file" | "delete_file" | "create_project">;
   build: { compile: (a: ToolArgs<"compile">) => Promise<{ result: unknown }>; analyze_gas: (a: ToolArgs<"analyze_gas">) => Promise<{ result: unknown }>; lint: (a: ToolArgs<"lint">) => Promise<{ result: unknown }> };
   test: { run_tests: (a: ToolArgs<"run_tests">) => Promise<{ result: unknown }> };
   editor: { get_editor_context: Plain<"get_editor_context">; open_file: Plain<"open_file"> };
+  fsOps: FsOpsHandlers;
+  git: GitHandlers;
+  scenario: ScenarioHandlers;
 }): ToolHandlers {
   /*
    * Build and test tools already return `{result}`; the editor tools return plain
@@ -69,17 +77,28 @@ export function composeHandlers(parts: {
     run_tests: parts.test.run_tests,
     get_editor_context: asHandler(parts.editor.get_editor_context),
     open_file: asHandler(parts.editor.open_file),
+    create_folder: parts.fsOps.create_folder,
+    delete_folder: parts.fsOps.delete_folder,
+    move_path: parts.fsOps.move_path,
+    git_status: parts.git.git_status,
+    git_pull: parts.git.git_pull,
+    git_push: parts.git.git_push,
+    run_scenario: parts.scenario.run_scenario,
   };
 }
 
-const PATH_TOOLS = new Set<ToolName>(["read_file", "write_file", "edit_file", "delete_file", "open_file", "compile", "analyze_gas", "lint"]);
+const PATH_TOOLS = new Set<ToolName>(["read_file", "write_file", "edit_file", "delete_file", "open_file", "compile", "analyze_gas", "lint", "run_scenario"]);
 
 /* The real `projectOf`; kept out of the registry so the registry never sees the file system. */
 export function createProjectOf(fs: WorkspaceFs): (tool: ToolName, args: unknown) => string | null {
   return (tool, args) => {
-    const a = args as { path?: string; project?: string };
+    const a = args as { path?: string; project?: string; from?: string; to?: string };
+    if (tool === "create_folder" || tool === "delete_folder") return resolveFolderPath(fs, a.path!).projectId;
+    if (tool === "move_path") return projectOfMove(fs, a.from!, a.to!);
     if (PATH_TOOLS.has(tool)) return resolveWorkspacePath(fs, a.path!, toolDef(tool)!.kind === "write" ? "write" : "read").projectId;
-    if (tool === "list_files" || tool === "run_tests") return resolveProject(fs, a.project!);
+    if (tool === "list_files" || tool === "run_tests" || tool === "git_status" || tool === "git_pull" || tool === "git_push") {
+      return resolveProject(fs, a.project!);
+    }
     return null;
   };
 }
@@ -184,8 +203,15 @@ export function createToolRegistry(deps: ToolRegistryDeps): { call(tool: string,
       if (!def) return failure("protocol_mismatch", `Unknown tool "${toolName}".`);
       const tool = def.name;
       const callId = String(nextCallId++);
-      const raw = (args ?? {}) as { path?: unknown; project?: unknown };
-      const target = typeof raw.path === "string" ? raw.path : typeof raw.project === "string" ? raw.project : null;
+      const raw = (args ?? {}) as { path?: unknown; project?: unknown; from?: unknown; to?: unknown };
+      const target =
+        typeof raw.path === "string"
+          ? raw.path
+          : typeof raw.from === "string" && typeof raw.to === "string"
+            ? `${raw.from} → ${raw.to}`
+            : typeof raw.project === "string"
+              ? raw.project
+              : null;
 
       let projectId: string | null = null;
       let outcome: ToolOutcome;

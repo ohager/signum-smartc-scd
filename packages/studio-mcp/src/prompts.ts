@@ -40,7 +40,8 @@ export const PROMPTS: PromptDef[] = [
         "2. Derive the handlers (methods) and the scenarios per handler: happy path, permissions, limits, insufficient funds.",
         "3. Write the tests, then call run_tests.",
         "4. Read each failure (expected vs actual). Fix the test or report a real contract bug; do not weaken assertions to get green.",
-        "5. Repeat until all tests pass and summarise the coverage.",
+        "5. Optionally write a *.scenario.json and call run_scenario to see the contract's state and the ledger block by block.",
+        "6. Repeat until all tests pass and summarise the coverage.",
       ].join("\n"),
   },
   {

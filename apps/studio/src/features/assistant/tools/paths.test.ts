@@ -49,7 +49,7 @@ describe("resolveWorkspacePath", () => {
   it("rejects a missing parent folder with a hint about folders", () => {
     const e = code(() => resolveWorkspacePath(fs, "/p/missing/a.ts", "write"));
     expect(e.code).toBe("path_not_allowed");
-    expect(e.hint).toContain("Folders cannot be created");
+    expect(e.hint).toContain("create_folder");
   });
 
   it("reports a missing parent folder as file_not_found when reading", () => {

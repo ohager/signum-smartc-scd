@@ -140,6 +140,23 @@ describe("GitSync pull", () => {
     expect((await codeOf(sync.applyPull(p, {}))).code).toBe("locked");
   });
 
+  it("lets the assistant pull inside its own lock without a takeover", async () => {
+    const { gh, sync, state, projectId, local } = await setup();
+    await gh.seed(ref, "main", { "c/a.smart.c": "int a2;" });
+    state.locked = true;
+    const p = (await sync.preparePull(projectId, { actor: "assistant" }))!;
+    await sync.applyPull(p, {}, { actor: "assistant" });
+    expect((await local())["a.smart.c"]).toBe("int a2;");
+    expect(state.tookOver).toEqual([]);
+  });
+
+  it("isLinked tells linked and unlinked projects apart", async () => {
+    const { fs, sync, projectId } = await setup();
+    const other = await fs.createFolder(fs.rootFolderId, "other");
+    expect(sync.isLinked(projectId)).toBe(true);
+    expect(sync.isLinked(other)).toBe(false);
+  });
+
   it("refuses a stale prepared pull", async () => {
     const { gh, sync, links, projectId, local, edit } = await setup();
     const before = links.get(projectId);

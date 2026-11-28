@@ -60,4 +60,5 @@ export interface SimulatorEngine {
   getState(): DebugState;
   getLedger(): LedgerState; // committed chain state (accounts + tx history)
   getAssembly(): string; // assembly listing for the asm view
+  blockSteps(): number; // steps the contract ran in the current block (from its execution fee)
 }

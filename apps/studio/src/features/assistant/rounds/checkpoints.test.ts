@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from "bun:test";
 import {
   MAX_CHECKPOINTS,
   MemoryCheckpointStore,
+  captureFolders,
   captureProject,
   diffSnapshots,
   restoreProject,
@@ -175,5 +176,50 @@ describe("MemoryCheckpointStore", () => {
     expect(kept[19]!.id).toBe("a5");
     expect(await store.get("a4")).toBeUndefined();
     expect(await store.list("b")).toHaveLength(3);
+  });
+});
+
+describe("folders in checkpoints", () => {
+  const names = (parentId: string) => fs.listFolderContents(parentId).folders.map((f) => f.metadata.name).sort();
+
+  it("captureFolders lists project-relative folder paths, sorted", async () => {
+    const a = await fs.createFolder(p, "a");
+    await fs.createFolder(a, "b");
+    await fs.createFolder(p, "docs");
+    expect(captureFolders(fs, p)).toEqual(["a", "a/b", "docs"]);
+  });
+
+  it("restore recreates an empty folder deleted after the checkpoint", async () => {
+    const docs = await fs.createFolder(p, "docs");
+    const files = await captureProject(fs, p);
+    const folders = captureFolders(fs, p);
+    await fs.deleteFolder(docs);
+    await restoreProject(fs, p, files, folders);
+    expect(names(p)).toEqual(["docs"]);
+  });
+
+  it("restore removes an empty folder created after the checkpoint", async () => {
+    const files = await captureProject(fs, p);
+    const folders = captureFolders(fs, p);
+    const x = await fs.createFolder(p, "x");
+    await fs.createFolder(x, "y");
+    await restoreProject(fs, p, files, folders);
+    expect(names(p)).toEqual([]);
+  });
+
+  it("restore without folders leaves extra folders alone (old checkpoints)", async () => {
+    const files = await captureProject(fs, p);
+    await fs.createFolder(p, "x");
+    await restoreProject(fs, p, files);
+    expect(names(p)).toEqual(["x"]);
+  });
+
+  it("restoreWithUndo records folders in the undo checkpoint and restores the target's folders", async () => {
+    const store = new MemoryCheckpointStore();
+    const target: Checkpoint = { id: "t", projectId: p, createdAt: 1, reason: "round-start", files: [], folders: ["keep"] };
+    await fs.createFolder(p, "gone");
+    const { undoCheckpointId } = await restoreWithUndo({ fs, store, clock }, p, target);
+    expect(names(p)).toEqual(["keep"]);
+    expect((await store.get(undoCheckpointId))!.folders).toEqual(["gone"]);
   });
 });

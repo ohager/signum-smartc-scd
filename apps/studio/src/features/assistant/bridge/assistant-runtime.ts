@@ -1,5 +1,5 @@
 import type { ToolOutcome } from "@smartc-studio/assistant-protocol";
-import { MAX_CHECKPOINTS, captureProject, type Checkpoint, type CheckpointFile, type CheckpointStore } from "../rounds/checkpoints";
+import { MAX_CHECKPOINTS, captureFolders, captureProject, type Checkpoint, type CheckpointFile, type CheckpointStore } from "../rounds/checkpoints";
 import { createRoundHooks } from "../rounds/round-hooks";
 import { RoundTracker, type Clock } from "../rounds/round-tracker";
 import type { WorkspaceFs } from "../tools/paths";
@@ -7,6 +7,13 @@ import { composeHandlers, createProjectOf, createToolRegistry, type RegistryEven
 import { createBuildTools, type BuildDeps } from "../tools/build-tools";
 import { createTestTools, type TestToolDeps } from "../tools/test-tools";
 import { createWorkspaceTools } from "../tools/workspace-tools";
+import { createFsTools } from "../tools/fs-tools";
+import { compileErrors } from "../tools/build-tools";
+import { createScenarioTools } from "../tools/scenario-tools";
+import { createGitTools, type GitToolDeps } from "../tools/git-tools";
+import type { CheckpointLinks } from "../rounds/checkpoints";
+import { BLOCK_STEP_LIMIT, ScSimulatorEngine } from "@/features/simulator/engine/simulator-engine";
+import type { SimulatorEngine } from "@/features/simulator/engine/engine.types";
 import { loadRoundDiff, restoreRound, undoRestore } from "../activity/restore-round";
 import { AssistantConnection } from "./connection";
 import type { SocketLike } from "./rpc";
@@ -40,6 +47,8 @@ export interface AssistantRuntimeDeps {
     gas: BuildDeps["gas"];
     execute: TestToolDeps["execute"];
     recordVerdicts: TestToolDeps["recordVerdicts"];
+    /* A fresh simulator per run_scenario call; the real engine unless a test injects one. */
+    createEngine?: () => SimulatorEngine;
   };
   /* The editor tools talk to mounted Monaco editors and the router, so the UI layer supplies them. */
   editor: Parameters<typeof composeHandlers>[0]["editor"];
@@ -64,6 +73,9 @@ export function createAssistantRuntime(deps: AssistantRuntimeDeps) {
     }
   }
 
+  /* Set by the git sync provider, which mounts after the runtime exists. */
+  let git: (GitToolDeps & { links: CheckpointLinks }) | null = null;
+
   const endSnapshots = new Map<string, CheckpointFile[]>();
   const roundCheckpoints = new Map<string, { projectId: string; checkpointId: string }>();
 
@@ -76,6 +88,7 @@ export function createAssistantRuntime(deps: AssistantRuntimeDeps) {
         createdAt: deps.clock.now(),
         reason: "round-start",
         files: await captureProject(deps.fs, projectId),
+        folders: captureFolders(deps.fs, projectId),
       };
       await deps.checkpointStore.put(cp);
       await deps.checkpointStore.prune(projectId, MAX_CHECKPOINTS);
@@ -95,6 +108,20 @@ export function createAssistantRuntime(deps: AssistantRuntimeDeps) {
     },
   });
 
+  /*
+   * Spec §7: only a round in which the agent pulls restores the GitHub link, and it
+   * restores the link as it was before the round's first pull. Other rounds leave links
+   * alone, so a restore never unlinks or rewinds a link the user changed later.
+   */
+  async function rememberLinkBeforePull(projectId: string): Promise<void> {
+    const round = rounds.active(projectId);
+    const ref = round ? roundCheckpoints.get(round.roundId) : undefined;
+    if (!ref || !git) return;
+    const cp = await deps.checkpointStore.get(ref.checkpointId);
+    if (!cp || cp.link !== undefined) return;
+    await deps.checkpointStore.put({ ...cp, link: git.links.get(projectId) });
+  }
+
   const rounds = new RoundTracker({ idleMs: deps.idleMs ?? IDLE_MS, clock: deps.clock, hooks });
 
   const workspace = createWorkspaceTools(deps.fs);
@@ -106,7 +133,20 @@ export function createAssistantRuntime(deps: AssistantRuntimeDeps) {
   const test = createTestTools({ fs: deps.fs, execute: deps.tools.execute, recordVerdicts: deps.tools.recordVerdicts });
 
   const registry = createToolRegistry({
-    handlers: composeHandlers({ workspace, build, test, editor: deps.editor }),
+    handlers: composeHandlers({
+      workspace,
+      build,
+      test,
+      editor: deps.editor,
+      fsOps: createFsTools(deps.fs),
+      git: createGitTools(deps.fs, () => git, { beforePull: rememberLinkBeforePull }),
+      scenario: createScenarioTools({
+        fs: deps.fs,
+        createEngine: deps.tools.createEngine ?? (() => new ScSimulatorEngine()),
+        compile: compileErrors,
+        blockStepLimit: BLOCK_STEP_LIMIT,
+      }),
+    }),
     rounds,
     projectOf: createProjectOf(deps.fs),
     events: { callStarted: (e) => emit("onCallStarted", e), callEnded: (e) => emit("onCallEnded", e) },
@@ -130,6 +170,9 @@ export function createAssistantRuntime(deps: AssistantRuntimeDeps) {
     hasActiveRound: (projectId: string) => rounds.active(projectId) !== null,
     takeOver: (projectId: string) => rounds.takeOver(projectId),
     markTookOver: (projectId: string) => rounds.markTookOver(projectId),
+    get links() {
+      return git?.links;
+    },
   };
 
   return {
@@ -141,6 +184,13 @@ export function createAssistantRuntime(deps: AssistantRuntimeDeps) {
         listeners.add(listener);
         return () => void listeners.delete(listener);
       },
+    },
+    /** Wires the git tools to the Studio's sync service; returns the detach. */
+    attachGit(next: GitToolDeps & { links: CheckpointLinks }): () => void {
+      git = next;
+      return () => {
+        if (git === next) git = null;
+      };
     },
     restoreRound: (roundId: string) => restoreRound(restoreDeps, roundId),
     undoRestore: (undoCheckpointId: string) => undoRestore(restoreDeps, undoCheckpointId),

@@ -1,4 +1,4 @@
-import { restoreWithUndo, userChangesSince, type Checkpoint, type CheckpointFile, type CheckpointStore } from "../rounds/checkpoints";
+import { restoreWithUndo, userChangesSince, type Checkpoint, type CheckpointFile, type CheckpointLinks, type CheckpointStore } from "../rounds/checkpoints";
 import type { Clock } from "../rounds/round-tracker";
 import type { WorkspaceFs } from "../tools/paths";
 
@@ -13,6 +13,8 @@ export interface RestoreDeps {
   takeOver(projectId: string): Promise<unknown>;
   /** Makes the agent's next write on the project fail with `user_took_over`. */
   markTookOver(projectId: string): void;
+  /** GitHub links, once git sync is wired; restored together with the files. */
+  links?: CheckpointLinks;
 }
 
 export interface RestorePlan {
@@ -48,7 +50,7 @@ export async function restoreRound(deps: RestoreDeps, roundId: string): Promise<
   };
 }
 
-type RewriteDeps = Pick<RestoreDeps, "fs" | "store" | "clock" | "hasActiveRound" | "takeOver" | "markTookOver">;
+type RewriteDeps = Pick<RestoreDeps, "fs" | "store" | "clock" | "hasActiveRound" | "takeOver" | "markTookOver" | "links">;
 
 /*
  * Shared by restore and undo: never write underneath a live round, always leave a
@@ -57,7 +59,7 @@ type RewriteDeps = Pick<RestoreDeps, "fs" | "store" | "clock" | "hasActiveRound"
  */
 async function rewriteProject(deps: RewriteDeps, projectId: string, target: Checkpoint): Promise<{ undoCheckpointId: string }> {
   if (deps.hasActiveRound(projectId)) await deps.takeOver(projectId);
-  const result = await restoreWithUndo({ fs: deps.fs, store: deps.store, clock: deps.clock }, projectId, target);
+  const result = await restoreWithUndo({ fs: deps.fs, store: deps.store, clock: deps.clock, links: deps.links }, projectId, target);
   deps.markTookOver(projectId);
   return result;
 }

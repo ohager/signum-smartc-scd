@@ -8,7 +8,7 @@
  */
 import { diffLines } from "../activity/line-diff";
 import type { EditorRegistry, LineRange } from "../editor-registry";
-import { decideFollow, emptyBaselineState, nextBaseline, type BaselineEvent, type BaselineState } from "../follow";
+import { decideFollow, emptyBaselineState, movePaths, nextBaseline, type BaselineEvent, type BaselineState } from "../follow";
 import type { RuntimeEventListener } from "../bridge/assistant-runtime";
 import type { CheckpointFile, CheckpointStore } from "../rounds/checkpoints";
 import type { WorkspaceFs } from "../tools/paths";
@@ -52,7 +52,9 @@ async function changesIn(deps: FollowDeps, fileId: string, projectId: string, fi
   };
 }
 
-export function wireFollow(deps: FollowDeps): Pick<RuntimeEventListener, "onRoundStarted" | "onRoundEnded" | "onCallEnded"> {
+export function wireFollow(deps: FollowDeps): Pick<RuntimeEventListener, "onRoundStarted" | "onRoundEnded" | "onCallStarted" | "onCallEnded"> {
+  /* Call ids of running move_path calls; the end event does not name its tool. */
+  const moves = new Set<string>();
   /* The running round's checkpoint per project: the reference for "what did this round change". */
   const roundFiles = new Map<string, CheckpointFile[]>();
   let state: BaselineState = emptyBaselineState;
@@ -81,7 +83,25 @@ export function wireFollow(deps: FollowDeps): Pick<RuntimeEventListener, "onRoun
       }).catch(() => {});
     },
 
+    onCallStarted(e) {
+      if (e.tool === "move_path") moves.add(e.callId);
+    },
+
     onCallEnded(e) {
+      const wasMove = moves.delete(e.callId);
+      if (wasMove && e.outcome.ok) {
+        const data = e.outcome.data as { from?: unknown; to?: unknown } | null;
+        const projectId = e.touched[0]?.projectId;
+        if (projectId && typeof data?.from === "string" && typeof data.to === "string") {
+          const from = relPathOf(deps.fs, projectId, data.from);
+          const to = relPathOf(deps.fs, projectId, data.to);
+          queue = queue.then(() => {
+            const files = roundFiles.get(projectId);
+            if (files) roundFiles.set(projectId, movePaths(files, from, to));
+            apply({ type: "moved", projectId, from, to });
+          }).catch(() => {});
+        }
+      }
       if (!e.outcome.ok || e.touched.length === 0) return;
       const seen = new Set<string>();
       let opened = false;

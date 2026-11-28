@@ -260,6 +260,12 @@ export type MessageParams = {
   "project.git.import.initConfirmLabel": undefined;
   "project.git.import.cannotPush": undefined;
   "project.git.import.back": undefined;
+  "project.git.pushConfirm.title": undefined;
+  "project.git.pushConfirm.description": { target: string | number };
+  "project.git.pushConfirm.message": undefined;
+  "project.git.pushConfirm.changes": undefined;
+  "project.git.pushConfirm.deny": undefined;
+  "project.git.pushConfirm.push": undefined;
   "workflow.rail.label": undefined;
   "workflow.rail.write": undefined;
   "workflow.rail.test": undefined;

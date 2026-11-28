@@ -58,7 +58,16 @@ export const emptyBaselineState: BaselineState = { baseline: {}, settled: new Se
 
 export type BaselineEvent =
   | { type: "roundStarted"; projectId: string; files: CheckpointFile[] | null }
-  | { type: "roundEnded"; projectId: string; files: CheckpointFile[] | null };
+  | { type: "roundEnded"; projectId: string; files: CheckpointFile[] | null }
+  /** A file or folder moved: its baseline entries follow it, so the diff stays a rename. */
+  | { type: "moved"; projectId: string; from: string; to: string };
+
+/** Rewrites project-relative paths at or below `from` to sit at `to`. */
+export function movePaths(files: CheckpointFile[], from: string, to: string): CheckpointFile[] {
+  return files.map((f) =>
+    f.relPath === from || f.relPath.startsWith(`${from}/`) ? { ...f, relPath: to + f.relPath.slice(from.length) } : f,
+  );
+}
 
 /*
  * Decision 13: the baseline is the checkpoint of the last ENDED round, so markers
@@ -69,6 +78,11 @@ export type BaselineEvent =
  * every line as added).
  */
 export function nextBaseline(state: BaselineState, event: BaselineEvent): BaselineState {
+  if (event.type === "moved") {
+    const files = state.baseline[event.projectId];
+    if (!files) return state;
+    return { ...state, baseline: { ...state.baseline, [event.projectId]: movePaths(files, event.from, event.to) } };
+  }
   if (event.type === "roundStarted") {
     if (event.files === null || state.settled.has(event.projectId)) return state;
     return { ...state, baseline: { ...state.baseline, [event.projectId]: event.files } };

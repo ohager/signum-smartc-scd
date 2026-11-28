@@ -249,3 +249,27 @@ describe("list_projects", () => {
     expect((await tools.list_projects({})).result.projects.map((x) => x.name)).toEqual(["p"]);
   });
 });
+
+describe("scenario files", () => {
+  const valid = '{ "version": 2, "creator": "555", "accounts": [{ "id": "1", "balance": "100" }], "transactions": [] }';
+
+  it("write_file refuses an invalid scenario and creates nothing", async () => {
+    const e = await failure(tools.write_file({ path: "/p/s.scenario.json", content: '{"version":1}' }));
+    expect(e.code).toBe("invalid_content");
+    expect(e.message).toContain("version must be 2");
+    expect(fs.getFileIdByPath("/p/s.scenario.json")).toBeNull();
+  });
+
+  it("write_file stores a valid scenario", async () => {
+    await tools.write_file({ path: "/p/s.scenario.json", content: valid });
+    expect(fs.getFileIdByPath("/p/s.scenario.json")).not.toBeNull();
+  });
+
+  it("edit_file refuses an edit that breaks the scenario and keeps the content", async () => {
+    await tools.write_file({ path: "/p/S.Scenario.json", content: valid });
+    const e = await failure(tools.edit_file({ path: "/p/S.Scenario.json", old: '"version": 2', new: '"version": 3' }));
+    expect(e.code).toBe("invalid_content");
+    const id = fs.getFileIdByPath("/p/S.Scenario.json")!;
+    expect((await fs.loadFile<string>(id)).content).toBe(valid);
+  });
+});

@@ -1,18 +1,44 @@
 import { describe, expect, it } from "bun:test";
 import { CATALOG, toolDef } from "./catalog";
+import { DEFAULT_HINTS } from "./errors";
 
 describe("catalog", () => {
-  it("has exactly the R1 tools", () => {
-    expect(CATALOG.map((t) => t.name).sort()).toEqual(["analyze_gas", "compile", "create_project", "delete_file", "edit_file", "get_editor_context", "lint", "list_files", "list_projects", "open_file", "read_file", "run_tests", "write_file"]);
+  it("has exactly the R1 tools plus folders, git and scenarios", () => {
+    expect(CATALOG).toHaveLength(20);
+    expect(CATALOG.map((t) => t.name).sort()).toEqual(["analyze_gas", "compile", "create_folder", "create_project", "delete_file", "delete_folder", "edit_file", "get_editor_context", "git_pull", "git_push", "git_status", "lint", "list_files", "list_projects", "move_path", "open_file", "read_file", "run_scenario", "run_tests", "write_file"]);
   });
   it("classifies kinds", () => {
-    expect(CATALOG.filter((t) => t.kind === "write").map((t) => t.name).sort()).toEqual(["create_project", "delete_file", "edit_file", "write_file"]);
+    expect(CATALOG.filter((t) => t.kind === "write").map((t) => t.name).sort()).toEqual(["create_folder", "create_project", "delete_file", "delete_folder", "edit_file", "git_pull", "git_push", "move_path", "write_file"]);
+    expect(toolDef("move_path")?.kind).toBe("write");
+    expect(toolDef("git_status")?.kind).toBe("read");
+    expect(toolDef("run_scenario")?.kind).toBe("read");
     expect(CATALOG.filter((t) => t.kind === "global").map((t) => t.name).sort()).toEqual(["get_editor_context", "list_projects"]);
   });
   it("pins timeouts", () => {
     expect(toolDef("compile")!.timeoutMs).toBe(30_000);
     expect(toolDef("run_tests")!.timeoutMs).toBe(120_000);
     expect(toolDef("read_file")!.timeoutMs).toBe(10_000);
+    expect(toolDef("run_scenario")!.timeoutMs).toBe(60_000);
+    expect(toolDef("git_push")!.timeoutMs).toBe(300_000);
+    expect(toolDef("git_pull")!.timeoutMs).toBe(60_000);
+    expect(toolDef("git_status")!.timeoutMs).toBe(30_000);
+    expect(toolDef("move_path")!.timeoutMs).toBe(10_000);
+  });
+  it("git_push needs a non-empty message", () => {
+    expect(toolDef("git_push")!.input.safeParse({ project: "p", message: "" }).success).toBe(false);
+    expect(toolDef("git_push")!.input.safeParse({ project: "p", message: "m" }).success).toBe(true);
+  });
+  it("run_scenario caps extraBlocks at 100", () => {
+    expect(toolDef("run_scenario")!.input.safeParse({ path: "/p/s.scenario.json", extraBlocks: 101 }).success).toBe(false);
+    expect(toolDef("run_scenario")!.input.safeParse({ path: "/p/s.scenario.json", extraBlocks: 0 }).success).toBe(true);
+  });
+  it("run_scenario describes the v2 scenario format", () => {
+    const d = toolDef("run_scenario")!.description;
+    for (const word of ['"version": 2', "creator", "accounts", "transactions", "block 1"]) expect(d).toContain(word);
+  });
+  it("the token hint sends the user to the Studio and never asks for the token", () => {
+    expect(DEFAULT_HINTS.git_no_token).toContain("Studio");
+    expect(DEFAULT_HINTS.git_no_token).not.toMatch(/paste/i);
   });
   it("rejects unknown keys and relative paths", () => {
     expect(toolDef("read_file")!.input.safeParse({ path: "a.smart.c" }).success).toBe(false);

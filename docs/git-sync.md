@@ -72,7 +72,13 @@ To see where a project is linked, hover the badge, open the project menu, or loo
 
 ## The assistant
 
-The AI assistant cannot pull, push or see the token; no assistant tool reaches sync. While an assistant round runs on a project, pull and push are disabled for it.
+The AI assistant can check the sync status, pull and push, but it never sees the token. If no token is stored, it asks you to add one here.
+
+- **Pull:** the assistant pulls only when there are no conflicts. With conflicts nothing changes; it lists the files and asks you to pull and resolve them yourself.
+- **Push:** every assistant push opens a dialog with the target, the changed files and the commit message. You can edit the message; **Deny** or closing the dialog stops the push, and so does a dialog left open until the assistant's call times out.
+- **Undo:** a pull by the assistant is part of its round, so **Restore** puts back the files and the link. A push is on GitHub and stays there.
+
+While an assistant round runs on a project, your own pull and push are disabled for it.
 
 ## Limits
 

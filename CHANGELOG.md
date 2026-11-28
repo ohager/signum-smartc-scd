@@ -11,8 +11,16 @@
   to one, pull changes (with per-file conflict choices and Undo pull), and
   commit and push from the project menu. A status badge shows whether you are
   in sync, and the badge tooltip, the project menu and the home card show the
-  linked repo, branch and folder (with Open on GitHub). The token stays in your browser, and the AI assistant cannot reach
-  sync. See the [guide](docs/git-sync.md).
+  linked repo, branch and folder (with Open on GitHub). The token stays in your
+  browser. See the [guide](docs/git-sync.md).
+- **More for the AI assistant** — the assistant can create, delete, move and
+  rename folders and files inside a project, write scenarios (invalid ones are
+  refused) and run them in the simulator, and check, pull and push GitHub sync.
+  Every push needs your confirmation in a dialog where you can edit the commit
+  message; conflicts and the token stay yours. Restore undoes folder changes
+  and pulls, including the GitHub link. The relay speaks protocol version 2:
+  update it with `npx @smartc-studio/mcp@latest`. See the
+  [assistant guide](docs/assistant.md).
 
 ## 0.4.0-alpha.3 — 2026-11-27
 

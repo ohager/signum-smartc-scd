@@ -6,6 +6,14 @@ SmartC Studio can let a coding agent such as Claude Code or Codex work on your p
 
 The assistant can read and edit project files, compile, lint, analyse gas and run tests. It writes only to the file types of a project (`.smart.c`, `.test.ts`, `.ts`, `.scenario.json`, `.labels.json`, `.inspect.json`, `.md`) and only inside your Studio workspace.
 
+It can also:
+
+- **Create, delete, move and rename folders and files** inside one project. It cannot create, delete or rename whole projects (it can create a new one), and it cannot move anything between projects. A project keeps one contract: a rename that would add a second `.smart.c` is refused.
+- **Write and run scenarios.** Scenario files the simulator cannot read are refused when the assistant writes them. `run_scenario` runs a scenario against the project's contract in the background, the same simulator as the debugger, and reports per block the contract status, balance and emitted transactions, plus the final variables and the ledger. It never touches your debugger session.
+- **Sync with GitHub** on projects you linked: check the status, pull and push. A pull goes through only when it has no conflicts; conflicts are yours to resolve with **Pull** in the project menu. Every push opens a confirmation dialog with the changed files and the commit message, which you can edit; **Deny** or closing the dialog stops the push. The GitHub token stays in your browser, and the assistant never sees it. See [GitHub sync](git-sync.md).
+
+All of this belongs to the assistant's round: Restore undoes folder changes and a pull too, including the GitHub link, so the next push does not revert GitHub. A push cannot be undone by Restore; it is already on GitHub.
+
 It can never touch wallets, passphrases, accounts or networks, and it cannot deploy. Those tools do not exist, so they cannot be called, however an agent is prompted. Restoring a round belongs to you, not to the agent.
 
 The relay listens on `127.0.0.1` only. Only the Studio's own origins may connect to it; localhost origins only when the relay runs with `--dev`.

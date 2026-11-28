@@ -65,6 +65,10 @@ export class FakeEngine implements SimulatorEngine {
     if (this.breakpoints.has(sourceLine)) this.breakpoints.delete(sourceLine);
     else this.breakpoints.add(sourceLine);
   }
+  blockSteps(): number {
+    return 0;
+  }
+
   getAssembly(): string {
     return "^comment line 1\nFAKE-ASM";
   }

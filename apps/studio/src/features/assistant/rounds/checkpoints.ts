@@ -1,3 +1,4 @@
+import type { RepoLink, RepoLinks } from "@/lib/git-sync/repo-links";
 import type { WorkspaceFs } from "../tools/paths";
 import type { Clock } from "./round-tracker";
 
@@ -13,7 +14,17 @@ export interface Checkpoint {
   createdAt: number;
   reason: "round-start" | "before-restore";
   files: CheckpointFile[];
+  /** Project-relative folder paths, sorted. Absent in old checkpoints: restore then leaves folders alone. */
+  folders?: string[];
+  /**
+   * The project's GitHub link when the checkpoint was taken (null = not linked). Restored
+   * with the files, so a pull undone by a restore cannot make the next push revert GitHub.
+   * Absent: leave the link alone.
+   */
+  link?: RepoLink | null;
 }
+
+export type CheckpointLinks = Pick<RepoLinks, "get" | "set" | "removeProject">;
 
 export interface CheckpointStore {
   put(cp: Checkpoint): Promise<void>;
@@ -70,6 +81,20 @@ export async function captureProject(fs: WorkspaceFs, projectId: string): Promis
   return files;
 }
 
+/** Every folder below the project, as project-relative paths, sorted. */
+export function captureFolders(fs: WorkspaceFs, projectId: string): string[] {
+  const out: string[] = [];
+  const walk = (folderId: string, prefix: string) => {
+    for (const f of fs.listFolderContents(folderId).folders) {
+      const rel = prefix ? `${prefix}/${f.metadata.name}` : f.metadata.name;
+      out.push(rel);
+      walk(f.id, rel);
+    }
+  };
+  walk(projectId, "");
+  return out.sort();
+}
+
 export function diffSnapshots(
   before: CheckpointFile[],
   after: CheckpointFile[],
@@ -92,6 +117,7 @@ export async function restoreProject(
   fs: WorkspaceFs,
   projectId: string,
   target: CheckpointFile[],
+  folders?: string[],
 ): Promise<{ written: string[]; created: string[]; deleted: string[] }> {
   const projectPath = fs.getFolder(projectId).path;
   const current = new Map(
@@ -143,12 +169,33 @@ export async function restoreProject(
     created.push(file.relPath);
   }
 
+  if (folders) {
+    for (const dir of folders) await ensureFolder(dir);
+    // Deepest first: by now an unwanted folder holds no wanted file, so removing it loses nothing wanted.
+    const wantedFolders = new Set(folders);
+    const unwanted = captureFolders(fs, projectId).filter((dir) => !wantedFolders.has(dir)).sort((a, b) => b.length - a.length);
+    for (const dir of unwanted) {
+      const id = folderIdAt(fs, projectId, dir);
+      if (id) await fs.deleteFolder(id);
+    }
+  }
+
   return { written: written.sort(), created: created.sort(), deleted: deleted.sort() };
+}
+
+function folderIdAt(fs: WorkspaceFs, projectId: string, dir: string): string | null {
+  let id = projectId;
+  for (const name of dir.split("/")) {
+    const next = fs.listFolderContents(id).folders.find((f) => f.metadata.name === name);
+    if (!next) return null;
+    id = next.id;
+  }
+  return id;
 }
 
 /* The undo checkpoint is stored before anything is touched, so a failed restore can still be undone. */
 export async function restoreWithUndo(
-  deps: { fs: WorkspaceFs; store: CheckpointStore; clock: Pick<Clock, "now"> },
+  deps: { fs: WorkspaceFs; store: CheckpointStore; clock: Pick<Clock, "now">; links?: CheckpointLinks },
   projectId: string,
   target: Checkpoint,
 ): Promise<{ undoCheckpointId: string }> {
@@ -158,9 +205,16 @@ export async function restoreWithUndo(
     createdAt: deps.clock.now(),
     reason: "before-restore",
     files: await captureProject(deps.fs, projectId),
+    folders: captureFolders(deps.fs, projectId),
   };
+  // The undo puts the link back only if this restore changes it.
+  if (deps.links && target.link !== undefined) undo.link = deps.links.get(projectId);
   await deps.store.put(undo);
-  await restoreProject(deps.fs, projectId, target.files);
+  await restoreProject(deps.fs, projectId, target.files, target.folders);
+  if (deps.links && target.link !== undefined) {
+    if (target.link) deps.links.set(projectId, target.link);
+    else deps.links.removeProject(projectId);
+  }
   await deps.store.prune(projectId, MAX_CHECKPOINTS);
   return { undoCheckpointId: undo.id };
 }

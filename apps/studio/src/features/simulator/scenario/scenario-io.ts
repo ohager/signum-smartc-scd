@@ -18,28 +18,65 @@ export type ValidationResult =
 // numeric bigint string: digits + optional "_" separators, at least one digit
 const isNum = (v: unknown): v is string => typeof v === "string" && /^[0-9_]+$/.test(v) && /[0-9]/.test(v);
 
-export function validateScenario(value: unknown): ValidationResult {
-  const errors: string[] = [];
+export type ScenarioIssueKey =
+  | "notObject"
+  | "version"
+  | "creator"
+  | "accounts"
+  | "account"
+  | "transactions"
+  | "block"
+  | "senderAmount"
+  | "txId"
+  | "message"
+  | "messageHex";
+
+/** A problem in a scenario, without wording, so the UI and the assistant can phrase it each in their own language. */
+export interface ScenarioIssue {
+  key: ScenarioIssueKey;
+  i?: number;
+}
+
+export function scenarioIssues(value: unknown): ScenarioIssue[] {
+  const issues: ScenarioIssue[] = [];
   const v = value as any;
-  if (!v || typeof v !== "object") return { valid: false, errors: [t("simulator.scenario.invalid.notObject")] };
-  if (v.version !== 2) errors.push(t("simulator.scenario.invalid.version"));
-  if (!isNum(v.creator)) errors.push(t("simulator.scenario.invalid.creator"));
-  if (!Array.isArray(v.accounts)) errors.push(t("simulator.scenario.invalid.accounts"));
+  if (!v || typeof v !== "object") return [{ key: "notObject" }];
+  if (v.version !== 2) issues.push({ key: "version" });
+  if (!isNum(v.creator)) issues.push({ key: "creator" });
+  if (!Array.isArray(v.accounts)) issues.push({ key: "accounts" });
   else
     v.accounts.forEach((a: any, i: number) => {
-      if (!isNum(a?.id) || !isNum(a?.balance)) errors.push(t("simulator.scenario.invalid.account", { i }));
+      if (!isNum(a?.id) || !isNum(a?.balance)) issues.push({ key: "account", i });
     });
-  if (!Array.isArray(v.transactions)) errors.push(t("simulator.scenario.invalid.transactions"));
+  if (!Array.isArray(v.transactions)) issues.push({ key: "transactions" });
   else
     v.transactions.forEach((tx: any, i: number) => {
-      if (typeof tx?.block !== "number" || !Number.isInteger(tx.block) || tx.block < 1)
-        errors.push(t("simulator.scenario.invalid.block", { i }));
-      if (!isNum(tx?.sender) || !isNum(tx?.amount)) errors.push(t("simulator.scenario.invalid.senderAmount", { i }));
-      if (tx?.txId !== undefined && !isNum(tx.txId)) errors.push(t("simulator.scenario.invalid.txId", { i }));
-      if (tx?.message !== undefined && typeof tx.message !== "string") errors.push(t("simulator.scenario.invalid.message", { i }));
-      if (tx?.messageHex !== undefined && typeof tx.messageHex !== "string")
-        errors.push(t("simulator.scenario.invalid.messageHex", { i }));
+      if (typeof tx?.block !== "number" || !Number.isInteger(tx.block) || tx.block < 1) issues.push({ key: "block", i });
+      if (!isNum(tx?.sender) || !isNum(tx?.amount)) issues.push({ key: "senderAmount", i });
+      if (tx?.txId !== undefined && !isNum(tx.txId)) issues.push({ key: "txId", i });
+      if (tx?.message !== undefined && typeof tx.message !== "string") issues.push({ key: "message", i });
+      if (tx?.messageHex !== undefined && typeof tx.messageHex !== "string") issues.push({ key: "messageHex", i });
     });
+  return issues;
+}
+
+/* Literal keys, so the typed `t` checks each message and its placeholder. */
+const UI_MESSAGES: Record<ScenarioIssueKey, (i: number) => string> = {
+  notObject: () => t("simulator.scenario.invalid.notObject"),
+  version: () => t("simulator.scenario.invalid.version"),
+  creator: () => t("simulator.scenario.invalid.creator"),
+  accounts: () => t("simulator.scenario.invalid.accounts"),
+  account: (i) => t("simulator.scenario.invalid.account", { i }),
+  transactions: () => t("simulator.scenario.invalid.transactions"),
+  block: (i) => t("simulator.scenario.invalid.block", { i }),
+  senderAmount: (i) => t("simulator.scenario.invalid.senderAmount", { i }),
+  txId: (i) => t("simulator.scenario.invalid.txId", { i }),
+  message: (i) => t("simulator.scenario.invalid.message", { i }),
+  messageHex: (i) => t("simulator.scenario.invalid.messageHex", { i }),
+};
+
+export function validateScenario(value: unknown): ValidationResult {
+  const errors = scenarioIssues(value).map(({ key, i }) => UI_MESSAGES[key](i ?? 0));
   return errors.length ? { valid: false, errors } : { valid: true, scenario: value as ScenarioFile };
 }
 
