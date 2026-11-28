@@ -76,12 +76,16 @@ export type MessageParams = {
   "common.boot.reload": undefined;
   "common.docs.readGuide": undefined;
   "common.docs.openGuide": undefined;
+  "common.docs.callContract": undefined;
   "home.hero.pitch": undefined;
   "home.hero.tagline": undefined;
   "home.hero.createFirst": undefined;
   "home.hero.newProject": undefined;
   "home.hero.importProject": undefined;
   "home.hero.import": undefined;
+  "home.hero.newHere": undefined;
+  "home.hero.readQuickStart": undefined;
+  "home.hero.documentation": undefined;
   "home.howItWorks.heading": undefined;
   "home.howItWorks.soon": undefined;
   "home.howItWorks.write.title": undefined;
@@ -114,6 +118,7 @@ export type MessageParams = {
   "home.projects.nothingToOpen": undefined;
   "home.smallScreen.title": undefined;
   "home.smallScreen.body": undefined;
+  "home.footer.privacy": undefined;
   "project.folder.addFile": undefined;
   "project.folder.newFolder": undefined;
   "project.folder.downloadZip": undefined;
@@ -648,6 +653,7 @@ export type MessageParams = {
   "inspector.network.wallet": undefined;
   "inspector.network.walletOffline": undefined;
   "inspector.network.custom": undefined;
+  "inspector.network.localHint": undefined;
   "inspector.contract.loading": undefined;
   "inspector.contract.notFound": { id: string | number; node: string | number };
   "inspector.contract.unreachable": { message: string | number; node: string | number };

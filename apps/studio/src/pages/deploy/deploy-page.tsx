@@ -8,6 +8,7 @@ import { DeploymentView } from "@/features/asm-editor/deployment-view/deployment
 import type { MachineData } from "@/features/asm-editor/machine-data";
 import { SmartC } from "smartc-signum-compiler";
 import { AreaHelp } from "@/components/ui/area-help";
+import { DocsLink } from "@/components/ui/docs-link";
 import { InspectDeployedButton } from "@/features/inspector/ui/inspect-deployed-button";
 import { t } from "@/i18n/runtime";
 
@@ -83,11 +84,16 @@ export function DeployPage() {
             data={machineData}
             source={source}
             successAction={(transactionId) => (
-              <InspectDeployedButton
-                projectFolderId={projectId}
-                sourceFileId={contract.id}
-                contractId={transactionId}
-              />
+              <div className="flex flex-wrap items-center gap-3">
+                <InspectDeployedButton
+                  projectFolderId={projectId}
+                  sourceFileId={contract.id}
+                  contractId={transactionId}
+                />
+                <DocsLink page="guides/calling-contracts" className="text-sm underline underline-offset-4">
+                  {t("common.docs.callContract")} ↗
+                </DocsLink>
+              </div>
             )}
           />
         )}

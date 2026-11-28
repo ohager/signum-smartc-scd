@@ -18,9 +18,12 @@ export const DOCS_PAGES = [
   "guides/writing-code",
   "guides/testing",
   "guides/simulating",
+  "guides/sandbox",
   "guides/deploying",
+  "guides/calling-contracts",
   "guides/ai-assistant",
   "guides/github-sync",
+  "privacy",
 ] as const;
 
 export type DocsPage = (typeof DOCS_PAGES)[number];

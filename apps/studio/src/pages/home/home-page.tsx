@@ -2,6 +2,7 @@ import { Page, PageContent } from "@/components/ui/page";
 import { useFileSystem } from "@/hooks/use-file-system";
 import { summarizeProjects, type ProjectSummary } from "@/features/home/project-summary";
 import { Hero } from "@/features/home/hero";
+import { HomeFooter } from "@/features/home/docs-entry";
 import { HowItWorks } from "@/features/home/how-it-works";
 import { ContinueList } from "@/features/home/continue-list";
 import { ProjectGrid } from "@/features/home/project-grid";
@@ -84,6 +85,7 @@ export function HomePage() {
           </div>
           <LearnRail />
         </div>
+        <HomeFooter />
       </PageContent>
     </Page>
   );

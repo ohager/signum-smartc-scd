@@ -5,7 +5,10 @@
     "createFirst": "Créer votre premier contrat",
     "newProject": "Nouveau projet",
     "importProject": "Importer un projet",
-    "import": "Importer"
+    "import": "Importer",
+    "newHere": "Nouveau ici ?",
+    "readQuickStart": "Lire le démarrage rapide",
+    "documentation": "Documentation"
   },
   "howItWorks": {
     "heading": "Comment ça marche",
@@ -72,5 +75,8 @@
   "smallScreen": {
     "title": "Mieux sur un grand écran",
     "body": "SmartC Studio est conçu pour un ordinateur. Sur un petit écran, l'éditeur, le simulateur et le déploiement manquent de place — passez sur un ordinateur portable ou de bureau."
+  },
+  "footer": {
+    "privacy": "Confidentialité"
   }
 }

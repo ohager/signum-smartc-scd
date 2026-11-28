@@ -105,6 +105,7 @@
   },
   "docs": {
     "readGuide": "Read the guide",
-    "openGuide": "Click to open the guide"
+    "openGuide": "Click to open the guide",
+    "callContract": "How to call it"
   }
 }

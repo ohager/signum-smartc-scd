@@ -5,7 +5,10 @@
     "createFirst": "创建你的第一个合约",
     "newProject": "新建项目",
     "importProject": "导入项目",
-    "import": "导入"
+    "import": "导入",
+    "newHere": "初次使用？",
+    "readQuickStart": "阅读快速入门",
+    "documentation": "文档"
   },
   "howItWorks": {
     "heading": "工作方式",
@@ -70,5 +73,8 @@
   "smallScreen": {
     "title": "更适合大屏幕",
     "body": "SmartC Studio 专为桌面使用而设计。在小屏幕上，编辑器、模拟器和部署视图空间不足——请切换到笔记本电脑或台式机。"
+  },
+  "footer": {
+    "privacy": "隐私"
   }
 }

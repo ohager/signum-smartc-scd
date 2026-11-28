@@ -105,6 +105,7 @@
   },
   "docs": {
     "readGuide": "Leggi la guida",
-    "openGuide": "Fai clic per aprire la guida"
+    "openGuide": "Fai clic per aprire la guida",
+    "callContract": "Come chiamarlo"
   }
 }

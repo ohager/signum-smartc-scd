@@ -103,6 +103,7 @@
   },
   "docs": {
     "readGuide": "阅读指南",
-    "openGuide": "点击打开指南"
+    "openGuide": "点击打开指南",
+    "callContract": "如何调用它"
   }
 }
