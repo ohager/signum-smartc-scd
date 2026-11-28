@@ -153,6 +153,8 @@ que puedas verlo trabajar.
    cada bloque.
 5. Comprueba el resultado: `totalTips` vale `800000000` (8 SIGNA) y `unpaidTips` vale
    `0`, porque el creador cobró las propinas en el bloque 4.
+   La pestaña **Mapas** muestra el mapa `TIPS_BY_SENDER` (`key1 1`): Alice (1001)
+   dio `700000000` en total, Bob (1002) `100000000`.
 6. Haz clic en **⛏ Siguiente bloque** una vez más y abre **Estado del libro mayor**:
    el pago que envió el contrato llega con este bloque. La cuenta del creador (555)
    empezó con 100 SIGNA, pagó 0,25 SIGNA por la solicitud de retirada y recibió los

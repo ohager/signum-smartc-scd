@@ -93,6 +93,9 @@ liste.
 - **Variables** : chaque variable du contrat et sa valeur courante. Les champs de struct apparaissent
   sous la forme `struct_field`. **afficher les internes** ajoute les variables auxiliaires du compilateur.
 - **Registres** : les registres AT A et B.
+- **Maps** : les entrées de map du contrat, groupées par `key1`, chaque `key2` avec
+  sa valeur. Elles incluent ce que le bloc en cours a déjà écrit ; une valeur modifiée
+  par un pas clignote.
 - **Surveiller** : uniquement les variables que vous choisissez.
 - **Émises** : les transactions que le contrat a envoyées, avec le destinataire et le montant.
 

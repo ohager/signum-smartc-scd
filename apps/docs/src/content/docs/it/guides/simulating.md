@@ -97,6 +97,9 @@ pannello **Punti di interruzione** li elenca.
   struct compaiono come `struct_field`. **mostra interne** aggiunge le variabili di
   supporto del compilatore.
 - **Registri**: i registri AT A e B.
+- **Map**: le voci delle map del contratto, raggruppate per `key1`, ogni `key2` con il
+  suo valore. Include ciò che il blocco in esecuzione ha scritto finora; un valore
+  modificato da un passo lampeggia.
 - **Osserva**: solo le variabili che scegli.
 - **Emesse**: le transazioni inviate dal contratto, con destinatario e importo.
 

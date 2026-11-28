@@ -153,6 +153,8 @@ Block, damit du ihm bei der Arbeit zusehen kannst.
    die Variablen.
 5. Prüfe das Ergebnis: `totalTips` ist `800000000` (8 SIGNA) und `unpaidTips` ist `0`,
    weil der Creator die Trinkgelder in Block 4 abgeholt hat.
+   Der Tab **Maps** zeigt die Map `TIPS_BY_SENDER` (`key1 1`): Alice (1001) hat
+   insgesamt `700000000` gegeben, Bob (1002) `100000000`.
 6. Klicke noch einmal auf **⛏ Nächster Block** und öffne **Ledger-Status**: Die
    Zahlung, die der Contract gesendet hat, kommt mit diesem Block an. Das Konto des
    Creators (555) hatte anfangs 100 SIGNA, hat 0,25 SIGNA für die Auszahlungsanfrage
