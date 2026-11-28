@@ -83,7 +83,7 @@ and still never sees the token. The doc gets updated.
 
 ## 5. Tool catalog changes
 
-The catalog in `packages/assistant-protocol/src/catalog.ts` grows from 13 to 19 tools.
+The catalog in `packages/assistant-protocol/src/catalog.ts` grows from 13 to 20 tools.
 `PROTOCOL_VERSION` goes to **2**, and the catalog hash snapshot is updated deliberately.
 
 | Tool | Kind | Timeout | Arguments | Result |
