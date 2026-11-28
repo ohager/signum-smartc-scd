@@ -11,6 +11,7 @@ import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { CallToolRequestSchema, GetPromptRequestSchema, ListPromptsRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { CATALOG, DEFAULT_HINTS, toolDef, type AssistantError, type ClientInfo } from "@smartc-studio/assistant-protocol";
 import { z } from "zod";
+import pkg from "../package.json" with { type: "json" };
 import { INSTRUCTIONS } from "./instructions";
 import { PROMPTS } from "./prompts";
 import type { TabLink } from "./tab-link";
@@ -26,7 +27,8 @@ function inputSchema(input: z.ZodObject) {
 
 export function createMcpServer(link: Pick<TabLink, "call" | "setClient">): Server {
   const server = new Server(
-    { name: "smartc-studio", version: "0.0.0" },
+    // Bundled into dist/cli.js at build time, so the published relay reports its own version.
+    { name: "smartc-studio", version: pkg.version },
     { capabilities: { tools: {}, prompts: {} }, instructions: INSTRUCTIONS },
   );
 

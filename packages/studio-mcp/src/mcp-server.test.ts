@@ -4,6 +4,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { ToolOutcome } from "@smartc-studio/assistant-protocol";
 import { INSTRUCTIONS } from "./instructions";
 import { createMcpServer } from "./mcp-server";
+import pkg from "../package.json" with { type: "json" };
 
 const cleanup: Array<() => Promise<void>> = [];
 afterEach(async () => {
@@ -36,6 +37,12 @@ async function setup(outcome: ToolOutcome = { ok: true, data: { projects: [] } }
 const text = (res: any) => res.content[0].text as string;
 
 describe("mcp server", () => {
+  test("reports the package version to the client", async () => {
+    const { client } = await setup();
+    expect(client.getServerVersion()).toEqual({ name: "smartc-studio", version: pkg.version });
+    expect(pkg.version).toBe("0.2.0");
+  });
+
   test("lists all catalog tools with JSON schemas", async () => {
     const { client } = await setup();
     const { tools } = await client.listTools();
