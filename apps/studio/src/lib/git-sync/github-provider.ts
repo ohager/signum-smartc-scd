@@ -64,7 +64,12 @@ export class GitHubProvider implements GitProvider {
       Accept: "application/vnd.github+json",
       "X-GitHub-Api-Version": "2022-11-28",
     };
-    const init: RequestInit = { method: options.method ?? "GET", headers };
+    /*
+     * GitHub sends `Cache-Control: private, max-age=60`; the browser's default cache mode
+     * would answer a repeated GET (e.g. the branch head right after our own commit) from
+     * that cache, and sync would act on a state up to a minute old.
+     */
+    const init: RequestInit = { method: options.method ?? "GET", headers, cache: "no-store" };
     if (options.body !== undefined) {
       headers["Content-Type"] = "application/json";
       init.body = JSON.stringify(options.body);
