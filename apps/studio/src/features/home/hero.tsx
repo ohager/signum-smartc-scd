@@ -73,7 +73,7 @@ export function Hero({ variant, onImportClick, onImportGitHubClick }: Props) {
   }
 
   return (
-    <section className="relative isolate shrink-0 overflow-hidden px-6 py-16 sm:py-24">
+    <section className="relative isolate shrink-0 overflow-hidden px-6 pb-8 pt-16 sm:pb-10 sm:pt-24">
       {/* Atmosphere: an accent glow over a hairline grid that fades out downward. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute left-1/2 top-[-6rem] h-72 w-[42rem] max-w-[120%] -translate-x-1/2 rounded-full bg-[color-mix(in_srgb,var(--accent-1)_22%,transparent)] blur-[110px]" />
