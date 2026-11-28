@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.6.0-alpha.2 — 2026-11-28
+
+### Highlights
+
+- **More docs** — new guides for the [Signum Sandbox](https://docs.smartc-studio.signum-network.dev/guides/sandbox/)
+  (a local chain for free deploys and calls) and for
+  [calling deployed contracts](https://docs.smartc-studio.signum-network.dev/guides/calling-contracts/)
+  (from the Sandbox or with signumjs), a Resources page, and a clear account of
+  where your passphrase goes when deploying a large contract (never to the
+  Studio's host; safest through your own node).
+- **Privacy** — a [privacy policy](https://docs.smartc-studio.signum-network.dev/privacy/):
+  no accounts, analytics, cookies or tracking. Fonts are now bundled, so no font
+  service sees your visit.
+- **Docs from the home page** — a quick start / documentation line in the hero,
+  a Documentation button once you have projects, and a footer with the privacy
+  policy. The Learn rail moved into the docs. After a deploy, "How to call it"
+  opens the new guide.
+
+### Fixes
+
+- `/favicon.ico` is a real icon instead of the page's HTML.
+
 ## 0.6.0-alpha.1 — 2026-11-28
 
 ### Highlights
