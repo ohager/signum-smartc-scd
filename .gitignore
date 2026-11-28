@@ -141,3 +141,6 @@ dist
 # turbo cache
 .turbo
 .superpowers/
+
+# Claude Code worktrees (one checkout per parallel session)
+.claude/worktrees/
