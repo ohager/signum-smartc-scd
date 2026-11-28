@@ -2,6 +2,10 @@
 
 **Build, test, simulate and deploy Signum smart contracts in your browser, with nothing to install.**
 
+
+https://github.com/user-attachments/assets/f327a5a4-8bb5-40ee-b09e-030abe2d3f35
+
+
 SmartC Studio is a free, open-source workspace for writing smart contracts for the
 [Signum](https://signum.network) blockchain. It takes you from the first line of code to a
 contract running on the blockchain, all in one place.
