@@ -49,6 +49,21 @@ describe("GitHubProvider", () => {
     expect(headers["X-GitHub-Api-Version"]).toBe("2022-11-28");
   });
 
+  /*
+   * GitHub answers with `Cache-Control: private, max-age=60`. A browser fetch in the
+   * default cache mode then serves a branch head from before our own commit, so a pull
+   * right after initialize or push sees the old tree ("no marker", false "up to date").
+   */
+  it("bypasses the browser HTTP cache on every request", async () => {
+    const { provider, calls } = setup(
+      json({ commit: { sha: "c1", commit: { tree: { sha: "t1" } } } }),
+      json({ sha: "b1" }, { status: 201 }),
+    );
+    await provider.getHead(ref, "main");
+    await provider.createBlob(ref, "x");
+    expect(calls.map((c) => c.init.cache)).toEqual(["no-store", "no-store"]);
+  });
+
   it("getHead maps a branch and returns null for 404 and 409", async () => {
     const { provider } = setup(
       json({ commit: { sha: "c1", commit: { tree: { sha: "t1" } } } }),
