@@ -104,7 +104,9 @@ describe("run_scenario edge cases", () => {
     expect(r.blocks).toHaveLength(1);
     expect(r.blocks[0]!.status).toBe("error");
     expect(r.blocks[0]!.error).toContain("step limit");
-  });
+    // Runs the VM to its 100 000-step limit: ~2 s on its own, over Bun's 5 s
+    // default under a loaded pre-push run.
+  }, 30_000);
 
   it("caps the blocks it runs and reports, and says so", async () => {
     await fs.addFile(p, "c.smart.c", "smartc", SUMMER);

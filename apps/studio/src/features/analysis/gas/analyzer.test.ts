@@ -190,7 +190,9 @@ void nested(long a, long b) {
         const m = analyzeContract(NESTED, { loopCap: 200 }).methods.find((x) => x.code === 1)!;
         expect(m.maxSteps).toBeGreaterThan(0);
         expect(Number.isFinite(m.maxSteps)).toBe(true);
-    });
+    // ~4 s on its own, over Bun's 5 s default once the suite runs in parallel
+    // with builds (it failed the release's pre-push hook that way).
+    }, 30_000);
 
     it("exposes the verified fee model (0.001 SIGNA/step, API = 10 steps)", () => {
         expect(SIGNA_PER_STEP).toBe(0.001);
