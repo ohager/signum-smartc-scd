@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.6.0-alpha.1 — 2026-11-28
+
+### Highlights
+
+- **Documentation** — SmartC Studio has its own docs at
+  https://docs.smartc-studio.signum-network.dev: a quick start that takes a
+  contract from writing to Testnet in 15 minutes, guides for every part of the
+  Studio, Signum & AT concepts for developers, and a primer for newcomers. The
+  docs wear the same climates as the Studio and follow the one you're using.
+- **Help where you need it** — the `?` in the editor, tests, simulator and deploy
+  page shows how the area works and opens its guide on click. The New Project,
+  Connect assistant and GitHub dialogs link their guides, and on the home page
+  How it works and the Learn rail lead into the docs.
+- **Start with an example** — New Project → "Start with an example (Tip Jar)"
+  creates a small, commented contract with tests and a scenario — the one the
+  quick start walks through.
+
+### Fixes
+
+- The simulator no longer reports contracts with a `void catch()` handler as
+  "error · ERR …": that value is the handler's address, not a fault.
+
 ## 0.5.0-alpha.1 — 2026-11-28
 
 ### Highlights
