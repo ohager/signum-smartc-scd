@@ -99,6 +99,10 @@ export type MessageParams = {
   "home.learn.signum-docs.blurb": undefined;
   "home.learn.signum-network.title": undefined;
   "home.learn.signum-network.blurb": undefined;
+  "home.learn.docs.title": undefined;
+  "home.learn.docs.blurb": undefined;
+  "home.learn.quick-start.title": undefined;
+  "home.learn.quick-start.blurb": undefined;
   "home.continue.heading": undefined;
   "home.continue.justNow": undefined;
   "home.continue.minutesAgo": { minutes: string | number };

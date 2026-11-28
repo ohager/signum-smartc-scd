@@ -1,9 +1,13 @@
 import { describe, it, expect } from "bun:test";
 import { translate } from "@/i18n/runtime";
+import { DOCS_ANCHORS } from "@/lib/docs-links";
+import { HOW_IT_WORKS_STEPS } from "./how-it-works";
 import {
   LEARN_CONTENT,
+  MAX_RAIL_GUIDES,
   MAX_RAIL_LINKS,
   MAX_RAIL_VIDEOS,
+  railGuides,
   railLinks,
   railVideos,
   youtubeThumbnailUrl,
@@ -27,6 +31,19 @@ describe("LEARN_CONTENT", () => {
     for (const entry of LEARN_CONTENT.filter((e) => e.kind === "link")) {
       expect(entry.href).toMatch(/^https:\/\//);
     }
+  });
+
+  it("points every guide at a docs page", () => {
+    for (const entry of LEARN_CONTENT.filter((e) => e.kind === "guide")) {
+      expect({ id: entry.id, docsPage: entry.docsPage }).toEqual({
+        id: entry.id,
+        docsPage: expect.any(String),
+      });
+    }
+  });
+
+  it("leads with the docs and the quick start", () => {
+    expect(railGuides().map((e) => e.docsPage)).toEqual(["", "quick-start"]);
   });
 
   it("gives every entry a title that exists in the English messages", () => {
@@ -65,6 +82,17 @@ describe("railVideos / railLinks", () => {
     expect(railLinks(entries)).toHaveLength(MAX_RAIL_LINKS);
   });
 
+  it("caps guides at MAX_RAIL_GUIDES, preserving order", () => {
+    const guides: LearnEntry[] = Array.from({ length: 5 }, (_, i) => ({
+      id: `g${i}`,
+      kind: "guide",
+      titleKey: "home.learn.smartc-repo.title",
+      docsPage: "quick-start",
+    }));
+    expect(railGuides(guides).map((e) => e.id)).toEqual(["g0", "g1", "g2"]);
+    expect(railGuides(guides)).toHaveLength(MAX_RAIL_GUIDES);
+  });
+
   it("ignores guide and example kinds", () => {
     const ids = [...railVideos(entries), ...railLinks(entries)].map((e) => e.id);
     expect(ids).not.toContain("g1");
@@ -83,5 +111,13 @@ describe("youtube url helpers", () => {
 
   it("builds a thumbnail url", () => {
     expect(youtubeThumbnailUrl("abc123")).toBe("https://img.youtube.com/vi/abc123/mqdefault.jpg");
+  });
+});
+
+describe("How it works", () => {
+  it("links every step to a section of the quick start that exists", () => {
+    for (const step of HOW_IT_WORKS_STEPS) {
+      expect(DOCS_ANCHORS["quick-start"]).toContain(step);
+    }
   });
 });
