@@ -10,7 +10,8 @@
 - **GitHub sync** — import a contract folder from a GitHub repo, link a project
   to one, pull changes (with per-file conflict choices and Undo pull), and
   commit and push from the project menu. A status badge shows whether you are
-  in sync. The token stays in your browser, and the AI assistant cannot reach
+  in sync, and the badge tooltip, the project menu and the home card show the
+  linked repo, branch and folder (with Open on GitHub). The token stays in your browser, and the AI assistant cannot reach
   sync. See the [guide](docs/git-sync.md).
 
 ## 0.4.0-alpha.3 — 2026-11-27

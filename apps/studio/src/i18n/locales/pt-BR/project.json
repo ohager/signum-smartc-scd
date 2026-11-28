@@ -117,6 +117,7 @@
     "menu": {
       "pull": "Pull",
       "commit": "Commit & Push…",
+      "openOnGithub": "Abrir no GitHub",
       "unlink": "Desvincular",
       "locked": "O assistente está trabalhando neste projeto.",
       "unlinked": "Desvinculado do GitHub.",

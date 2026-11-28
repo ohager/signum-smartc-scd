@@ -201,6 +201,7 @@ export type MessageParams = {
   "project.git.status.diverged": undefined;
   "project.git.menu.pull": undefined;
   "project.git.menu.commit": undefined;
+  "project.git.menu.openOnGithub": undefined;
   "project.git.menu.unlink": undefined;
   "project.git.menu.locked": undefined;
   "project.git.menu.unlinked": undefined;

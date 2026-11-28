@@ -116,6 +116,7 @@
     "menu": {
       "pull": "Pull",
       "commit": "Commit & Push…",
+      "openOnGithub": "在 GitHub 上打开",
       "unlink": "取消关联",
       "locked": "助手正在处理此项目。",
       "unlinked": "已取消与 GitHub 的关联。",
