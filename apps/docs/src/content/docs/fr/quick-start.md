@@ -145,6 +145,8 @@ le voir fonctionner.
    pour les blocs 3 et 4, et observez les variables après chaque bloc.
 5. Vérifiez le résultat : `totalTips` vaut `800000000` (8 SIGNA) et `unpaidTips` vaut `0`,
    car le créateur a récupéré les pourboires dans le bloc 4.
+   L'onglet **Maps** affiche la map `TIPS_BY_SENDER` (`key1 1`) : Alice (1001) a
+   donné `700000000` au total, Bob (1002) `100000000`.
 6. Cliquez encore une fois sur **⛏ Bloc suivant** et ouvrez **État du registre** : le paiement envoyé par
    le contrat arrive avec ce bloc. Le compte du créateur (555) est parti de
    100 SIGNA, a payé 0,25 SIGNA pour la demande de retrait et a reçu les 8 SIGNA de

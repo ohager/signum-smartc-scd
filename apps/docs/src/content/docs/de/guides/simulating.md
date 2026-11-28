@@ -96,6 +96,9 @@ Panel **Haltepunkte** listet sie auf.
   erscheinen als `struct_field`. **Interna anzeigen** fügt die Hilfsvariablen des
   Compilers hinzu.
 - **Register**: die AT-Register A und B.
+- **Maps**: die Map-Einträge des Contracts, nach `key1` gruppiert, jeder `key2` mit
+  seinem Wert. Enthalten ist auch, was der laufende Block bisher geschrieben hat; ein
+  Wert, den ein Schritt ändert, blinkt kurz auf.
 - **Beobachten**: nur die Variablen, die du auswählst.
 - **Gesendet**: die Transaktionen, die der Contract gesendet hat, mit Empfänger und
   Betrag.

@@ -97,6 +97,9 @@ panel **Puntos de interrupción** los enumera.
   estructuras aparecen como `struct_field`. **mostrar internas** añade las variables
   auxiliares del compilador.
 - **Registros**: los registros AT A y B.
+- **Mapas**: las entradas de mapa del contrato, agrupadas por `key1`, cada `key2` con
+  su valor. Incluye lo que el bloque en ejecución ha escrito hasta ahora; un valor que
+  cambia un paso parpadea.
 - **Vigilar**: solo las variables que elijas.
 - **Emitidas**: las transacciones que envió el contrato, con destinatario e importe.
 

@@ -150,6 +150,8 @@ acompanhar o funcionamento.
    bloco.
 5. Confira o resultado: `totalTips` é `800000000` (8 SIGNA) e `unpaidTips` é `0`,
    porque o criador recolheu as gorjetas no bloco 4.
+   A aba **Mapas** mostra o mapa `TIPS_BY_SENDER` (`key1 1`): Alice (1001) deu
+   `700000000` no total, Bob (1002) `100000000`.
 6. Clique em **⛏ Próximo bloco** mais uma vez e abra **Estado do ledger**: o pagamento
    que o contrato enviou chega com este bloco. A conta do criador (555) começou com
    100 SIGNA, pagou 0,25 SIGNA pelo pedido de saque e recebeu as 8 SIGNA em gorjetas;

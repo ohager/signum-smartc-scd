@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.6.0-alpha.3 — 2026-11-28
+
+### Highlights
+
+- **Docs in nine languages** — the [documentation](https://docs.smartc-studio.signum-network.dev)
+  now speaks the Studio's languages: English, Deutsch, Português (Brasil),
+  Français, Español, Italiano, Українська, Русский and 简体中文. Every link from
+  the Studio opens the docs in the language you chose in the Studio.
+- **Maps in the simulator** — a Maps tab in the simulator's inspector panel lists
+  the contract's map entries grouped by `key1`, including the running block's
+  unsaved writes; a value a step changes flashes.
+- **A README for newcomers** — what SmartC Studio is and where to start, in plain
+  words. Contributing and development guides moved to `CONTRIBUTING.md` and
+  `DEVELOPMENT.md`.
+
 ## 0.6.0-alpha.2 — 2026-11-28
 
 ### Highlights

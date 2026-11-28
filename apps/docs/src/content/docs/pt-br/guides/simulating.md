@@ -94,6 +94,9 @@ Clique no número de uma linha para definir ou remover um ponto de interrupção
   aparecem como `struct_field`. **mostrar internas** acrescenta as variáveis auxiliares
   do compilador.
 - **Registradores**: os registradores AT A e B.
+- **Mapas**: as entradas de mapa do contrato, agrupadas por `key1`, cada `key2` com
+  seu valor. Inclui o que o bloco em execução já gravou até agora; um valor alterado
+  por um passo pisca.
 - **Observar**: somente as variáveis que você escolher.
 - **Emitidas**: as transações que o contrato enviou, com destinatário e valor.
 

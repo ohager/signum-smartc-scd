@@ -153,6 +153,8 @@ puoi vederlo al lavoro.
    blocco.
 5. Controlla il risultato: `totalTips` è `800000000` (8 SIGNA) e `unpaidTips` è `0`,
    perché il creatore ha ritirato le mance nel blocco 4.
+   La scheda **Map** mostra la map `TIPS_BY_SENDER` (`key1 1`): Alice (1001) ha dato
+   `700000000` in totale, Bob (1002) `100000000`.
 6. Fai ancora una volta clic su **⛏ Blocco successivo** e apri **Stato del registro**:
    il pagamento inviato dal contratto arriva con questo blocco. L'account del creatore
    (555) era partito da 100 SIGNA, ne ha pagati 0,25 per la richiesta di prelievo e ha
