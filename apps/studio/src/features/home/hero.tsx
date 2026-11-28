@@ -6,6 +6,7 @@ import { useState } from "react";
 import { RegisterMark } from "@/components/brand/register-mark";
 import { t } from "@/i18n/runtime";
 import { AssistantStatus } from "@/features/assistant/ui/assistant-status";
+import { BandDocsButton, HeroDocsLine } from "./docs-entry";
 
 interface Props {
   variant: "full" | "band";
@@ -64,6 +65,7 @@ export function Hero({ variant, onImportClick, onImportGitHubClick }: Props) {
         {/* Home has no page header; the assistant takes the same top-right place here. */}
         <div className="flex items-center gap-2">
           {actions}
+          <BandDocsButton />
           <AssistantStatus />
         </div>
       </section>
@@ -71,7 +73,7 @@ export function Hero({ variant, onImportClick, onImportGitHubClick }: Props) {
   }
 
   return (
-    <section className="relative isolate overflow-hidden px-6 py-16 sm:py-24">
+    <section className="relative isolate shrink-0 overflow-hidden px-6 pb-8 pt-16 sm:pb-10 sm:pt-24">
       {/* Atmosphere: an accent glow over a hairline grid that fades out downward. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute left-1/2 top-[-6rem] h-72 w-[42rem] max-w-[120%] -translate-x-1/2 rounded-full bg-[color-mix(in_srgb,var(--accent-1)_22%,transparent)] blur-[110px]" />
@@ -104,6 +106,10 @@ export function Hero({ variant, onImportClick, onImportGitHubClick }: Props) {
 
         <div className="animate-in fade-in slide-in-from-bottom-2 fill-mode-both delay-300 duration-700 mt-8">
           {actions}
+        </div>
+
+        <div className="animate-in fade-in slide-in-from-bottom-2 fill-mode-both delay-500 duration-700 mt-6">
+          <HeroDocsLine />
         </div>
       </div>
     </section>

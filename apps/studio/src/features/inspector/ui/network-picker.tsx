@@ -2,6 +2,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { t } from "@/i18n/runtime";
+import { DocsLink } from "@/components/ui/docs-link";
 import { effectiveKind, resolveChoice, type NetworkChoice, type NetworkKind } from "../model/network-choice";
 import { nodeHostOf } from "../model/networks";
 import { useWalletNode } from "./use-network-choice";
@@ -48,6 +49,14 @@ export function NetworkPicker({ value, onChange }: { value: NetworkChoice; onCha
         </div>
       ) : (
         <Input aria-label={t("inspector.add.customNode")} className="font-mono text-xs" value={node} readOnly />
+      )}
+      {kind === "local" && (
+        <p className="text-xs text-muted-foreground">
+          {t("inspector.network.localHint")}{" "}
+          <DocsLink page="guides/sandbox" className="underline underline-offset-4 hover:text-[var(--text)]">
+            {t("common.docs.readGuide")} ↗
+          </DocsLink>
+        </p>
       )}
     </div>
   );

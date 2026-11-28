@@ -5,7 +5,10 @@
     "createFirst": "Crea il tuo primo contratto",
     "newProject": "Nuovo progetto",
     "importProject": "Importa progetto",
-    "import": "Importa"
+    "import": "Importa",
+    "newHere": "Sei nuovo?",
+    "readQuickStart": "Leggi la guida rapida",
+    "documentation": "Documentazione"
   },
   "howItWorks": {
     "heading": "Come funziona",
@@ -25,29 +28,6 @@
     "deploy": {
       "title": "Distribuisci",
       "blurb": "Connetti il tuo wallet e pubblica sulla Testnet o sulla Mainnet di Signum."
-    }
-  },
-  "learn": {
-    "heading": "Impara",
-    "smartc-repo": {
-      "title": "Linguaggio e compilatore SmartC",
-      "blurb": "Riferimento della sintassi, funzioni integrate e il compilatore stesso."
-    },
-    "signum-docs": {
-      "title": "Documentazione di Signum",
-      "blurb": "Come funzionano la rete Signum, gli account e le transazioni."
-    },
-    "signum-network": {
-      "title": "Rete Signum",
-      "blurb": "Il progetto, il suo ecosistema e la sua community."
-    },
-    "docs": {
-      "title": "Documentazione di SmartC Studio",
-      "blurb": "Guide per ogni parte dello Studio, dal primo contratto alla distribuzione."
-    },
-    "quick-start": {
-      "title": "Guida rapida",
-      "blurb": "Il tuo primo contratto in 15 minuti: scrivi, testa, simula, distribuisci."
     }
   },
   "continue": {
@@ -72,5 +52,8 @@
   "smallScreen": {
     "title": "Meglio su uno schermo più grande",
     "body": "SmartC Studio è pensato per il desktop. Sugli schermi piccoli editor, simulatore e distribuzione non hanno abbastanza spazio — passa a un portatile o a un computer desktop."
+  },
+  "footer": {
+    "privacy": "Privacy"
   }
 }

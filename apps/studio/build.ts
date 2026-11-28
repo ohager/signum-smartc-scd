@@ -4,6 +4,7 @@ import plugin from "bun-plugin-tailwind";
 import { existsSync } from "fs";
 import { rm } from "fs/promises";
 import path from "path";
+import { studioFonts } from "@smartc-studio/climates/font-files";
 
 // Print help text if requested
 if (process.argv.includes("--help") || process.argv.includes("-h")) {
@@ -194,6 +195,14 @@ for (const w of workerBuilds) {
   }
   workerOutputs.push(...workerResult.outputs);
 }
+
+// Files the bundler must not touch, at fixed URLs (see serve.ts for development):
+// the fonts — Bun would inline them into the CSS — and /favicon.ico, which
+// browsers ask for on their own and which the SPA rewrite would answer with HTML.
+const fonts = studioFonts();
+await Bun.write(path.join(outdir, "fonts", "fonts.css"), fonts.css);
+for (const f of fonts.files) await Bun.write(path.join(outdir, "fonts", f.name), Bun.file(f.path));
+await Bun.write(path.join(outdir, "favicon.ico"), Bun.file("src/favicon.ico"));
 
 // Print the results
 const end = performance.now();

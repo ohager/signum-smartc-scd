@@ -39,7 +39,8 @@
     "local": "Local testnet",
     "wallet": "Wallet node",
     "walletOffline": "Wallet node (not connected)",
-    "custom": "Custom node"
+    "custom": "Custom node",
+    "localHint": "Where the Signum Sandbox runs on this computer."
   },
   "contract": {
     "loading": "Loading contract…",

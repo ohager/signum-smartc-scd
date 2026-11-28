@@ -1,0 +1,17 @@
+/*
+ * The Studio's fonts, bundled with both apps instead of loaded from Google
+ * Fonts: no third party sees a visit (see the privacy page in apps/docs).
+ * Exo 2 body, Orbitron display, JetBrains Mono code — the weights both apps use.
+ */
+@import "@fontsource/exo-2/300.css";
+@import "@fontsource/exo-2/400.css";
+@import "@fontsource/exo-2/500.css";
+@import "@fontsource/exo-2/600.css";
+@import "@fontsource/exo-2/700.css";
+@import "@fontsource/jetbrains-mono/300.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/700.css";
+@import "@fontsource/orbitron/400.css";
+@import "@fontsource/orbitron/700.css";
+@import "@fontsource/orbitron/900.css";

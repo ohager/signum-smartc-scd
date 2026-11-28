@@ -39,7 +39,8 @@
     "local": "Testnet local",
     "wallet": "Nœud du portefeuille",
     "walletOffline": "Nœud du portefeuille (non connecté)",
-    "custom": "Nœud personnalisé"
+    "custom": "Nœud personnalisé",
+    "localHint": "Là où tourne Signum Sandbox sur cet ordinateur."
   },
   "contract": {
     "loading": "Chargement du contrat…",
