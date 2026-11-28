@@ -108,7 +108,7 @@ void catch(void) {
 `;
 
 const TESTS = `import { describe, it, expect } from "vitest";
-import { SimulatorTestbed, type TransactionObj } from "signum-smartc-testbed";
+import { SimulatorTestbed, asHexMessage, type TransactionObj } from "signum-smartc-testbed";
 import ContractCode from "./tip-jar.smart.c?raw";
 
 // Amounts are in planck: 1 SIGNA = 1_0000_0000.
@@ -132,13 +132,13 @@ const tip = (blockheight: number, sender: bigint, signa: bigint): TransactionObj
   amount: ACTIVATION + signa * SIGNA,
 });
 
-// A withdraw request: just the activation amount and the method code as message.
+// A withdraw request: just the activation amount, with the method code as message.
 const withdrawBy = (blockheight: number, sender: bigint): TransactionObj => ({
   blockheight,
   sender,
   recipient: CONTRACT,
   amount: ACTIVATION,
-  messageArr: [WITHDRAW],
+  messageHex: asHexMessage([WITHDRAW]),
 });
 
 // Runs a list of transactions against a freshly deployed contract.

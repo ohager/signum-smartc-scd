@@ -1,6 +1,6 @@
 import { describe, it, expect } from "bun:test";
 import { SmartC } from "smartc-signum-compiler";
-import { SimulatorTestbed, type TransactionObj } from "signum-smartc-testbed";
+import { SimulatorTestbed, asHexMessage, type TransactionObj } from "signum-smartc-testbed";
 import { FileTypes } from "./filetype-icons";
 import { validateScenario } from "@/features/simulator/scenario/scenario-io";
 import { EXAMPLE_ENTRY, EXAMPLE_FILES } from "./example-project";
@@ -32,7 +32,7 @@ const withdrawBy = (blockheight: number, sender: bigint): TransactionObj => ({
   sender,
   recipient: CONTRACT,
   amount: ACTIVATION,
-  messageArr: [WITHDRAW],
+  messageHex: asHexMessage([WITHDRAW]),
 });
 const run = (scenario: TransactionObj[]) =>
   new SimulatorTestbed(scenario).loadContract(contract()).runScenario();
