@@ -26,6 +26,7 @@ export type FileSystemEventType =
   | "folder:created"
   | "folder:deleted"
   | "folder:renamed"
+  | "folder:moved"
   /** The whole workspace was replaced by one another tab wrote. */
   | "fs:reloaded"
   /** A compile or test verdict was written. See `project-status.ts`. */

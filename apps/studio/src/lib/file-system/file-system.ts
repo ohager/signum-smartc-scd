@@ -701,14 +701,14 @@ export class FileSystem extends EventTarget {
     // Update file paths
     for (const fileId of contents.files) {
       const fileMeta = this.metadata.files[fileId];
-      fileMeta.path = fileMeta.path.replace(oldBasePath, newBasePath);
+      fileMeta.path = newBasePath + fileMeta.path.slice(oldBasePath.length);
     }
 
     // Update subfolder paths
     for (const subFolderId of contents.folders) {
       const folderMeta = this.metadata.folders[subFolderId];
       const oldSubPath = folderMeta.path;
-      const newSubPath = oldSubPath.replace(oldBasePath, newBasePath);
+      const newSubPath = newBasePath + oldSubPath.slice(oldBasePath.length);
 
       folderMeta.path = newSubPath;
 
@@ -781,6 +781,59 @@ export class FileSystem extends EventTarget {
       metadata: this.metadata.files[fileId],
       relatedId: targetFolderId
     });
+  }
+
+  /**
+   * Moves a folder, with everything below it, into another folder. File and folder
+   * ids stay the same; only parents and paths change, so open editors keep their file.
+   *
+   * @param {string} folderId - The folder to move.
+   * @param {string} targetFolderId - The folder to move it into.
+   * @throws {Error} For the root folder, a target inside the folder itself, or a name clash.
+   */
+  async moveFolder(folderId: string, targetFolderId: string): Promise<void> {
+    const folder = this.metadata.folders[folderId];
+    if (!folder) throw new Error(`Folder not found: ${folderId}`);
+    if (!this.metadata.folders[targetFolderId]) throw new Error(`Target folder not found: ${targetFolderId}`);
+    if (folderId === this.metadata.rootFolder) throw new Error("The root folder cannot be moved.");
+
+    for (let id: string | null = targetFolderId; id; id = this.parentFolderOf(id)) {
+      if (id === folderId) throw new Error("A folder cannot be moved into itself.");
+    }
+
+    const sourceParentId = this.parentFolderOf(folderId);
+    if (!sourceParentId) throw new Error(`Folder not associated with any parent: ${folderId}`);
+    if (sourceParentId === targetFolderId) return;
+
+    this.assertFolderNameFree(targetFolderId, folder.name);
+
+    const oldPath = folder.path;
+    const targetPath = this.metadata.folders[targetFolderId].path;
+    const newPath = `${targetPath === "/" ? "" : targetPath}/${folder.name}`;
+
+    this.metadata.folderContents[sourceParentId].folders =
+      this.metadata.folderContents[sourceParentId].folders.filter((id) => id !== folderId);
+    this.metadata.folderContents[targetFolderId].folders.push(folderId);
+
+    folder.path = newPath;
+    folder.lastModified = Date.now();
+    await this.updatePathsRecursively(folderId, oldPath, newPath);
+
+    this.saveMetadata();
+
+    this.emitEvent({
+      type: "folder:moved",
+      id: folderId,
+      metadata: folder,
+      relatedId: targetFolderId
+    });
+  }
+
+  private parentFolderOf(folderId: string): string | null {
+    for (const [id, contents] of Object.entries(this.metadata.folderContents)) {
+      if (contents.folders.includes(folderId)) return id;
+    }
+    return null;
   }
 
   // Browsing operations

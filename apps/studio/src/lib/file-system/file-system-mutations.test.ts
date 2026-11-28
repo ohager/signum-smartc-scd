@@ -379,3 +379,60 @@ describe("hydration", () => {
     expect(loaded.getFileMetadata("f1")!.folderId).toBe("to");
   });
 });
+
+describe("moveFolder", () => {
+  async function tree() {
+    const p = await fs.createFolder(fs.rootFolderId, "p");
+    const a = await fs.createFolder(p, "a");
+    const b = await fs.createFolder(a, "b");
+    const c = await fs.createFolder(p, "c");
+    const x = await fs.addFile(a, "x.ts", "ts", "x");
+    const y = await fs.addFile(b, "y.ts", "ts", "y");
+    return { p, a, b, c, x, y };
+  }
+
+  it("moves the folder with its files and subfolders, keeping their ids", async () => {
+    const { p, a, c, x, y } = await tree();
+    await fs.moveFolder(a, c);
+    expect(fs.getFileIdByPath("/p/c/a/x.ts")).toBe(x);
+    expect(fs.getFileIdByPath("/p/c/a/b/y.ts")).toBe(y);
+    expect(fs.getFolder(a).path).toBe("/p/c/a");
+    expect(fs.listFolderContents(p).folders.map((f) => f.metadata.name)).toEqual(["c"]);
+    expect(fs.listFolderContents(c).folders.map((f) => f.metadata.name)).toEqual(["a"]);
+  });
+
+  it("refuses to move a folder into itself or below itself", async () => {
+    const { a, b } = await tree();
+    await expect(fs.moveFolder(a, a)).rejects.toThrow();
+    await expect(fs.moveFolder(a, b)).rejects.toThrow();
+  });
+
+  it("refuses to move the root folder", async () => {
+    const { c } = await tree();
+    await expect(fs.moveFolder(fs.rootFolderId, c)).rejects.toThrow();
+  });
+
+  it("refuses a name clash in the target", async () => {
+    const { a, c } = await tree();
+    await fs.createFolder(c, "a");
+    await expect(fs.moveFolder(a, c)).rejects.toThrow();
+  });
+
+  it("emits folder:moved once with the target as relatedId", async () => {
+    const { a, c } = await tree();
+    const seen: { id: string; relatedId?: string }[] = [];
+    fs.addEventListener("folder:moved", (e) => seen.push((e as CustomEvent).detail));
+    await fs.moveFolder(a, c);
+    expect(seen.map((d) => [d.id, d.relatedId])).toEqual([[a, c]]);
+  });
+
+  it("only rewrites the leading part of paths that repeat the folder name", async () => {
+    const p = await fs.createFolder(fs.rootFolderId, "p");
+    const a = await fs.createFolder(p, "a");
+    const inner = await fs.createFolder(a, "p");
+    const z = await fs.addFile(inner, "z.ts", "ts", "z");
+    const t = await fs.createFolder(p, "t");
+    await fs.moveFolder(a, t);
+    expect(fs.getFileIdByPath("/p/t/a/p/z.ts")).toBe(z);
+  });
+});
