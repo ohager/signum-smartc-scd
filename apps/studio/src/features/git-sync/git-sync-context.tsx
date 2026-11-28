@@ -22,6 +22,8 @@ import { IdbCheckpointStore } from "@/features/assistant/rounds/idb-checkpoint-s
 import type { FileSystemEvent } from "@/lib/file-system/file-system-types";
 import { GitSync } from "./sync-service";
 import { GitHubTokenDialog } from "./github-token-dialog";
+import { PushConfirmDialog } from "./push-confirm-dialog";
+import { PushConfirmQueue } from "./push-confirm-queue";
 
 export interface GitSyncApi {
   sync: GitSync;
@@ -61,8 +63,14 @@ export function GitSyncProvider({ children }: { children: ReactNode }) {
       isLocked: (projectId) => jotaiStore.get(lockedProjectsAtom).has(projectId),
       markTookOver: (projectId) => runtimeRef.current?.rounds.markTookOver(projectId),
     });
-    return { sync, links, tokens };
+    return { sync, links, tokens, pushQueue: new PushConfirmQueue() };
   }, []);
+
+  // The assistant's git tools run through this sync service; pushes wait for the dialog below.
+  useEffect(() => {
+    if (!runtime) return;
+    return runtime.attachGit({ sync: api.sync, links: api.links, confirmPush: api.pushQueue.request });
+  }, [runtime, api]);
 
   // A deleted project takes its link with it; a project later created never inherits stale state.
   useEffect(() => {
@@ -109,6 +117,7 @@ export function GitSyncProvider({ children }: { children: ReactNode }) {
         }}
         tokens={api.tokens}
       />
+      <PushConfirmDialog queue={api.pushQueue} />
     </GitSyncContext.Provider>
   );
 }

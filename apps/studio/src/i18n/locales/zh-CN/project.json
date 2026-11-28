@@ -182,6 +182,14 @@
       "initConfirmLabel": "我明白了，创建提交",
       "cannotPush": "你的令牌无权推送到此仓库，因此无法初始化。",
       "back": "返回"
+    },
+    "pushConfirm": {
+      "title": "助手想要推送",
+      "description": "将这些更改提交并推送到 {target}？",
+      "message": "提交信息",
+      "changes": "更改",
+      "deny": "拒绝",
+      "push": "Commit & Push"
     }
   }
 }

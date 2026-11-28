@@ -183,6 +183,14 @@
       "initConfirmLabel": "Ich verstehe, Commit erstellen",
       "cannotPush": "Dein Token darf in dieses Repo nicht pushen, daher kann es nicht initialisiert werden.",
       "back": "Zurück"
+    },
+    "pushConfirm": {
+      "title": "Der Assistent möchte pushen",
+      "description": "Diese Änderungen als Commit nach {target} pushen?",
+      "message": "Commit-Nachricht",
+      "changes": "Änderungen",
+      "deny": "Ablehnen",
+      "push": "Commit & Push"
     }
   }
 }

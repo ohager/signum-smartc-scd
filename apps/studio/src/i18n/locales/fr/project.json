@@ -183,6 +183,14 @@
       "initConfirmLabel": "Je comprends, créer le commit",
       "cannotPush": "Votre jeton ne peut pas pousser vers ce dépôt, il ne peut donc pas être initialisé.",
       "back": "Retour"
+    },
+    "pushConfirm": {
+      "title": "L'assistant veut pousser",
+      "description": "Faire un commit et pousser ces modifications vers {target} ?",
+      "message": "Message de commit",
+      "changes": "Modifications",
+      "deny": "Refuser",
+      "push": "Commit & Push"
     }
   }
 }

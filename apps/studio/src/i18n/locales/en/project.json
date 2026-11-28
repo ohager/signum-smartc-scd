@@ -183,6 +183,14 @@
       "initConfirmLabel": "I understand, create the commit",
       "cannotPush": "Your token cannot push to this repo, so it cannot be initialized.",
       "back": "Back"
+    },
+    "pushConfirm": {
+      "title": "The assistant wants to push",
+      "description": "Commit and push these changes to {target}?",
+      "message": "Commit message",
+      "changes": "Changes",
+      "deny": "Deny",
+      "push": "Commit & Push"
     }
   }
 }
