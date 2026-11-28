@@ -4,6 +4,8 @@ MCP relay between a coding agent (Claude Code, Codex, ...) and [SmartC Studio](h
 
 The agent can read and edit project files, create, move, rename and delete folders, compile, lint, analyse gas, run tests, write and run simulator scenarios, and pull from and push to a GitHub repo you linked in the Studio (every push needs your confirmation in the Studio; the GitHub token never leaves the browser). It cannot deploy, and it has no access to wallets, accounts, passphrases or networks.
 
+The full guide — rounds, take over, restore, troubleshooting — is in the [SmartC Studio docs](https://docs.smartc-studio.signum-network.dev/guides/ai-assistant/).
+
 ## Setup
 
 The Connect dialog in SmartC Studio (assistant icon, top right) shows these steps with the commands filled in for your port.

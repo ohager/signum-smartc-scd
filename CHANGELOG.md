@@ -12,14 +12,14 @@
   commit and push from the project menu. A status badge shows whether you are
   in sync, and the badge tooltip, the project menu and the home card show the
   linked repo, branch and folder (with Open on GitHub). The token stays in your
-  browser. See the [guide](docs/git-sync.md).
+  browser. See the [guide](https://docs.smartc-studio.signum-network.dev/guides/github-sync/).
 - **More for the AI assistant** — the assistant can create, delete, move and
   rename folders and files inside a project, write scenarios (invalid ones are
   refused) and run them in the simulator, and check, pull and push GitHub sync.
   Every push needs your confirmation in a dialog where you can edit the commit
   message; conflicts and the token stay yours. Restore undoes folder changes
   and pulls, including the GitHub link. See the
-  [assistant guide](docs/assistant.md).
+  [assistant guide](https://docs.smartc-studio.signum-network.dev/guides/ai-assistant/).
 - **Relay 0.2.0 required** — this Studio and `@smartc-studio/mcp` 0.2.0 speak
   assistant protocol version 2 and only work together: an older relay is
   refused with a hint to update. Update with `npx @smartc-studio/mcp@latest`
@@ -51,7 +51,7 @@
 
 ### Docs
 
-- [Setup guide](docs/assistant.md): the plugin route, a fallback for older
+- [Setup guide](https://docs.smartc-studio.signum-network.dev/guides/ai-assistant/): the plugin route, a fallback for older
   Claude Code versions, and a note for native Windows (`cmd /c npx …`).
 
 ## 0.4.0-alpha.1 — 2026-11-26
@@ -63,7 +63,7 @@ storage, so export them as zip regularly.
 ### Highlights
 
 - **AI Assistant** — let Claude Code, Codex or another MCP agent work on your
-  projects. See the [setup guide](docs/assistant.md).
+  projects. See the [setup guide](https://docs.smartc-studio.signum-network.dev/guides/ai-assistant/).
   - **Quick start in Studio** — the assistant icon at the top right opens the
     Connect dialog with copyable setup steps for Claude Code, Codex and other
     agents: register the relay, install the SmartC skill, restart. The commands
