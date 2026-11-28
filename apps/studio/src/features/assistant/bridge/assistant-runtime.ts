@@ -7,6 +7,7 @@ import { composeHandlers, createProjectOf, createToolRegistry, type RegistryEven
 import { createBuildTools, type BuildDeps } from "../tools/build-tools";
 import { createTestTools, type TestToolDeps } from "../tools/test-tools";
 import { createWorkspaceTools } from "../tools/workspace-tools";
+import { createFsTools } from "../tools/fs-tools";
 import { loadRoundDiff, restoreRound, undoRestore } from "../activity/restore-round";
 import { AssistantConnection } from "./connection";
 import type { SocketLike } from "./rpc";
@@ -107,7 +108,7 @@ export function createAssistantRuntime(deps: AssistantRuntimeDeps) {
   const test = createTestTools({ fs: deps.fs, execute: deps.tools.execute, recordVerdicts: deps.tools.recordVerdicts });
 
   const registry = createToolRegistry({
-    handlers: composeHandlers({ workspace, build, test, editor: deps.editor }),
+    handlers: composeHandlers({ workspace, build, test, editor: deps.editor, fsOps: createFsTools(deps.fs) }),
     rounds,
     projectOf: createProjectOf(deps.fs),
     events: { callStarted: (e) => emit("onCallStarted", e), callEnded: (e) => emit("onCallEnded", e) },

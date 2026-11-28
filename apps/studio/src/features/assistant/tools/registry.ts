@@ -1,7 +1,8 @@
 import { DEFAULT_HINTS, toolDef, type AssistantError, type ToolArgs, type ToolName, type ToolOutcome } from "@smartc-studio/assistant-protocol";
 import type { RoundTracker, Clock } from "../rounds/round-tracker";
 import { AssistantFailure } from "./errors";
-import { resolveProject, resolveWorkspacePath, type WorkspaceFs } from "./paths";
+import { projectOfMove } from "./fs-tools";
+import { resolveFolderPath, resolveProject, resolveWorkspacePath, type WorkspaceFs } from "./paths";
 
 export interface TouchedFile {
   fileId: string;
@@ -98,7 +99,9 @@ const PATH_TOOLS = new Set<ToolName>(["read_file", "write_file", "edit_file", "d
 /* The real `projectOf`; kept out of the registry so the registry never sees the file system. */
 export function createProjectOf(fs: WorkspaceFs): (tool: ToolName, args: unknown) => string | null {
   return (tool, args) => {
-    const a = args as { path?: string; project?: string };
+    const a = args as { path?: string; project?: string; from?: string; to?: string };
+    if (tool === "create_folder" || tool === "delete_folder") return resolveFolderPath(fs, a.path!).projectId;
+    if (tool === "move_path") return projectOfMove(fs, a.from!, a.to!);
     if (PATH_TOOLS.has(tool)) return resolveWorkspacePath(fs, a.path!, toolDef(tool)!.kind === "write" ? "write" : "read").projectId;
     if (tool === "list_files" || tool === "run_tests") return resolveProject(fs, a.project!);
     return null;

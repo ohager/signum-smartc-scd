@@ -336,4 +336,16 @@ describe("createProjectOf", () => {
     expect(() => projectOf("read_file", { path: "/nope/a.ts" })).toThrow(AssistantFailure);
     expect(() => projectOf("list_files", { project: "nope" })).toThrow(AssistantFailure);
   });
+
+  it("resolves folder tools and refuses cross-project moves", async () => {
+    const { fs } = createTestFs();
+    const p = await fs.createFolder(fs.rootFolderId, "proj");
+    await fs.createFolder(fs.rootFolderId, "other");
+    const projectOf = createProjectOf(fs);
+    expect(projectOf("create_folder", { path: "/proj/tests" })).toBe(p);
+    expect(projectOf("delete_folder", { path: "/proj/tests" })).toBe(p);
+    expect(projectOf("move_path", { from: "/proj/a.ts", to: "/proj/b.ts" })).toBe(p);
+    expect(() => projectOf("move_path", { from: "/proj/a.ts", to: "/other/a.ts" })).toThrow(AssistantFailure);
+    expect(() => projectOf("create_folder", { path: "/proj" })).toThrow(AssistantFailure);
+  });
 });
