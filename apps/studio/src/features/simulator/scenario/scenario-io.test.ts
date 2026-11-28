@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { parseScenario, serializeScenario, validateScenario, defaultScenario } from "./scenario-io";
+import { parseScenario, serializeScenario, validateScenario, defaultScenario, scenarioIssues } from "./scenario-io";
 
 describe("scenario-io (v2)", () => {
   it("defaultScenario round-trips through serialize/parse", () => {
@@ -65,5 +65,10 @@ describe("scenario-io (v2)", () => {
       transactions: [{ block: 1, sender: "1001", amount: "1", messageHex: 42 }],
     };
     expect(validateScenario(bad).valid).toBe(false);
+  });
+  it("scenarioIssues returns language-neutral keys", () => {
+    expect(scenarioIssues({ version: 1, creator: "x", accounts: [], transactions: [] })).toEqual([{ key: "version" }, { key: "creator" }]);
+    expect(scenarioIssues({ version: 2, creator: "1", accounts: [{ id: "a" }], transactions: [] })).toEqual([{ key: "account", i: 0 }]);
+    expect(scenarioIssues(defaultScenario())).toEqual([]);
   });
 });

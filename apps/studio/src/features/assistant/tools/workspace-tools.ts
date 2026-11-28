@@ -7,6 +7,7 @@ import { isTestEntry } from "@/features/testbed/project-snapshot";
 import { replaceWhitespace } from "@/lib/string";
 import { AssistantFailure } from "./errors";
 import { MAX_READ_LINES, numberLines } from "./format";
+import { checkScenarioText, isScenarioName } from "./scenario-check";
 import { resolveProject, resolveWorkspacePath, type WorkspaceFs } from "./paths";
 
 export interface Touched {
@@ -47,6 +48,13 @@ function lineCount(text: string): number {
 function fileTypeFor(name: string): string {
   if (name.toLowerCase().endsWith(".md")) return FileTypes.Doc;
   return acceptedFileType(name) ?? FileTypes.Doc;
+}
+
+/* A scenario the simulator cannot read is refused before it is saved, so the agent learns why right away. */
+function assertValidContent(path: string, name: string, text: string): void {
+  if (!isScenarioName(name)) return;
+  const issues = checkScenarioText(text);
+  if (issues.length > 0) throw new AssistantFailure("invalid_content", `${path}: ${issues.join("; ")}`);
 }
 
 function notFound(path: string): never {
@@ -132,6 +140,7 @@ export function createWorkspaceTools(fs: WorkspaceFs) {
       args: ToolArgs<"write_file">,
     ): Promise<ToolOutput<{ path: string; created: boolean; lines: number }>> {
       const { projectId, folderId, name, fileId } = resolveWorkspacePath(fs, args.path, "write");
+      assertValidContent(args.path, name, args.content);
       let id = fileId;
       if (id) await fs.saveFile(id, args.content);
       else id = await fs.addFile(folderId, name, fileTypeFor(name), args.content);
@@ -142,7 +151,7 @@ export function createWorkspaceTools(fs: WorkspaceFs) {
     },
 
     async edit_file(args: ToolArgs<"edit_file">): Promise<ToolOutput<{ path: string; line: number }>> {
-      const { projectId, fileId } = resolveWorkspacePath(fs, args.path, "write");
+      const { projectId, name, fileId } = resolveWorkspacePath(fs, args.path, "write");
       if (!fileId) notFound(args.path);
 
       const { content } = await fs.loadFile<unknown>(fileId);
@@ -167,6 +176,7 @@ export function createWorkspaceTools(fs: WorkspaceFs) {
 
       // Slice instead of String.replace so "$&" and friends in `new` stay literal.
       const next = content.slice(0, first) + args.new + content.slice(first + args.old.length);
+      assertValidContent(args.path, name, next);
       await fs.saveFile(fileId, next);
       const line = content.slice(0, first).split("\n").length;
       return { result: { path: args.path, line }, touched: [{ fileId, projectId }] };
