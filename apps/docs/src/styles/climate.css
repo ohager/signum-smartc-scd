@@ -156,6 +156,6 @@
 }
 
 /* Square corners for Starlight's remaining rounded pieces. */
-:root[data-climate] :is(.pagination-links a, .search-input, button[data-open-modal], .sl-badge, .expressive-code .frame, starlight-menu-button button, mobile-starlight-toc summary, .toggle) {
+:root[data-climate] :is(.pagination-links a, .search-input, button[data-open-modal], .sl-badge, .expressive-code .frame, starlight-menu-button button, mobile-starlight-toc summary, .toggle, .sl-link-button) {
   border-radius: 0;
 }

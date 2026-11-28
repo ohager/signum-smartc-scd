@@ -3,7 +3,52 @@ title: SmartC Studio Docs
 description: Build, test, simulate and deploy Signum smart contracts in your browser.
 template: splash
 hero:
-  tagline: Build, test, simulate and deploy Signum smart contracts in your browser.
+  tagline: Build, test, simulate and deploy Signum smart contracts — in your browser, with nothing to install.
+  actions:
+    - text: Your first contract in 15 minutes
+      link: /quick-start/
+      icon: right-arrow
+    - text: Open SmartC Studio
+      link: https://smartc-studio.signum-network.dev
+      icon: external
+      variant: minimal
 ---
 
-Coming soon.
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+## Where are you coming from?
+
+Pick the start that fits you. Everyone ends up at the same quick start.
+
+<CardGrid>
+  <LinkCard
+    title="I know Signum"
+    description="You have an account and know SIGNA and Testnet. Go straight to building your first contract."
+    href="/quick-start/"
+  />
+  <LinkCard
+    title="I'm a developer, new to Signum"
+    description="You can program, maybe in Solidity or JavaScript. Learn how Signum contracts differ first."
+    href="/start-here/concepts/"
+  />
+  <LinkCard
+    title="I'm new to all of this"
+    description="No blockchain background needed. Start with what a smart contract is, in plain words."
+    href="/start-here/what-is-a-smart-contract/"
+  />
+</CardGrid>
+
+## What's in here
+
+<CardGrid>
+  <LinkCard
+    title="Guides"
+    description="One page per part of the Studio: projects, writing code, testing, simulating, deploying, the AI assistant and GitHub sync."
+    href="/guides/projects-and-files/"
+  />
+  <LinkCard
+    title="Reference"
+    description="Keyboard shortcuts, file types, glossary and answers to common problems."
+    href="/reference/faq/"
+  />
+</CardGrid>
