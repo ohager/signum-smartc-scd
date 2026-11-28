@@ -10,6 +10,8 @@ import { createWorkspaceTools } from "../tools/workspace-tools";
 import { createFsTools } from "../tools/fs-tools";
 import { compileErrors } from "../tools/build-tools";
 import { createScenarioTools } from "../tools/scenario-tools";
+import { createGitTools, type GitToolDeps } from "../tools/git-tools";
+import type { CheckpointLinks } from "../rounds/checkpoints";
 import { ScSimulatorEngine } from "@/features/simulator/engine/simulator-engine";
 import type { SimulatorEngine } from "@/features/simulator/engine/engine.types";
 import { loadRoundDiff, restoreRound, undoRestore } from "../activity/restore-round";
@@ -71,6 +73,9 @@ export function createAssistantRuntime(deps: AssistantRuntimeDeps) {
     }
   }
 
+  /* Set by the git sync provider, which mounts after the runtime exists. */
+  let git: (GitToolDeps & { links: CheckpointLinks }) | null = null;
+
   const endSnapshots = new Map<string, CheckpointFile[]>();
   const roundCheckpoints = new Map<string, { projectId: string; checkpointId: string }>();
 
@@ -85,6 +90,7 @@ export function createAssistantRuntime(deps: AssistantRuntimeDeps) {
         files: await captureProject(deps.fs, projectId),
         folders: captureFolders(deps.fs, projectId),
       };
+      if (git) cp.link = git.links.get(projectId);
       await deps.checkpointStore.put(cp);
       await deps.checkpointStore.prune(projectId, MAX_CHECKPOINTS);
       return cp;
@@ -120,6 +126,7 @@ export function createAssistantRuntime(deps: AssistantRuntimeDeps) {
       test,
       editor: deps.editor,
       fsOps: createFsTools(deps.fs),
+      git: createGitTools(deps.fs, () => git),
       scenario: createScenarioTools({
         fs: deps.fs,
         createEngine: deps.tools.createEngine ?? (() => new ScSimulatorEngine()),
@@ -149,6 +156,9 @@ export function createAssistantRuntime(deps: AssistantRuntimeDeps) {
     hasActiveRound: (projectId: string) => rounds.active(projectId) !== null,
     takeOver: (projectId: string) => rounds.takeOver(projectId),
     markTookOver: (projectId: string) => rounds.markTookOver(projectId),
+    get links() {
+      return git?.links;
+    },
   };
 
   return {
@@ -160,6 +170,13 @@ export function createAssistantRuntime(deps: AssistantRuntimeDeps) {
         listeners.add(listener);
         return () => void listeners.delete(listener);
       },
+    },
+    /** Wires the git tools to the Studio's sync service; returns the detach. */
+    attachGit(next: GitToolDeps & { links: CheckpointLinks }): () => void {
+      git = next;
+      return () => {
+        if (git === next) git = null;
+      };
     },
     restoreRound: (roundId: string) => restoreRound(restoreDeps, roundId),
     undoRestore: (undoCheckpointId: string) => undoRestore(restoreDeps, undoCheckpointId),

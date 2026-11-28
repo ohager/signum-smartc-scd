@@ -50,21 +50,14 @@ type FsOpsHandlers = Pick<ToolHandlers, "create_folder" | "delete_folder" | "mov
 type GitHandlers = Pick<ToolHandlers, "git_status" | "git_pull" | "git_push">;
 type ScenarioHandlers = Pick<ToolHandlers, "run_scenario">;
 
-/* A tool the catalog advertises but whose Studio side is not wired yet. */
-function notImplemented(tool: ToolName): (args: unknown) => Promise<never> {
-  return async () => {
-    throw new AssistantFailure("internal", `${tool} is not available yet.`);
-  };
-}
-
 export function composeHandlers(parts: {
   workspace: Pick<ToolHandlers, "list_projects" | "list_files" | "read_file" | "write_file" | "edit_file" | "delete_file" | "create_project">;
   build: { compile: (a: ToolArgs<"compile">) => Promise<{ result: unknown }>; analyze_gas: (a: ToolArgs<"analyze_gas">) => Promise<{ result: unknown }>; lint: (a: ToolArgs<"lint">) => Promise<{ result: unknown }> };
   test: { run_tests: (a: ToolArgs<"run_tests">) => Promise<{ result: unknown }> };
   editor: { get_editor_context: Plain<"get_editor_context">; open_file: Plain<"open_file"> };
-  fsOps?: FsOpsHandlers;
-  git?: GitHandlers;
-  scenario?: ScenarioHandlers;
+  fsOps: FsOpsHandlers;
+  git: GitHandlers;
+  scenario: ScenarioHandlers;
 }): ToolHandlers {
   /*
    * Build and test tools already return `{result}`; the editor tools return plain
@@ -84,13 +77,13 @@ export function composeHandlers(parts: {
     run_tests: parts.test.run_tests,
     get_editor_context: asHandler(parts.editor.get_editor_context),
     open_file: asHandler(parts.editor.open_file),
-    create_folder: parts.fsOps?.create_folder ?? notImplemented("create_folder"),
-    delete_folder: parts.fsOps?.delete_folder ?? notImplemented("delete_folder"),
-    move_path: parts.fsOps?.move_path ?? notImplemented("move_path"),
-    git_status: parts.git?.git_status ?? notImplemented("git_status"),
-    git_pull: parts.git?.git_pull ?? notImplemented("git_pull"),
-    git_push: parts.git?.git_push ?? notImplemented("git_push"),
-    run_scenario: parts.scenario?.run_scenario ?? notImplemented("run_scenario"),
+    create_folder: parts.fsOps.create_folder,
+    delete_folder: parts.fsOps.delete_folder,
+    move_path: parts.fsOps.move_path,
+    git_status: parts.git.git_status,
+    git_pull: parts.git.git_pull,
+    git_push: parts.git.git_push,
+    run_scenario: parts.scenario.run_scenario,
   };
 }
 

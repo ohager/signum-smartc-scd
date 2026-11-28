@@ -1,3 +1,4 @@
+import type { RepoLink, RepoLinks } from "@/lib/git-sync/repo-links";
 import type { WorkspaceFs } from "../tools/paths";
 import type { Clock } from "./round-tracker";
 
@@ -15,7 +16,15 @@ export interface Checkpoint {
   files: CheckpointFile[];
   /** Project-relative folder paths, sorted. Absent in old checkpoints: restore then leaves folders alone. */
   folders?: string[];
+  /**
+   * The project's GitHub link when the checkpoint was taken (null = not linked). Restored
+   * with the files, so a pull undone by a restore cannot make the next push revert GitHub.
+   * Absent: leave the link alone.
+   */
+  link?: RepoLink | null;
 }
+
+export type CheckpointLinks = Pick<RepoLinks, "get" | "set" | "removeProject">;
 
 export interface CheckpointStore {
   put(cp: Checkpoint): Promise<void>;
@@ -186,7 +195,7 @@ function folderIdAt(fs: WorkspaceFs, projectId: string, dir: string): string | n
 
 /* The undo checkpoint is stored before anything is touched, so a failed restore can still be undone. */
 export async function restoreWithUndo(
-  deps: { fs: WorkspaceFs; store: CheckpointStore; clock: Pick<Clock, "now"> },
+  deps: { fs: WorkspaceFs; store: CheckpointStore; clock: Pick<Clock, "now">; links?: CheckpointLinks },
   projectId: string,
   target: Checkpoint,
 ): Promise<{ undoCheckpointId: string }> {
@@ -198,8 +207,13 @@ export async function restoreWithUndo(
     files: await captureProject(deps.fs, projectId),
     folders: captureFolders(deps.fs, projectId),
   };
+  if (deps.links) undo.link = deps.links.get(projectId);
   await deps.store.put(undo);
   await restoreProject(deps.fs, projectId, target.files, target.folders);
+  if (deps.links && target.link !== undefined) {
+    if (target.link) deps.links.set(projectId, target.link);
+    else deps.links.removeProject(projectId);
+  }
   await deps.store.prune(projectId, MAX_CHECKPOINTS);
   return { undoCheckpointId: undo.id };
 }

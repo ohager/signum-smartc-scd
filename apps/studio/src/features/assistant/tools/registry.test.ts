@@ -306,14 +306,20 @@ describe("composeHandlers / asHandler", () => {
     expect(await asHandler(async (a: { x: number }) => a.x + 1)({ x: 1 })).toEqual({ result: 2 });
   });
 
-  it("composes all 13 tools", async () => {
+  it("composes all 20 tools", async () => {
     const out = async () => ({ result: 1 });
     const h = composeHandlers({
       workspace: { list_projects: out, list_files: out, read_file: out, write_file: out, edit_file: out, delete_file: out, create_project: out } as any,
       build: { compile: async () => ({ result: 2 }), analyze_gas: async () => ({ result: 2 }), lint: async () => ({ result: 2 }) } as any,
       test: { run_tests: async () => ({ result: 3 }) } as any,
       editor: { get_editor_context: async () => 4, open_file: async () => 5 } as any,
+      fsOps: { create_folder: async () => ({ result: 6 }), delete_folder: out, move_path: async () => ({ result: 6 }) } as any,
+      git: { git_status: out, git_pull: out, git_push: async () => ({ result: 7 }) } as any,
+      scenario: { run_scenario: async () => ({ result: 8 }) } as any,
     });
+    expect(await h.move_path({ from: "/p/a", to: "/p/b" })).toEqual({ result: 6 });
+    expect(await h.git_push({ project: "p", message: "m" })).toEqual({ result: 7 });
+    expect(await h.run_scenario({ path: "/p/s.scenario.json" })).toEqual({ result: 8 });
     expect(Object.keys(h).sort()).toEqual(CATALOG.map((d) => d.name).sort());
     expect(await h.compile({ path: "/p/a" })).toEqual({ result: 2 });
     expect(await h.run_tests({ project: "p" })).toEqual({ result: 3 });

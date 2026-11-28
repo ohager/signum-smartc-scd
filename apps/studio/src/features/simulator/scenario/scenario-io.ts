@@ -60,10 +60,23 @@ export function scenarioIssues(value: unknown): ScenarioIssue[] {
   return issues;
 }
 
+/* Literal keys, so the typed `t` checks each message and its placeholder. */
+const UI_MESSAGES: Record<ScenarioIssueKey, (i: number) => string> = {
+  notObject: () => t("simulator.scenario.invalid.notObject"),
+  version: () => t("simulator.scenario.invalid.version"),
+  creator: () => t("simulator.scenario.invalid.creator"),
+  accounts: () => t("simulator.scenario.invalid.accounts"),
+  account: (i) => t("simulator.scenario.invalid.account", { i }),
+  transactions: () => t("simulator.scenario.invalid.transactions"),
+  block: (i) => t("simulator.scenario.invalid.block", { i }),
+  senderAmount: (i) => t("simulator.scenario.invalid.senderAmount", { i }),
+  txId: (i) => t("simulator.scenario.invalid.txId", { i }),
+  message: (i) => t("simulator.scenario.invalid.message", { i }),
+  messageHex: (i) => t("simulator.scenario.invalid.messageHex", { i }),
+};
+
 export function validateScenario(value: unknown): ValidationResult {
-  const errors = scenarioIssues(value).map(({ key, i }) =>
-    i === undefined ? t(`simulator.scenario.invalid.${key}`) : t(`simulator.scenario.invalid.${key}`, { i }),
-  );
+  const errors = scenarioIssues(value).map(({ key, i }) => UI_MESSAGES[key](i ?? 0));
   return errors.length ? { valid: false, errors } : { valid: true, scenario: value as ScenarioFile };
 }
 

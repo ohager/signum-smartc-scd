@@ -6,6 +6,10 @@ import { MemoryCheckpointStore } from "../rounds/checkpoints";
 import { createTestFs } from "../tools/test-fs";
 import type { SocketLike } from "./rpc";
 import { createAssistantRuntime } from "./assistant-runtime";
+import { FakeGitHub } from "@/features/git-sync/fake-provider";
+import { GitSync } from "@/features/git-sync/sync-service";
+import { serializeMarker } from "@/lib/git-sync/marker";
+import { RepoLinks } from "@/lib/git-sync/repo-links";
 
 /*
  * The relay side of the wire, scripted: answers hello/accept like the real relay and
@@ -50,8 +54,10 @@ async function until(cond: () => boolean) {
   if (!cond()) throw new Error("timeout");
 }
 
-async function setup() {
-  const { fs } = createTestFs();
+async function setup(prepare?: (t: ReturnType<typeof createTestFs>) => Promise<void>) {
+  const testFs = createTestFs();
+  const { fs } = testFs;
+  if (prepare) await prepare(testFs);
   const p = await fs.createFolder(fs.rootFolderId, "p");
   await fs.addFile(p, "a.ts", "test", "one");
   const relay = fakeRelay();
@@ -80,7 +86,7 @@ async function setup() {
   await until(() => runtime.connection.state.kind === "awaiting-approval");
   runtime.connection.allow();
   await until(() => runtime.connection.state.kind === "connected");
-  return { runtime, relay, locked, p };
+  return { runtime, relay, locked, p, fs };
 }
 
 describe("createAssistantRuntime", () => {
@@ -127,5 +133,55 @@ describe("createAssistantRuntime", () => {
     await runtime.undoRestore(undoCheckpointId);
     expect((await relay.call("write_file", { path: "/p/a.ts", content: "four" })).error.code).toBe("user_took_over");
     expect((await relay.call("write_file", { path: "/p/a.ts", content: "five" })).ok).toBe(true);
+  });
+});
+
+describe("git tools in the runtime", () => {
+  it("fail with git_unavailable until git is attached", async () => {
+    const { relay } = await setup();
+    const out = await relay.call("git_status", { project: "p" });
+    expect(out.ok).toBe(false);
+    expect(out.error.code).toBe("git_unavailable");
+  });
+
+  it("restoring a round with an agent pull puts the files and the repo link back", async () => {
+    const ref = { owner: "o", repo: "repo" };
+    const gh = new FakeGitHub();
+    let links!: RepoLinks;
+    let sync!: GitSync;
+    let projectId = "";
+    let lockedRef: Set<string> = new Set();
+    const { runtime, relay, fs, locked } = await setup(async ({ fs, storage }) => {
+      links = new RepoLinks(storage);
+      sync = new GitSync({
+        fs,
+        links,
+        provider: () => gh,
+        checkpoints: new MemoryCheckpointStore(),
+        clock: { now: () => 0 },
+        flush: async () => {},
+        isLocked: (id) => lockedRef.has(id),
+        markTookOver: () => {},
+      });
+      await gh.seed(ref, "main", { "c/.smartc-studio": serializeMarker({ format: 1 }), "c/a.smart.c": "int a;", "c/b.ts": "b" });
+      projectId = (await sync.importProject(ref, "main", "c")).projectId;
+    });
+    lockedRef = locked;
+    runtime.attachGit({ sync, links, confirmPush: async (r) => ({ message: r.message }) });
+    const rounds: string[] = [];
+    runtime.events.subscribe({ onRoundStarted: (e) => rounds.push(e.roundId) });
+
+    const baseBefore = links.get(projectId)!.baseCommit;
+    await gh.seed(ref, "main", { "c/b.ts": "b-remote" });
+    const project = fs.getFolder(projectId).name;
+    const out = await relay.call("git_pull", { project });
+    expect(out.ok).toBe(true);
+    expect(links.get(projectId)!.baseCommit).not.toBe(baseBefore);
+
+    const plan = await runtime.restoreRound(rounds[0]!);
+    await plan.confirm();
+    const bId = fs.getFileIdByPath(`/${project}/b.ts`)!;
+    expect((await fs.loadFile<string>(bId)).content).toBe("b");
+    expect(links.get(projectId)!.baseCommit).toBe(baseBefore);
   });
 });

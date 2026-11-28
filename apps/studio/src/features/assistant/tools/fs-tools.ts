@@ -23,7 +23,7 @@ function lookup(fs: WorkspaceFs, path: string): Entry {
   if (segments.length < 2) refused(`Path "${path}" names a project, not a file or folder inside one.`);
   const projectId = resolveProject(fs, segments[0]!);
   const name = segments[segments.length - 1]!;
-  let parentId: string | null = projectId;
+  let parentId: string = projectId;
   for (const segment of segments.slice(1, -1)) {
     const next = fs.listFolderContents(parentId).folders.find((f) => f.metadata.name === segment);
     if (!next) return { projectId, parentId: null, name, fileId: null, folderId: null };
