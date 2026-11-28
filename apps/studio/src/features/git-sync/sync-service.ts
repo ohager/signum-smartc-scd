@@ -51,6 +51,15 @@ export interface GitSyncDeps {
   markTookOver(projectId: string): void;
 }
 
+/*
+ * Who drives a sync call. The assistant's own round locks the project, so its calls
+ * skip the lock check, and a pull it makes is not a takeover of its own round.
+ */
+export type Actor = "user" | "assistant";
+export interface ActorOptions {
+  actor?: Actor;
+}
+
 export interface RepoProbe {
   branches: string[];
   defaultBranch: string;
@@ -327,8 +336,8 @@ export class GitSync {
   }
 
   /** null = the branch head has not moved since the last sync. */
-  async preparePull(projectId: string): Promise<PreparedPull | null> {
-    this.assertUnlocked(projectId);
+  async preparePull(projectId: string, opts: ActorOptions = {}): Promise<PreparedPull | null> {
+    this.assertUnlocked(projectId, opts);
     const link = this.link(projectId);
     const ref = this.refOf(link);
     const git = this.deps.provider();
@@ -366,9 +375,10 @@ export class GitSync {
   async applyPull(
     prepared: PreparedPull,
     choices: Record<string, "mine" | "theirs">,
+    opts: ActorOptions = {},
   ): Promise<{ undoToken: string; written: string[]; deleted: string[] }> {
     const { projectId } = prepared;
-    this.assertUnlocked(projectId);
+    this.assertUnlocked(projectId, opts);
     const previousLink = this.link(projectId);
     const actions = resolvePull(prepared, choices, prepared.remote);
     if (!sameShas(await this.localShas(projectId), prepared.local)) {
@@ -417,7 +427,7 @@ export class GitSync {
     // Every file, not only tracked ones: undo restores the whole checkpoint.
     const afterPull = await captureProject(fs, projectId);
     this.undos.set(undoToken, { projectId, checkpointId: undoCheckpointId, previousLink, afterPull });
-    this.deps.markTookOver(projectId);
+    if (opts.actor !== "assistant") this.deps.markTookOver(projectId);
     return {
       undoToken,
       written: actions.filter((a) => a.kind === "write").map((a) => a.relPath),
@@ -455,8 +465,8 @@ export class GitSync {
    * The commit builds on the head tree, so remote files the link does not track stay
    * untouched; a local file at the path of one (e.g. a skipped binary) is left out.
    */
-  async push(projectId: string, message: string): Promise<{ commit: string }> {
-    this.assertUnlocked(projectId);
+  async push(projectId: string, message: string, opts: ActorOptions = {}): Promise<{ commit: string }> {
+    this.assertUnlocked(projectId, opts);
     const link = this.link(projectId);
     const { shas: local, texts } = await this.localFiles(projectId);
     const { upserts, deletes } = localChanges(link.baseFiles, local);
@@ -648,6 +658,10 @@ export class GitSync {
     return { files, skipped: skipped.sort(), texts };
   }
 
+  isLinked(projectId: string): boolean {
+    return this.deps.links.get(projectId) !== null;
+  }
+
   private link(projectId: string): RepoLink {
     const link = this.deps.links.get(projectId);
     if (!link) throw new GitSyncError("not_found", "This project is not linked to a repository.");
@@ -658,7 +672,8 @@ export class GitSync {
     return { owner: link.owner, repo: link.repo };
   }
 
-  private assertUnlocked(projectId: string): void {
+  private assertUnlocked(projectId: string, opts: ActorOptions = {}): void {
+    if (opts.actor === "assistant") return;
     if (this.deps.isLocked(projectId)) {
       throw new GitSyncError("locked", "The assistant is working on this project.");
     }

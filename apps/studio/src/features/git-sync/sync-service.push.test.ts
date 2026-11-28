@@ -139,6 +139,15 @@ describe("GitSync push", () => {
     });
   });
 
+  it("lets the assistant push inside its own lock", async () => {
+    const { gh, sync, state, projectId, edit } = await setup();
+    await edit("a.smart.c", "int a2;");
+    state.locked = true;
+    expect((await codeOf(sync.push(projectId, "msg"))).code).toBe("locked");
+    await sync.push(projectId, "msg", { actor: "assistant" });
+    expect(gh.files(ref, "main")["c/a.smart.c"]).toBe("int a2;");
+  });
+
   it("push never touches untracked or skipped remote files", async () => {
     const { gh, sync, projectId, edit } = await setup();
     const before = await remoteShas(gh);

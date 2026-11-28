@@ -103,7 +103,9 @@ export function createProjectOf(fs: WorkspaceFs): (tool: ToolName, args: unknown
     if (tool === "create_folder" || tool === "delete_folder") return resolveFolderPath(fs, a.path!).projectId;
     if (tool === "move_path") return projectOfMove(fs, a.from!, a.to!);
     if (PATH_TOOLS.has(tool)) return resolveWorkspacePath(fs, a.path!, toolDef(tool)!.kind === "write" ? "write" : "read").projectId;
-    if (tool === "list_files" || tool === "run_tests") return resolveProject(fs, a.project!);
+    if (tool === "list_files" || tool === "run_tests" || tool === "git_status" || tool === "git_pull" || tool === "git_push") {
+      return resolveProject(fs, a.project!);
+    }
     return null;
   };
 }

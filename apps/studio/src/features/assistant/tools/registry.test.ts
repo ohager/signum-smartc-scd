@@ -349,6 +349,15 @@ describe("createProjectOf", () => {
     expect(() => projectOf("create_folder", { path: "/proj" })).toThrow(AssistantFailure);
   });
 
+  it("resolves git tools by their project", async () => {
+    const { fs } = createTestFs();
+    const p = await fs.createFolder(fs.rootFolderId, "proj");
+    const projectOf = createProjectOf(fs);
+    expect(projectOf("git_status", { project: "proj" })).toBe(p);
+    expect(projectOf("git_pull", { project: "proj" })).toBe(p);
+    expect(projectOf("git_push", { project: "proj", message: "m" })).toBe(p);
+  });
+
   it("resolves run_scenario by its path", async () => {
     const { fs } = createTestFs();
     const p = await fs.createFolder(fs.rootFolderId, "proj");
