@@ -85,5 +85,10 @@
       "message": "`{name}` è un parametro di distribuzione, ma questa riga lo scrive prima che `main` venga eseguito, quindi il valore distribuito viene sostituito alla prima attivazione.",
       "hint": "Elimina la scrittura, oppure assegna solo quando lo slot non è ancora impostato (`if (x == 0) { x = … }`) dentro `main`."
     }
+  },
+  "help": {
+    "title": "Come funziona l’editor",
+    "live": "Gli errori vengono segnalati mentre scrivi. Passa il mouse su una funzione integrata per leggerne la documentazione.",
+    "compile": "Compilare scrive il file assembly (.asm) accanto al tuo contratto."
   }
 }

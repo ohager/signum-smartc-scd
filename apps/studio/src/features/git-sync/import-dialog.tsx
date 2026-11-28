@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { DocsLink } from "@/components/ui/docs-link";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -190,7 +191,12 @@ export function ImportFromGitHubDialog({ open, onOpenChange }: Props) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t("project.git.import.title")}</DialogTitle>
-          <DialogDescription>{t("project.git.import.description")}</DialogDescription>
+          <DialogDescription>
+            {t("project.git.import.description")}{" "}
+            <DocsLink page="guides/github-sync" className="whitespace-nowrap text-[var(--accent-2)] underline-offset-2 hover:underline">
+              {t("common.docs.readGuide")} ↗
+            </DocsLink>
+          </DialogDescription>
         </DialogHeader>
 
         <SubmitOnEnter onSubmit={() => void lookup()} isEnabled={!probe}>

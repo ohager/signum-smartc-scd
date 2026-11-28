@@ -14,6 +14,7 @@ import {
   ToolbarDiagnostic,
 } from "@/components/ui/surface-toolbar.tsx";
 import { toast } from "sonner";
+import { AreaHelp } from "@/components/ui/area-help";
 import { SmartC } from "smartc-signum-compiler";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog.tsx";
 import { useFileSystem } from "@/hooks/use-file-system.ts";
@@ -178,19 +179,26 @@ function SmartCEditor({ file }: Props) {
     <div className="flex min-h-0 flex-1 flex-col">
       <SurfaceToolbar
         verbs={
-          <ToolbarButton
-            weight="primary"
-            onClick={compileSmartC}
-            disabled={!isValid}
-            title={
-              isValid
-                ? t("smartc-editor.compile.hint", { hotkey: COMPILE_HOTKEY })
-                : t("smartc-editor.compile.fixFirst")
-            }
-          >
-            <Code2 className="h-4 w-4" />
-            {t("smartc-editor.compile.button")}
-          </ToolbarButton>
+          <>
+            <ToolbarButton
+              weight="primary"
+              onClick={compileSmartC}
+              disabled={!isValid}
+              title={
+                isValid
+                  ? t("smartc-editor.compile.hint", { hotkey: COMPILE_HOTKEY })
+                  : t("smartc-editor.compile.fixFirst")
+              }
+            >
+              <Code2 className="h-4 w-4" />
+              {t("smartc-editor.compile.button")}
+            </ToolbarButton>
+            <AreaHelp label={t("smartc-editor.help.title")} docsPage="guides/writing-code">
+              <p className="font-medium">{t("smartc-editor.help.title")}</p>
+              <p>{t("smartc-editor.help.live")}</p>
+              <p>{t("smartc-editor.help.compile")}</p>
+            </AreaHelp>
+          </>
         }
         context={
           !isValid ? (

@@ -82,7 +82,11 @@
     "compiling": "Compilazione…",
     "simulate": "Simula",
     "replayNote": "Riproduce ciò che questo test ha inviato. Le asserzioni non vengono rivalutate durante l'esecuzione passo passo, e si può eseguire passo passo solo l'ultimo contratto caricato dal test.",
-    "replayScenario": "da {test}"
+    "replayScenario": "da {test}",
+    "deployHelp": {
+      "title": "Come funziona la distribuzione",
+      "text": "Distribuire pubblica il contratto compilato su Signum e costa una commissione. Un contratto distribuito non può essere modificato, quindi provalo prima su Testnet."
+    }
   },
   "debugDashboard": {
     "block": "blocco {block}",
@@ -98,5 +102,9 @@
   "boot": {
     "failed": "Impossibile caricare Studio. Controlla la connessione e ricarica la pagina.",
     "reload": "Ricarica"
+  },
+  "docs": {
+    "readGuide": "Leggi la guida",
+    "openGuide": "Fai clic per aprire la guida"
   }
 }

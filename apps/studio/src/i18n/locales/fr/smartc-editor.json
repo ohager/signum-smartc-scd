@@ -85,5 +85,10 @@
       "message": "`{name}` est un paramètre de déploiement, mais cette ligne l'écrit avant l'exécution de `main` ; la valeur déployée est donc remplacée à la première activation.",
       "hint": "Supprimez l'écriture, ou n'affectez que si l'emplacement n'est pas encore défini (`if (x == 0) { x = … }`) dans `main`."
     }
+  },
+  "help": {
+    "title": "Comment fonctionne l’éditeur",
+    "live": "Les erreurs sont signalées pendant la saisie. Survolez une fonction intégrée pour lire sa documentation.",
+    "compile": "Compiler écrit le fichier assembleur (.asm) à côté de votre contrat."
   }
 }

@@ -85,5 +85,10 @@
       "message": "`{name}` ist ein Deploy-Parameter, aber diese Zeile überschreibt ihn, bevor `main` läuft, sodass der deployte Wert bei der ersten Aktivierung ersetzt wird.",
       "hint": "Entferne die Zuweisung oder weise nur zu, wenn der Slot noch nicht gesetzt ist (`if (x == 0) { x = … }`) innerhalb von `main`."
     }
+  },
+  "help": {
+    "title": "So funktioniert der Editor",
+    "live": "Fehler werden schon beim Tippen markiert. Fahre mit der Maus über eine eingebaute Funktion, um ihre Doku zu lesen.",
+    "compile": "Kompilieren schreibt die Assembly-Datei (.asm) neben deinen Contract."
   }
 }

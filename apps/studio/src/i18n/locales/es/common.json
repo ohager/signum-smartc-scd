@@ -82,7 +82,11 @@
     "compiling": "Compilando…",
     "simulate": "Simular",
     "replayNote": "Reproduce lo que envió esta prueba. Las aserciones no se reevalúan mientras avanzas paso a paso, y solo se puede recorrer paso a paso el último contrato que cargó la prueba.",
-    "replayScenario": "de {test}"
+    "replayScenario": "de {test}",
+    "deployHelp": {
+      "title": "Cómo funciona el despliegue",
+      "text": "Desplegar publica el contrato compilado en Signum y cuesta una comisión. Un contrato desplegado no se puede cambiar, así que pruébalo primero en Testnet."
+    }
   },
   "debugDashboard": {
     "block": "bloque {block}",
@@ -98,5 +102,9 @@
   "boot": {
     "failed": "No se pudo cargar Studio. Comprueba tu conexión y recarga la página.",
     "reload": "Recargar"
+  },
+  "docs": {
+    "readGuide": "Leer la guía",
+    "openGuide": "Haz clic para abrir la guía"
   }
 }

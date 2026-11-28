@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { DocsLink } from "@/components/ui/docs-link";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -202,7 +203,12 @@ export function LinkDialog({ projectId, open, onOpenChange, onConflicts }: Props
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t("project.git.link.title")}</DialogTitle>
-          <DialogDescription>{t("project.git.link.description")}</DialogDescription>
+          <DialogDescription>
+            {t("project.git.link.description")}{" "}
+            <DocsLink page="guides/github-sync" className="whitespace-nowrap text-[var(--accent-2)] underline-offset-2 hover:underline">
+              {t("common.docs.readGuide")} ↗
+            </DocsLink>
+          </DialogDescription>
         </DialogHeader>
 
         <SubmitOnEnter onSubmit={() => void lookup()} isEnabled={!probe}>
