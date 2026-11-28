@@ -12,20 +12,9 @@ export default defineConfig({
     starlight({
       title: "SmartC Studio Docs",
       favicon: "/favicon.svg",
-      // The Studio's fonts, loaded the same way the Studio loads them.
-      head: [
-        { tag: "link", attrs: { rel: "preconnect", href: "https://fonts.googleapis.com" } },
-        { tag: "link", attrs: { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: true } },
-        {
-          tag: "link",
-          attrs: {
-            rel: "stylesheet",
-            href: "https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&family=Orbitron:wght@400;700;900&display=swap",
-          },
-        },
-      ],
       // The Studio's climates instead of Starlight's light/dark (see src/styles/climate.css).
-      customCss: ["./src/styles/climate.css"],
+      // Fonts are bundled, not fetched from Google (see the privacy page).
+      customCss: ["@smartc-studio/climates/fonts.css", "./src/styles/climate.css"],
       components: {
         ThemeProvider: "./src/components/ClimateProvider.astro",
         ThemeSelect: "./src/components/ClimateSelect.astro",

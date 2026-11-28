@@ -1,5 +1,6 @@
 import { serve } from "bun";
 import index from "./src/index.html";
+import { studioFonts } from "@smartc-studio/climates/font-files";
 
 /** Fixed URL -> entry, mirroring the standalone files build.ts emits. */
 const WORKERS: Record<string, string> = {
@@ -38,8 +39,18 @@ async function buildWorker(entrypoint: string): Promise<Response> {
   });
 }
 
+/** What build.ts writes next to the bundle, so development matches production. */
+const fonts = studioFonts();
+const fontFiles = new Map(fonts.files.map((f) => [f.name, f.path]));
+
 const server = serve({
   routes: {
+    "/fonts/fonts.css": () => new Response(fonts.css, { headers: { "Content-Type": "text/css" } }),
+    "/fonts/:name": (req) => {
+      const file = fontFiles.get(req.params.name);
+      return file ? new Response(Bun.file(file)) : new Response("Not found", { status: 404 });
+    },
+    "/favicon.ico": () => new Response(Bun.file("./src/favicon.ico")),
     ...Object.fromEntries(Object.entries(WORKERS).map(([url, entry]) => [url, () => buildWorker(entry)])),
     "/*": index,
   },

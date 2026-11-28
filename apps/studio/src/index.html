@@ -6,6 +6,17 @@
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <title>Signum SCD Studio</title>
     <script>
+      // The fonts, served by the Studio itself (see packages/climates/src/
+      // font-files.ts). Added from script so Bun's bundler, which would inline
+      // every font file into the CSS, never sees the link.
+      (function () {
+        var link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = "/fonts/fonts.css";
+        document.head.appendChild(link);
+      })();
+    </script>
+    <script>
       // next-themes sets data-theme only once React runs. Setting it here
       // gives the splash, and the first frame, the right climate.
       try {
