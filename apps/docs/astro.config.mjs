@@ -1,13 +1,20 @@
 // @ts-check
 import { defineConfig } from "astro/config";
+import { satteri } from "@astrojs/markdown-satteri";
 import starlight from "@astrojs/starlight";
 import starlightLinksValidator from "starlight-links-validator";
 import { climateCodeThemes, codeThemeSelector } from "./src/lib/code-themes.ts";
+import { sidebarLabel, starlightLocales } from "./src/lib/locales.ts";
 
 // https://astro.build/config
 export default defineConfig({
   // Final: video descriptions link here. Changing it breaks published links.
   site: "https://docs.smartc-studio.signum-network.dev",
+  markdown: {
+    // `## Überschrift {#english-slug}`: translated headings keep the English
+    // anchor, so the Studio's and the pages' `#anchor` links work in every language.
+    processor: satteri({ features: { headingAttributes: true } }),
+  },
   integrations: [
     starlight({
       title: "SmartC Studio Docs",
@@ -26,25 +33,27 @@ export default defineConfig({
         useStarlightUiThemeColors: false,
         styleOverrides: { borderColor: "var(--border-1)" },
       },
-      // English lives at the root, so today's URLs stay put when translations arrive.
+      // English lives at the root, so its URLs stay put; the Studio's other
+      // eight languages each get a folder (see src/lib/locales.ts).
       defaultLocale: "root",
-      locales: { root: { label: "English", lang: "en" } },
+      locales: starlightLocales(),
       social: [
         { icon: "github", label: "GitHub", href: "https://github.com/ohager/signum-smartc-scd" },
       ],
-      plugins: [starlightLinksValidator()],
+      // A translated page linking into English (or another language) fails the build.
+      plugins: [starlightLinksValidator({ errorOnInconsistentLocale: true })],
       sidebar: [
         {
-          label: "Start here",
+          ...sidebarLabel("startHere"),
           items: [
-            { label: "Where are you coming from?", slug: "index" },
+            { ...sidebarLabel("landing"), slug: "index" },
             { slug: "start-here/what-is-a-smart-contract" },
             { slug: "start-here/concepts" },
           ],
         },
-        { label: "Quick start", items: [{ slug: "quick-start" }] },
+        { ...sidebarLabel("quickStart"), items: [{ slug: "quick-start" }] },
         {
-          label: "Guides",
+          ...sidebarLabel("guides"),
           items: [
             { slug: "guides/projects-and-files" },
             { slug: "guides/writing-code" },
@@ -58,7 +67,7 @@ export default defineConfig({
           ],
         },
         {
-          label: "Reference",
+          ...sidebarLabel("reference"),
           items: [
             { slug: "reference/shortcuts" },
             { slug: "reference/file-types" },
