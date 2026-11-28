@@ -1,5 +1,5 @@
 import type { ToolOutcome } from "@smartc-studio/assistant-protocol";
-import { MAX_CHECKPOINTS, captureProject, type Checkpoint, type CheckpointFile, type CheckpointStore } from "../rounds/checkpoints";
+import { MAX_CHECKPOINTS, captureFolders, captureProject, type Checkpoint, type CheckpointFile, type CheckpointStore } from "../rounds/checkpoints";
 import { createRoundHooks } from "../rounds/round-hooks";
 import { RoundTracker, type Clock } from "../rounds/round-tracker";
 import type { WorkspaceFs } from "../tools/paths";
@@ -76,6 +76,7 @@ export function createAssistantRuntime(deps: AssistantRuntimeDeps) {
         createdAt: deps.clock.now(),
         reason: "round-start",
         files: await captureProject(deps.fs, projectId),
+        folders: captureFolders(deps.fs, projectId),
       };
       await deps.checkpointStore.put(cp);
       await deps.checkpointStore.prune(projectId, MAX_CHECKPOINTS);

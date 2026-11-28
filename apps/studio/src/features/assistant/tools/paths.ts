@@ -12,6 +12,7 @@ export type WorkspaceFs = Pick<
   | "saveFile"
   | "addFile"
   | "deleteFile"
+  | "deleteFolder"
   | "createFolder"
   | "getFolder"
   | "status"
