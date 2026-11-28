@@ -39,7 +39,9 @@
     "create": "创建新的智能合约",
     "inspect": "审查智能合约",
     "name": "名称",
-    "namePlaceholder": "我的新项目"
+    "namePlaceholder": "我的新项目",
+    "example": "从示例开始（Tip Jar）",
+    "exampleDescription": "一个带注释的小合约，附带测试和场景——正是快速入门所讲解的那个。"
   },
   "git": {
     "errors": {

@@ -148,6 +148,8 @@ export type MessageParams = {
   "project.newProject.inspect": undefined;
   "project.newProject.name": undefined;
   "project.newProject.namePlaceholder": undefined;
+  "project.newProject.example": undefined;
+  "project.newProject.exampleDescription": undefined;
   "project.git.errors.no_token": undefined;
   "project.git.errors.auth": undefined;
   "project.git.errors.forbidden": undefined;

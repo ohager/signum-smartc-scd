@@ -39,7 +39,9 @@
     "create": "Criar novo contrato inteligente",
     "inspect": "Inspecionar contrato(s) inteligente(s)",
     "name": "Nome",
-    "namePlaceholder": "Meu novo projeto"
+    "namePlaceholder": "Meu novo projeto",
+    "example": "Começar com um exemplo (Tip Jar)",
+    "exampleDescription": "Um contrato pequeno e comentado, com testes e um cenário — o mesmo que o início rápido percorre."
   },
   "git": {
     "errors": {

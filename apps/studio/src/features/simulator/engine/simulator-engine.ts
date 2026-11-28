@@ -164,7 +164,9 @@ export class ScSimulatorEngine implements SimulatorEngine {
       message: tx.messageText,
     }));
     const dump = d as any;
-    const error = dump.exception || (dump.ERR != null ? `ERR ${dump.ERR}` : undefined);
+    // A fault surfaces as `dead` + `exception`. `ERR` is only the address of
+    // the contract's `catch` handler, set as soon as one exists — not an error.
+    const error = dump.exception || undefined;
     return {
       instructionPointer: d.instructionPointer,
       currentSourceLine: currentSourceLine === null ? null : Number(currentSourceLine),
@@ -181,7 +183,7 @@ export class ScSimulatorEngine implements SimulatorEngine {
   }
 
   private statusOf(d: ContractDump): DebugStatus {
-    if (d.dead || d.ERR) return "error";
+    if (d.dead) return "error";
     if (d.finished) return "finished";
     if (d.frozen || d.stopped) return "stopped";
     if (d.running) return "running";

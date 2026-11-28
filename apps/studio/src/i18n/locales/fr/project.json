@@ -39,7 +39,9 @@
     "create": "Créer un contrat intelligent",
     "inspect": "Inspecter des contrats intelligents",
     "name": "Nom",
-    "namePlaceholder": "Mon nouveau projet"
+    "namePlaceholder": "Mon nouveau projet",
+    "example": "Commencer avec un exemple (Tip Jar)",
+    "exampleDescription": "Un petit contrat commenté, avec des tests et un scénario — celui que suit le démarrage rapide."
   },
   "git": {
     "errors": {
