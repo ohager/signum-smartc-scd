@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import type { ProjectSummary } from "@/features/home/project-summary";
+import { RepoLocation } from "@/features/git-sync/repo-location";
 import { SyncStatusBadge } from "@/features/git-sync/sync-status-badge";
 import { findFolderChainToFile } from "@/features/project/tree-reveal";
 import { useFileSystem } from "@/hooks/use-file-system";
@@ -48,6 +49,8 @@ export function ProjectGrid({ projects }: Props) {
                   <span className="truncate text-sm font-medium">{project.name}</span>
                   <SyncStatusBadge projectId={project.id} />
                 </div>
+
+                <RepoLocation projectId={project.id} className="-mt-2" />
 
                 <p className="font-mono text-[11px] tabular-nums text-muted-foreground">
                   {t("home.projects.files", { count: project.fileCount })}

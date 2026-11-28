@@ -53,6 +53,8 @@ To add a second contract to a repo that already holds one, say `contracts/a`, li
 
 A status badge shows where you stand: in sync, local changes, remote ahead, or both. Studio checks GitHub when you open the project and when the window gets focus, at most every 30 seconds.
 
+To see where a project is linked, hover the badge, open the project menu, or look at its card on the home page: each shows `owner/repo · branch · folder` (`/` is the repo root). **Open on GitHub** in the project menu opens that folder on github.com.
+
 ## Pull
 
 "Pull" brings in what changed on GitHub.

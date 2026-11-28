@@ -10,7 +10,9 @@
 - **GitHub sync** — import a contract folder from a GitHub repo, link a project
   to one, pull changes (with per-file conflict choices and Undo pull), and
   commit and push from the project menu. A status badge shows whether you are
-  in sync. The token stays in your browser. See the [guide](docs/git-sync.md).
+  in sync, and the badge tooltip, the project menu and the home card show the
+  linked repo, branch and folder (with Open on GitHub). The token stays in your
+  browser. See the [guide](docs/git-sync.md).
 - **More for the AI assistant** — the assistant can create, delete, move and
   rename folders and files inside a project, write scenarios (invalid ones are
   refused) and run them in the simulator, and check, pull and push GitHub sync.
