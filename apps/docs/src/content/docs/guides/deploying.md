@@ -79,15 +79,29 @@ Activation amount and memory pages come from the original.
 
 - Up to **8 KiB**, a contract is deployed through XT Wallet as described above.
 - Between **8 and 10 KiB**, XT Wallet can't sign it. The Studio then offers a
-  **Large Contract Deployment** that signs with your account passphrase directly. The
-  passphrase is used to sign the transaction, isn't stored, and is cleared from memory
-  afterwards.
+  **Large Contract Deployment** that signs with your account passphrase instead.
 - Above **10 KiB** (10240 bytes), a contract can't be deployed at all. Make it smaller.
+
+### Where your passphrase goes
+
+The Studio runs entirely in your browser. For a large contract, it sends your
+passphrase **from your browser directly to the Signum node your wallet is connected
+to**, which signs and broadcasts the transaction. The passphrase:
+
+- **never reaches the Studio's host.** The host only serves the Studio's files; it
+  never sees, receives or logs your passphrase or anything else you type;
+- isn't stored anywhere, and is cleared from the page's memory afterwards;
+- does reach that node, because the node does the signing. Use a node you trust.
+
+**The safest way is your own node.** Run a Signum node on your own computer, point
+XT Wallet at it (as described for the [Sandbox](/guides/sandbox/#connect-xt-wallet-to-the-sandbox),
+without ticking "test network" for Mainnet), and deploy through it: the passphrase then
+never leaves your machine.
 
 :::danger
 Entering a passphrase in any web page is a risk. Prefer keeping contracts below
-8 KiB, and for a large contract use a dedicated account that holds only what the
-deployment needs.
+8 KiB, deploy large contracts through your own node, and use a dedicated account
+that holds only what the deployment needs.
 :::
 
 ## Mainnet
