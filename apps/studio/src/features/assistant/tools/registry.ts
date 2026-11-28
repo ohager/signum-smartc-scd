@@ -94,7 +94,7 @@ export function composeHandlers(parts: {
   };
 }
 
-const PATH_TOOLS = new Set<ToolName>(["read_file", "write_file", "edit_file", "delete_file", "open_file", "compile", "analyze_gas", "lint"]);
+const PATH_TOOLS = new Set<ToolName>(["read_file", "write_file", "edit_file", "delete_file", "open_file", "compile", "analyze_gas", "lint", "run_scenario"]);
 
 /* The real `projectOf`; kept out of the registry so the registry never sees the file system. */
 export function createProjectOf(fs: WorkspaceFs): (tool: ToolName, args: unknown) => string | null {

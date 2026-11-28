@@ -84,6 +84,16 @@ const asCompileError = (e: { line: number; column: number; message: string }): C
   message: e.message,
 });
 
+/** Compiles a SmartC source; null when it compiles, otherwise the error in the compile tool's shape. */
+export function compileErrors(source: string): CompileError[] | null {
+  try {
+    new SmartC({ language: "C", sourceCode: source }).compile();
+    return null;
+  } catch (e: any) {
+    return [asCompileError(parseCompileError(e?.message ?? ""))];
+  }
+}
+
 function summarize(row: GasRow): GasRowSummary {
   const flags: string[] = [];
   if (row.suspend) flags.push("suspend");

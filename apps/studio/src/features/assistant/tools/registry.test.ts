@@ -348,4 +348,10 @@ describe("createProjectOf", () => {
     expect(() => projectOf("move_path", { from: "/proj/a.ts", to: "/other/a.ts" })).toThrow(AssistantFailure);
     expect(() => projectOf("create_folder", { path: "/proj" })).toThrow(AssistantFailure);
   });
+
+  it("resolves run_scenario by its path", async () => {
+    const { fs } = createTestFs();
+    const p = await fs.createFolder(fs.rootFolderId, "proj");
+    expect(createProjectOf(fs)("run_scenario", { path: "/proj/s.scenario.json" })).toBe(p);
+  });
 });

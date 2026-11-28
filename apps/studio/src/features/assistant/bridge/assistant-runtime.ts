@@ -8,6 +8,10 @@ import { createBuildTools, type BuildDeps } from "../tools/build-tools";
 import { createTestTools, type TestToolDeps } from "../tools/test-tools";
 import { createWorkspaceTools } from "../tools/workspace-tools";
 import { createFsTools } from "../tools/fs-tools";
+import { compileErrors } from "../tools/build-tools";
+import { createScenarioTools } from "../tools/scenario-tools";
+import { ScSimulatorEngine } from "@/features/simulator/engine/simulator-engine";
+import type { SimulatorEngine } from "@/features/simulator/engine/engine.types";
 import { loadRoundDiff, restoreRound, undoRestore } from "../activity/restore-round";
 import { AssistantConnection } from "./connection";
 import type { SocketLike } from "./rpc";
@@ -41,6 +45,8 @@ export interface AssistantRuntimeDeps {
     gas: BuildDeps["gas"];
     execute: TestToolDeps["execute"];
     recordVerdicts: TestToolDeps["recordVerdicts"];
+    /* A fresh simulator per run_scenario call; the real engine unless a test injects one. */
+    createEngine?: () => SimulatorEngine;
   };
   /* The editor tools talk to mounted Monaco editors and the router, so the UI layer supplies them. */
   editor: Parameters<typeof composeHandlers>[0]["editor"];
@@ -108,7 +114,18 @@ export function createAssistantRuntime(deps: AssistantRuntimeDeps) {
   const test = createTestTools({ fs: deps.fs, execute: deps.tools.execute, recordVerdicts: deps.tools.recordVerdicts });
 
   const registry = createToolRegistry({
-    handlers: composeHandlers({ workspace, build, test, editor: deps.editor, fsOps: createFsTools(deps.fs) }),
+    handlers: composeHandlers({
+      workspace,
+      build,
+      test,
+      editor: deps.editor,
+      fsOps: createFsTools(deps.fs),
+      scenario: createScenarioTools({
+        fs: deps.fs,
+        createEngine: deps.tools.createEngine ?? (() => new ScSimulatorEngine()),
+        compile: compileErrors,
+      }),
+    }),
     rounds,
     projectOf: createProjectOf(deps.fs),
     events: { callStarted: (e) => emit("onCallStarted", e), callEnded: (e) => emit("onCallEnded", e) },
