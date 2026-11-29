@@ -1,6 +1,6 @@
 {
   "name": "@signum-smartc-scd/studio",
-  "version": "0.6.0-alpha.3",
+  "version": "0.6.0-beta.1",
   "private": true,
   "type": "module",
   "main": "serve.ts",

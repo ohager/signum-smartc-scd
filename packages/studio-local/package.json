@@ -1,6 +1,6 @@
 {
   "name": "@smartc-studio/studio",
-  "version": "0.6.0-alpha.3",
+  "version": "0.6.0-beta.1",
   "description": "Run SmartC Studio, the IDE for Signum smart contracts, on your own machine",
   "type": "module",
   "license": "Apache-2.0",

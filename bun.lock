@@ -29,7 +29,7 @@
     },
     "apps/studio": {
       "name": "@signum-smartc-scd/studio",
-      "version": "0.6.0-alpha.3",
+      "version": "0.6.0-beta.1",
       "dependencies": {
         "@hookform/resolvers": "^5.2.2",
         "@jridgewell/trace-mapping": "^0.3.31",
@@ -111,7 +111,7 @@
     },
     "packages/studio-local": {
       "name": "@smartc-studio/studio",
-      "version": "0.6.0-alpha.3",
+      "version": "0.6.0-beta.1",
       "bin": {
         "smartc-studio": "dist/cli.js",
       },

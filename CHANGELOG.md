@@ -12,6 +12,9 @@
   projects stay in the browser. See the new
   [self-hosting guide](https://docs.smartc-studio.signum-network.dev/guides/self-hosting/),
   in all nine languages.
+- **Projects kept safer** — on the first save, the Studio asks the browser to
+  keep its storage. Without that, a browser may clear the projects on its own
+  when the disk runs low. Chrome and Edge decide silently; Firefox asks once.
 
 ## 0.6.0-alpha.3 — 2026-11-28
 
