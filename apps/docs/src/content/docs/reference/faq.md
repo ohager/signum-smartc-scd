@@ -21,7 +21,7 @@ choose the ZIP.
 
 Clearing the browser's site data (cookies and site data, or "clear browsing data" for
 all time) deletes them, and so does a private window once it's closed. If you have a
-ZIP or a GitHub link, import them again. Back up regularly: the Studio is in alpha.
+ZIP or a GitHub link, import them again. Back up regularly: the Studio is in beta.
 
 ## Writing and compiling
 

@@ -37,4 +37,10 @@ claude mcp add --scope user smartc-studio -- npx -y @smartc-studio/mcp --allow-o
 
 ## Docker
 
-A container image serving the same build is described in the repository, under [`apps/studio/docker`](https://github.com/ohager/signum-smartc-scd/tree/main/apps/studio/docker).
+The same build also comes as a container image:
+
+```sh
+docker run -d -p 127.0.0.1:6880:8080 ghcr.io/ohager/smartc-studio
+```
+
+More in the [self-hosting guide](https://docs.smartc-studio.signum-network.dev/guides/self-hosting/).

@@ -22,7 +22,7 @@ trabajar con sus archivos y mantener una copia de seguridad.
   todo lo que te importe, o mantenlo sincronizado con GitHub.
 
 :::caution
-SmartC Studio está en alfa. Aún pueden producirse cambios en la forma de guardar los
+SmartC Studio está en beta. Aún pueden producirse cambios en la forma de guardar los
 proyectos. Exporta tus proyectos con regularidad.
 :::
 

@@ -8,7 +8,8 @@
 # The Studio is a static app: everything (projects, keys you enter, settings) stays in
 # the browser. The container only serves the files.
 
-FROM oven/bun:1.4 AS build
+# The build output is static files, the same on every platform: build once, natively.
+FROM --platform=$BUILDPLATFORM oven/bun:1.4 AS build
 WORKDIR /repo
 
 # Manifests first, so the dependency layer is cached until they change.

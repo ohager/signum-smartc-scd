@@ -15,7 +15,7 @@ description: 常见问题和故障的解答。
 
 ### 我的项目不见了。 {#my-projects-are-gone}
 
-清除浏览器的站点数据（cookie 和站点数据，或者清除全部时间范围的浏览数据）会删除它们，隐私窗口一旦关闭也会如此。如果你有 ZIP 或 GitHub 链接，请重新导入。请定期备份：Studio 还处于 alpha 阶段。
+清除浏览器的站点数据（cookie 和站点数据，或者清除全部时间范围的浏览数据）会删除它们，隐私窗口一旦关闭也会如此。如果你有 ZIP 或 GitHub 链接，请重新导入。请定期备份：Studio 还处于 beta 阶段。
 
 ## 编写与编译 {#writing-and-compiling}
 

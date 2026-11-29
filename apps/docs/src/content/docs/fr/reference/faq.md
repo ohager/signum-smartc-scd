@@ -21,7 +21,7 @@ choisissez le ZIP.
 
 Effacer les données de site du navigateur (cookies et données de site, ou « effacer les données de navigation » pour
 toute la période) les supprime, tout comme une fenêtre privée une fois fermée. Si vous avez un
-ZIP ou un lien GitHub, importez-les de nouveau. Sauvegardez régulièrement : le Studio est en alpha.
+ZIP ou un lien GitHub, importez-les de nouveau. Sauvegardez régulièrement : le Studio est en bêta.
 
 ## Écrire et compiler {#writing-and-compiling}
 

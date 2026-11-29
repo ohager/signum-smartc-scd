@@ -15,7 +15,7 @@ contract running on the blockchain, all in one place.
 </p>
 
 > [!WARNING]
-> **SmartC Studio is in alpha.** Things may change or break, including the projects stored
+> **SmartC Studio is in beta.** Things may change or break, including the projects stored
 > in your browser. Back up your projects regularly (**Download (zip)**) and try your contracts on
 > **Testnet** first, where test money is free and worth nothing.
 
@@ -81,16 +81,16 @@ The Studio also runs locally, with Node 20 or newer:
 npx @smartc-studio/studio
 ```
 
-or as a container, from a checkout of this repository:
+or as a container:
 
 ```sh
-docker compose -f apps/studio/docker/compose.yml up -d
+docker run -d -p 127.0.0.1:6880:8080 ghcr.io/ohager/smartc-studio
 ```
 
 Both serve it at <http://localhost:6880>. Your projects stay in the browser, tied to that
 address, so they are separate from the ones in the hosted Studio (move them with ZIP export
-and import, or GitHub sync). See [`packages/studio-local`](packages/studio-local/README.md)
-for the details.
+and import, or GitHub sync). See the
+[self-hosting guide](https://docs.smartc-studio.signum-network.dev/guides/self-hosting/).
 
 ## Help and feedback
 

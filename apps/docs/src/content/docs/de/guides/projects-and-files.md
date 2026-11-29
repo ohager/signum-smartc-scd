@@ -22,7 +22,7 @@ Projekte anlegst, mit ihren Dateien arbeitest und ein Backup behältst.
   wichtig ist, als ZIP herunter oder halte es per GitHub synchron.
 
 :::caution
-SmartC Studio ist in der Alpha-Phase. Änderungen daran, wie Projekte gespeichert
+SmartC Studio ist in der Beta-Phase. Änderungen daran, wie Projekte gespeichert
 werden, sind noch möglich. Exportiere deine Projekte regelmäßig.
 :::
 

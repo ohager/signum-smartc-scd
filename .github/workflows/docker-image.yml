@@ -1,0 +1,57 @@
+# Publishes the self-hosted Studio image to ghcr.io/ohager/smartc-studio for every
+# release tag that `bun run release <version> --publish` pushes (v0.6.0-beta.1, ...).
+#
+# The first push creates the package as private: make it public once under
+# github.com/users/ohager/packages/container/smartc-studio/settings.
+name: Docker image
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/smartc-studio
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          # 0.6.0-beta.1 from the tag v0.6.0-beta.1; latest is always the newest release.
+          tags: |
+            type=semver,pattern={{version}}
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
+            type=sha,enable=${{ !startsWith(github.ref, 'refs/tags/v') }}
+          labels: |
+            org.opencontainers.image.title=SmartC Studio
+            org.opencontainers.image.description=The IDE for Signum smart contracts, self-hosted
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/studio/docker/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
