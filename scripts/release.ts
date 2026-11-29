@@ -11,8 +11,8 @@
  * apps/studio/package.json, packages/studio-local/package.json (the npx package
  * ships the same build) and bun.lock, runs the tests and the builds (Studio, npx
  * package, docs), and commits and tags. Nothing leaves the machine unless --publish
- * is given: then development and the tag are pushed and main is fast-forwarded to
- * development, which deploys production.
+ * is given: then development, the tag and main go out in one atomic push (main is
+ * fast-forwarded to development, which deploys production).
  */
 
 const PACKAGE = "apps/studio/package.json";
@@ -71,6 +71,14 @@ export interface Runner {
   write(path: string, content: string): void;
   print(line: string): void;
 }
+
+/**
+ * One atomic push: development, the tag and main move together or not at all (main only
+ * fast-forwards; if it diverged, nothing is pushed). --no-verify skips the pre-push hook,
+ * which would only rerun the `bun test` this release just ran on the same commit.
+ */
+const pushCommand = (version: string) =>
+  `git push --atomic --no-verify origin development v${version} development:main`;
 
 export async function release(
   { version, publish }: { version: string; publish: boolean },
@@ -141,14 +149,10 @@ export async function release(
   // 4. Publish only on request: this deploys production.
   if (!publish) {
     io.print("Nothing pushed. To publish:");
-    io.print(
-      `  git push origin development && git push origin v${version} && git push origin development:main`,
-    );
+    io.print(`  ${pushCommand(version)}`);
     return;
   }
-  io.run("git push origin development");
-  io.run(`git push origin v${version}`);
-  io.run("git push origin development:main"); // fast-forward only; refused if main diverged
+  io.run(pushCommand(version));
   io.print(`Published v${version}: main now deploys it.`);
 }
 

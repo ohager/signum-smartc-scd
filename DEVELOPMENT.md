@@ -120,12 +120,18 @@ Releases are cut from `development` with `bun run release`:
 
 1. Add the release notes to `CHANGELOG.md` under `## <version> — YYYY-MM-DD`.
 2. `bun run release <version>` checks the branch, the tag and the changelog, bumps
-   `apps/studio/package.json` and `bun.lock`, runs the tests and builds the Studio and the
-   docs, then commits `chore(release): <version>` and tags `v<version>`. Nothing is pushed.
-3. `bun run release <version> --publish` does the same, then pushes `development` and the
-   tag and fast-forwards `main`, which deploys production.
+   `apps/studio/package.json`, `packages/studio-local/package.json` and `bun.lock`, runs
+   the tests and builds the Studio, the npx package and the docs, then commits
+   `chore(release): <version>` and tags `v<version>`. Nothing is pushed.
+3. `bun run release <version> --publish` does the same, then pushes `development`, the tag
+   and `main` (fast-forward) in one atomic push: all of them or none. Pushing `main`
+   deploys production; the tag starts the workflow that publishes the container image to
+   `ghcr.io/ohager/smartc-studio`. The push skips the `pre-push` hook, since the release
+   has just run the tests on that commit.
+4. Publish the npx package by hand: `cd packages/studio-local && bun publish` (add
+   `--tag beta` for a pre-release).
 
-A failing test or a broken docs build stops the release.
+A failing test or a broken build stops the release.
 
 ## The AI assistant relay
 

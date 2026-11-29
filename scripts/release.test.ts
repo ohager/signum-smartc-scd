@@ -105,14 +105,14 @@ describe("release", () => {
     expect(w.log.some((c) => c.startsWith("git push"))).toBe(false);
   });
 
-  it("with --publish pushes development, the tag, then fast-forwards main", async () => {
+  it("with --publish pushes development, the tag and main in one atomic push", async () => {
     const w = world();
     await release({ version: "0.2.0-alpha.1", publish: true }, w.runner);
     const pushes = w.log.filter((c) => c.startsWith("git push"));
+    // One push: all refs move or none do. --no-verify: the pre-push hook would only
+    // repeat the `bun test` this release ran on the same commit moments ago.
     expect(pushes).toEqual([
-      "git push origin development",
-      "git push origin v0.2.0-alpha.1",
-      "git push origin development:main",
+      "git push --atomic --no-verify origin development v0.2.0-alpha.1 development:main",
     ]);
   });
 
