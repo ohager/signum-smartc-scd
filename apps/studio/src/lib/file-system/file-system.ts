@@ -12,6 +12,7 @@ import {
   type ContentStore,
   type MetadataStorage,
 } from "./content-store.ts";
+import { PersistingContentStore } from "./persistent-storage.ts";
 import { RecentFiles, sanitizeRecents, type RecentEntry } from "./recent-files.ts";
 import {
   ProjectStatus,
@@ -75,7 +76,7 @@ export class FileSystem extends EventTarget {
    */
   constructor(
     private readonly storage: MetadataStorage = new LocalMetadataStorage(),
-    private readonly content: ContentStore = new IdbContentStore(),
+    private readonly content: ContentStore = new PersistingContentStore(new IdbContentStore()),
   ) {
     super();
     const restored = this.readStoredMetadata();
