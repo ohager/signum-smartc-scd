@@ -1,0 +1,29 @@
+{
+	admin off
+	auto_https off
+}
+
+# Plain HTTP on 8080. Put TLS in front (a reverse proxy, or Caddy's own) when the Studio
+# is reachable from other machines: browsers only offer Web Crypto and the clipboard
+# to secure contexts, and plain-HTTP localhost is the one exception.
+:8080 {
+	root * /srv
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		-Server
+	}
+
+	# Content-hashed bundles (chunk-44zbg82s.js) never change under their name;
+	# index.html, the workers and the fonts keep fixed names and must revalidate.
+	@hashed path_regexp -[a-z0-9]{8}\.[a-z0-9]+$
+	@unhashed not path_regexp -[a-z0-9]{8}\.[a-z0-9]+$
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	header @unhashed Cache-Control "no-cache"
+
+	# Every route of the single-page app is answered by index.html.
+	try_files {path} /index.html
+	file_server
+}

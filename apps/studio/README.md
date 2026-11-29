@@ -22,6 +22,24 @@ To run for production:
 bun start
 ```
 
+## Self-hosting
+
+The production build in `dist/` is static: any web server that answers unknown routes
+with `index.html` can serve it. Two ready-made ways:
+
+- **npx**: `packages/studio-local` packs the build with a small Node server
+  (`npx @smartc-studio/studio`). Build it with `bun run --cwd packages/studio-local build`
+  after building the Studio.
+- **Docker**: `docker/` holds a Dockerfile (Bun build, Caddy serving) and a compose file.
+  Build from the repository root:
+
+  ```sh
+  docker build -f apps/studio/docker/Dockerfile -t smartc-studio .
+  docker run --rm -p 127.0.0.1:6880:8080 smartc-studio
+  ```
+
+Both use port 6880, so projects stay in the same browser origin whichever you use.
+
 ## AI Assistant
 
 Studio can let a coding agent such as Claude Code or Codex work on your projects. See the [AI assistant guide](https://docs.smartc-studio.signum-network.dev/guides/ai-assistant/).

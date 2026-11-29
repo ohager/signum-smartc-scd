@@ -1,0 +1,26 @@
+{
+  "name": "@smartc-studio/studio",
+  "version": "0.6.0-alpha.3",
+  "description": "Run SmartC Studio, the IDE for Signum smart contracts, on your own machine",
+  "type": "module",
+  "license": "Apache-2.0",
+  "bin": {
+    "smartc-studio": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "bun run build.ts",
+    "start": "node dist/cli.js"
+  },
+  "devDependencies": {
+    "@signum-smartc-scd/studio": "workspace:*",
+    "@types/node": "^20.19.0"
+  }
+}
