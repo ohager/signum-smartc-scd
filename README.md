@@ -2,9 +2,7 @@
 
 **Build, test, simulate and deploy Signum smart contracts in your browser, with nothing to install.**
 
-
 https://github.com/user-attachments/assets/f327a5a4-8bb5-40ee-b09e-030abe2d3f35
-
 
 SmartC Studio is a free, open-source workspace for writing smart contracts for the
 [Signum](https://signum.network) blockchain. It takes you from the first line of code to a
@@ -17,7 +15,7 @@ contract running on the blockchain, all in one place.
 </p>
 
 > [!WARNING]
-> **SmartC Studio is in alpha.** Things may change or break, including the projects stored
+> **SmartC Studio is in beta.** Things may change or break, including the projects stored
 > in your browser. Back up your projects regularly (**Download (zip)**) and try your contracts on
 > **Testnet** first, where test money is free and worth nothing.
 
@@ -74,6 +72,25 @@ Not sure where to begin? Pick the path that fits you:
 
 The [documentation](https://docs.smartc-studio.signum-network.dev) is available in the same nine
 languages as the Studio and has a guide for every part of it.
+
+### Run it on your own machine
+
+The Studio also runs locally, with Node 20 or newer:
+
+```sh
+npx @smartc-studio/studio
+```
+
+or as a container:
+
+```sh
+docker run -d -p 127.0.0.1:6880:8080 ghcr.io/ohager/smartc-studio
+```
+
+Both serve it at <http://localhost:6880>. Your projects stay in the browser, tied to that
+address, so they are separate from the ones in the hosted Studio (move them with ZIP export
+and import, or GitHub sync). See the
+[self-hosting guide](https://docs.smartc-studio.signum-network.dev/guides/self-hosting/).
 
 ## Help and feedback
 

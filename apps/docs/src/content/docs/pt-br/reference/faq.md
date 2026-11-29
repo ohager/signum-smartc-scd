@@ -22,7 +22,7 @@ e escolha o ZIP.
 Limpar os dados do site no navegador (cookies e dados de sites, ou "limpar dados de
 navegação" de todo o período) os apaga, e uma janela privada também, depois de fechada.
 Se você tem um ZIP ou um vínculo com o GitHub, importe-os de novo. Faça backup com
-regularidade: o Studio está em alpha.
+regularidade: o Studio está em beta.
 
 ## Escrita e compilação {#writing-and-compiling}
 

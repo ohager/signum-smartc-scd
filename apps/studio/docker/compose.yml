@@ -1,0 +1,12 @@
+# SmartC Studio, self-hosted:  docker compose -f apps/studio/docker/compose.yml up -d
+# Then open http://localhost:6880 (the same address `npx @smartc-studio/studio` uses).
+services:
+  studio:
+    build:
+      context: ../../..
+      dockerfile: apps/studio/docker/Dockerfile
+    image: smartc-studio:local
+    ports:
+      # Loopback only. To reach it from other machines, drop "127.0.0.1:" and put TLS in front.
+      - "127.0.0.1:6880:8080"
+    restart: unless-stopped

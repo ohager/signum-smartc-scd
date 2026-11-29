@@ -1,0 +1,12 @@
+**/node_modules
+**/dist
+**/.turbo
+.git
+.idea
+.claude
+.superpowers
+docs
+examples
+# The docs app is not built here, but its manifest is part of the lockfile.
+apps/docs/*
+!apps/docs/package.json

@@ -7,7 +7,7 @@ Thanks for helping. Bug reports, ideas, translations, documentation and code are
 [Open an issue](https://github.com/ohager/signum-smartc-scd/issues). For a bug, include:
 
 - what you did, what you expected and what happened instead;
-- your browser and the Studio version (hover the **Alpha** badge next to the Studio's name);
+- your browser and the Studio version (hover the **Beta** badge next to the Studio's name);
 - if you can, the contract or project that shows the problem (a ZIP from **Download (zip)**).
 
 Never post a passphrase, a GitHub token or anything else secret in an issue.

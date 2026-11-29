@@ -64,6 +64,7 @@ export default defineConfig({
             { slug: "guides/calling-contracts" },
             { slug: "guides/ai-assistant" },
             { slug: "guides/github-sync" },
+            { slug: "guides/self-hosting" },
           ],
         },
         {

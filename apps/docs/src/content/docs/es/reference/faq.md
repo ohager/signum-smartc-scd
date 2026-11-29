@@ -22,7 +22,7 @@ de inicio y elige el ZIP.
 Borrar los datos del sitio del navegador (cookies y datos del sitio, o "borrar datos de
 navegación" de todo el período) los elimina, y una ventana privada también, una vez
 cerrada. Si tienes un ZIP o un vínculo con GitHub, impórtalos de nuevo. Haz copias de
-seguridad con regularidad: Studio está en alfa.
+seguridad con regularidad: Studio está en beta.
 
 ## Escribir y compilar {#writing-and-compiling}
 

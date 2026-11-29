@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0-beta.1 — 2026-11-29
+
+### Highlights
+
+- **Beta** — SmartC Studio leaves alpha. The badge next to the Studio's name,
+  the README and the docs now say beta.
+- **Self-hosting** — run the Studio on your own machine with
+  `npx @smartc-studio/studio`, or as a container from
+  `ghcr.io/ohager/smartc-studio`. Both serve it at `http://localhost:6880`; your
+  projects stay in the browser. See the new
+  [self-hosting guide](https://docs.smartc-studio.signum-network.dev/guides/self-hosting/),
+  in all nine languages.
+
 ## 0.6.0-alpha.3 — 2026-11-28
 
 ### Highlights

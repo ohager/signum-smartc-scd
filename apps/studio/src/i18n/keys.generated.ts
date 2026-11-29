@@ -23,7 +23,7 @@ export type MessageParams = {
   "common.sidebar.importProject": undefined;
   "common.sidebar.selectOpenedFile": undefined;
   "common.sidebar.createProject": undefined;
-  "common.sidebar.alpha": undefined;
+  "common.sidebar.prereleaseBadge": undefined;
   "common.sidebar.prerelease": { version: string | number };
   "common.sidebar.resize": undefined;
   "common.sidebar.toggle": undefined;

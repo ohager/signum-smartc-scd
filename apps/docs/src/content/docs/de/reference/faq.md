@@ -23,7 +23,7 @@ auf der Startseite und wähle das ZIP.
 Das Löschen der Websitedaten des Browsers (Cookies und Websitedaten oder „Browserdaten
 löschen“ für den gesamten Zeitraum) löscht sie, ebenso ein privates Fenster, sobald es
 geschlossen wird. Hast du ein ZIP oder eine GitHub-Verknüpfung, importiere sie erneut.
-Sichere regelmäßig: Das Studio ist in der Alpha-Phase.
+Sichere regelmäßig: Das Studio ist in der Beta-Phase.
 
 ## Schreiben und Kompilieren {#writing-and-compiling}
 

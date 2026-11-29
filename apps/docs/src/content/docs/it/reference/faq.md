@@ -23,7 +23,7 @@ sincronizzato con [GitHub](/it/guides/github-sync/). Per ripristinarlo, usa
 Cancellare i dati del sito dal browser (cookie e dati dei siti, oppure «cancella dati
 di navigazione» per tutto il periodo) li elimina, e lo fa anche una finestra privata
 una volta chiusa. Se hai uno ZIP o un collegamento a GitHub, importali di nuovo. Fai
-backup con regolarità: Studio è in alpha.
+backup con regolarità: Studio è in beta.
 
 ## Scrittura e compilazione {#writing-and-compiling}
 
