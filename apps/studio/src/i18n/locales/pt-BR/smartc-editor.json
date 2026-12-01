@@ -89,6 +89,15 @@
   "help": {
     "title": "Como o editor funciona",
     "live": "Os erros são marcados enquanto você digita. Passe o mouse sobre uma função embutida para ler a documentação dela.",
-    "compile": "Compilar grava o arquivo assembly (.asm) ao lado do seu contrato."
+    "compile": "Compilar grava o arquivo assembly (.asm) ao lado do seu contrato.",
+    "gas": "O gas é verificado ao compilar ou com Verificar gas, não enquanto você digita. Editar apaga o resultado."
+  },
+  "gas": {
+    "button": "Verificar gas",
+    "hint": "Compara o custo do pior caso com activationAmount. Leva alguns segundos em contratos grandes.",
+    "running": "Verificando gas…",
+    "ok": "Gas OK: pior caso {worstCase} SIGNA, activationAmount {activation} SIGNA",
+    "okAtLeast": "Pior caso de pelo menos {worstCase} SIGNA, activationAmount {activation} SIGNA (nem todos os caminhos puderam ser seguidos)",
+    "failed": "A verificação de gas falhou: {message}"
   }
 }

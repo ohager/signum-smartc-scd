@@ -89,6 +89,15 @@
   "help": {
     "title": "Cómo funciona el editor",
     "live": "Los errores se marcan mientras escribes. Pasa el cursor sobre una función integrada para leer su documentación.",
-    "compile": "Compilar escribe el archivo ensamblador (.asm) junto a tu contrato."
+    "compile": "Compilar escribe el archivo ensamblador (.asm) junto a tu contrato.",
+    "gas": "El gas se comprueba al compilar o con Comprobar gas, no mientras escribes. Editar borra el resultado."
+  },
+  "gas": {
+    "button": "Comprobar gas",
+    "hint": "Compara el coste del peor caso con activationAmount. Tarda unos segundos en contratos grandes.",
+    "running": "Comprobando gas…",
+    "ok": "Gas OK: peor caso {worstCase} SIGNA, activationAmount {activation} SIGNA",
+    "okAtLeast": "Peor caso de al menos {worstCase} SIGNA, activationAmount {activation} SIGNA (no se pudieron seguir todos los caminos)",
+    "failed": "La comprobación de gas falló: {message}"
   }
 }

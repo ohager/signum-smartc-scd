@@ -12,7 +12,7 @@ const PLANCK_PER_SIGNA = 100_000_000n;
 /** The amount to recommend is rounded up to 0.01 SIGNA. */
 const ROUNDING_PLANCK = 1_000_000n;
 
-function formatSigna(planck: bigint): string {
+export function formatSigna(planck: bigint): string {
   const whole = planck / PLANCK_PER_SIGNA;
   const fraction = (planck % PLANCK_PER_SIGNA).toString().padStart(8, "0").replace(/0+$/, "").padEnd(2, "0");
   return `${whole}.${fraction}`;
@@ -20,8 +20,13 @@ function formatSigna(planck: bigint): string {
 
 const roundUp = (planck: bigint) => ((planck + ROUNDING_PLANCK - 1n) / ROUNDING_PLANCK) * ROUNDING_PLANCK;
 
-export const activationBelowGas: Rule = (ctx) => {
-  const report = gasReport(ctx.source);
+export const activationBelowGas: Rule = (ctx) => gasFinding(gasReport(ctx.source));
+
+/*
+ * The rule's finding from a gas report. Split out so a report computed elsewhere (the
+ * editor's on-demand gas check, #55) becomes the very same warning.
+ */
+export function gasFinding(report: ReturnType<typeof gasReport>): LintFinding[] {
   if (!report.ok || !report.activationTooLow) return [];
 
   const required = roundUp(report.worstCasePlanck);
@@ -57,4 +62,4 @@ export const activationBelowGas: Rule = (ctx) => {
     },
   };
   return [finding];
-};
+}

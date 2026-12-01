@@ -468,6 +468,13 @@ export type MessageParams = {
   "smartc-editor.help.title": undefined;
   "smartc-editor.help.live": undefined;
   "smartc-editor.help.compile": undefined;
+  "smartc-editor.help.gas": undefined;
+  "smartc-editor.gas.button": undefined;
+  "smartc-editor.gas.hint": undefined;
+  "smartc-editor.gas.running": undefined;
+  "smartc-editor.gas.ok": { activation: string | number; worstCase: string | number };
+  "smartc-editor.gas.okAtLeast": { activation: string | number; worstCase: string | number };
+  "smartc-editor.gas.failed": { message: string | number };
   "asm-editor.editor.deploy": undefined;
   "asm-editor.editor.deployHint": undefined;
   "asm-editor.editor.handEdits": undefined;

@@ -135,7 +135,7 @@ Le fil d'activité vit en mémoire pour la durée de la session ; seuls les po
 Le Studio vérifie vos fichiers `.smart.c` dans l'éditeur même quand aucun assistant n'est connecté :
 
 - **Lint** signale les vérifications d'expéditeur manquantes, les envois sans vérification du solde, les boucles sans borne, un `switch` sans `default:`, un `#pragma version` manquant ou différent, un `#pragma optimizationLevel` manquant, un handler `catch` manquant, les erreurs qui se répètent à travers `catch`, et les paramètres de déploiement écrasés avant `main`.
-- L'analyse du **gas** compare le coût du pire cas avec `activationAmount` et suggère une valeur qui le couvre.
+- L'analyse du **gas** compare le coût du pire cas avec `activationAmount` et suggère une valeur qui le couvre. Elle s'exécute quand vous cliquez sur **Compiler** ou **Vérifier le gas**.
 
 L'assistant utilise les mêmes vérifications via ses outils `lint` et `analyze_gas`.
 

@@ -135,7 +135,7 @@ El registro de actividad vive en memoria durante la sesión; solo persisten los 
 Studio revisa tus archivos `.smart.c` en el editor incluso cuando no hay ningún asistente conectado:
 
 - El **linter** señala comprobaciones de remitente ausentes, envíos sin comprobación de saldo, bucles sin límite, un `switch` sin `default:`, un `#pragma version` ausente o distinto, un `#pragma optimizationLevel` ausente, un manejador `catch` ausente, fallos que se repiten a través de `catch` y parámetros de despliegue sobrescritos antes de `main`.
-- El análisis de **gas** compara el coste del peor caso con `activationAmount` y sugiere un valor que lo cubra.
+- El análisis de **gas** compara el coste del peor caso con `activationAmount` y sugiere un valor que lo cubra. Se ejecuta al pulsar **Compilar** o **Comprobar gas**.
 
 El asistente usa las mismas comprobaciones mediante sus herramientas `lint` y `analyze_gas`.
 

@@ -181,19 +181,27 @@ export function ToolbarReadout({
  * glyph says which it is even where the two hues are close, as they are in
  * Solaris.
  */
+const DIAGNOSTIC_TONES = {
+  error: { color: "var(--mag)", glyph: "●" },
+  warning: { color: "var(--amber)", glyph: "▲" },
+  good: { color: "var(--green)", glyph: "✓" },
+  info: { color: "var(--dim)", glyph: "…" },
+} as const;
+
 export function ToolbarDiagnostic({
   tone,
+  title,
   children,
 }: {
-  tone: "error" | "warning";
+  tone: keyof typeof DIAGNOSTIC_TONES;
+  /** Full text on hover, for a line the strip truncates. */
+  title?: string;
   children: ReactNode;
 }) {
+  const { color, glyph } = DIAGNOSTIC_TONES[tone];
   return (
-    <span
-      className="flex min-w-0 items-center gap-1 truncate text-xs"
-      style={{ color: tone === "error" ? "var(--mag)" : "var(--amber)" }}
-    >
-      <span aria-hidden>{tone === "error" ? "●" : "▲"}</span>
+    <span className="flex min-w-0 items-center gap-1 truncate text-xs" style={{ color }} title={title}>
+      <span aria-hidden>{glyph}</span>
       <span className="truncate">{children}</span>
     </span>
   );

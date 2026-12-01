@@ -130,7 +130,7 @@ args = ["-y", "@smartc-studio/mcp", "--allow-origin", "https://studio.example.co
 即使没有连接助手，Studio 也会在编辑器中检查你的 `.smart.c` 文件：
 
 - **代码检查（Lint）** 会标出缺少发送者检查、没有余额检查就发送、没有边界的循环、没有 `default:` 的 `switch`、缺少或不一致的 `#pragma version`、缺少 `#pragma optimizationLevel`、缺少 `catch` 处理程序、通过 `catch` 反复出现的故障，以及在 `main` 之前被覆盖的部署参数。
-- **Gas** 分析会把最坏情况的成本与 `activationAmount` 比较，并建议一个足以覆盖它的值。
+- **Gas** 分析会把最坏情况的成本与 `activationAmount` 比较，并建议一个足以覆盖它的值。它在你点击**编译**或**检查 gas** 时运行。
 
 助手通过它的 `lint` 和 `analyze_gas` 工具使用同样的检查。
 

@@ -16,14 +16,14 @@ blockchain doesn't run SmartC itself; it runs **AT assembly** (the CIYAM AT virt
 machine). **Compile** turns your `.smart.c` file into an assembly file, `.asm`, next
 to it.
 
-While you type, the Studio checks the contract three ways:
+While you type, the Studio checks the contract two ways:
 
 - **Compiler errors** — the code doesn't compile. Shown as red markers and in the
   editor toolbar.
 - **Lint** — the code compiles but has a known weak spot, such as sending SIGNA
   without checking the balance. Shown as warnings, each with a hint how to fix it.
-- **Gas analysis** — the worst case of running the contract costs more than its
-  activation amount covers.
+
+The **gas analysis** runs when you click **Compile** or **Check gas**, not while you type: on contracts with long loops it takes a few seconds. See [Size the activation amount](#size-the-activation-amount).
 
 The workflow rail at the top shows the result as **Write ✓ compiles** or the number
 of errors.
@@ -93,6 +93,8 @@ through each handler and warns when the activation amount doesn't cover it:
 The hint suggests a value (the worst case rounded up to 0.01 SIGNA). Loops are
 assumed to run a fixed number of times; a loop that runs longer costs more. For the
 cost model behind it, see [Signum & AT concepts](/start-here/concepts/).
+
+Click **Check gas** in the editor toolbar, or **Compile**, to run it. The result appears in the toolbar and, if the amount is too low, as a warning on the `#program activationAmount` line. Editing the contract clears it; check again when you are done.
 
 ## Notes in Markdown
 

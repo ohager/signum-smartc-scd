@@ -89,6 +89,15 @@
   "help": {
     "title": "编辑器如何工作",
     "live": "输入时即会标出错误。将鼠标悬停在内置函数上即可阅读其文档。",
-    "compile": "编译会在合约旁边写入汇编文件（.asm）。"
+    "compile": "编译会在合约旁边写入汇编文件（.asm）。",
+    "gas": "Gas 在编译或点击“检查 gas”时检查，而不是在输入时。编辑会清除结果。"
+  },
+  "gas": {
+    "button": "检查 gas",
+    "hint": "将最坏情况的花费与 activationAmount 比较。大型合约需要几秒钟。",
+    "running": "正在检查 gas…",
+    "ok": "Gas 正常：最坏情况 {worstCase} SIGNA，activationAmount {activation} SIGNA",
+    "okAtLeast": "最坏情况至少 {worstCase} SIGNA，activationAmount {activation} SIGNA（未能跟踪所有路径）",
+    "failed": "Gas 检查失败：{message}"
   }
 }

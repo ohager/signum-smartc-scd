@@ -89,6 +89,15 @@
   "help": {
     "title": "Comment fonctionne l’éditeur",
     "live": "Les erreurs sont signalées pendant la saisie. Survolez une fonction intégrée pour lire sa documentation.",
-    "compile": "Compiler écrit le fichier assembleur (.asm) à côté de votre contrat."
+    "compile": "Compiler écrit le fichier assembleur (.asm) à côté de votre contrat.",
+    "gas": "Le gas est vérifié à la compilation ou avec Vérifier le gas, pas pendant la frappe. Une modification efface le résultat."
+  },
+  "gas": {
+    "button": "Vérifier le gas",
+    "hint": "Compare le coût du pire cas avec activationAmount. Prend quelques secondes sur les gros contrats.",
+    "running": "Vérification du gas…",
+    "ok": "Gas OK : pire cas {worstCase} SIGNA, activationAmount {activation} SIGNA",
+    "okAtLeast": "Pire cas d'au moins {worstCase} SIGNA, activationAmount {activation} SIGNA (tous les chemins n'ont pas pu être suivis)",
+    "failed": "Échec de la vérification du gas : {message}"
   }
 }

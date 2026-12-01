@@ -16,14 +16,14 @@ blockchain n'exécute pas SmartC elle-même ; elle exécute de l'**assembleur 
 virtuelle CIYAM AT). **Compiler** transforme votre fichier `.smart.c` en un fichier assembleur, `.asm`, placé
 à côté.
 
-Pendant la saisie, le Studio vérifie le contrat de trois façons :
+Pendant la saisie, le Studio vérifie le contrat de deux façons :
 
 - **Erreurs du compilateur** — le code ne compile pas. Signalées par des marqueurs rouges et dans la
   barre d'outils de l'éditeur.
 - **Lint** — le code compile mais présente un point faible connu, comme l'envoi de SIGNA
   sans vérifier le solde. Signalé par des avertissements, chacun avec une indication pour le corriger.
-- **Analyse du gas** — le pire cas d'exécution du contrat coûte plus que ce que son
-  montant d'activation couvre.
+
+L'**analyse du gas** s'exécute quand vous cliquez sur **Compiler** ou **Vérifier le gas**, pas pendant la saisie : sur les contrats aux longues boucles, elle prend quelques secondes. Voir [Dimensionner le montant d'activation](#size-the-activation-amount).
 
 Le rail de workflow en haut affiche le résultat sous la forme **Écrire ✓ compile** ou le nombre
 d'erreurs.
@@ -93,6 +93,8 @@ dans chaque handler et avertit quand le montant d'activation ne le couvre pas 
 L'indication suggère une valeur (le pire cas arrondi au 0,01 SIGNA supérieur). Les boucles sont
 supposées s'exécuter un nombre fixe de fois ; une boucle plus longue coûte davantage. Pour
 le modèle de coût qui sous-tend cela, voir [Concepts Signum et AT](/fr/start-here/concepts/).
+
+Cliquez sur **Vérifier le gas** dans la barre d'outils de l'éditeur, ou sur **Compiler**, pour la lancer. Le résultat s'affiche dans la barre d'outils et, si le montant est trop bas, comme avertissement sur la ligne `#program activationAmount`. Modifier le contrat l'efface ; vérifiez à nouveau une fois terminé.
 
 ## Notes en Markdown {#notes-in-markdown}
 

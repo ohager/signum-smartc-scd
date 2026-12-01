@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { fixture } from "../__fixtures__/load";
 import { buildLintContext } from "../lint-context";
-import { activationBelowGas } from "./activation-below-gas";
+import { activationBelowGas, gasFinding } from "./activation-below-gas";
+import { gasReport } from "../../gas/gas-report";
 
 const runFull = (source: string) => activationBelowGas(buildLintContext(source));
 const run = (source: string) => runFull(source).map(({ rule, severity, line }) => ({ rule, severity, line }));
@@ -45,5 +46,13 @@ describe("activation-below-gas", () => {
 
   test("source that does not compile yields nothing", () => {
     expect(run(fixture("not-compiling"))).toEqual([]);
+  });
+
+  test("gasFinding turns a gas report into the rule's finding, so a separate gas run can show it (#55)", () => {
+    const source = fixture("activation-below-gas-fires");
+    const report = gasReport(source);
+    expect(gasFinding(report)).toEqual(runFull(source));
+    expect(gasFinding(gasReport(fixture("activation-below-gas-quiet")))).toEqual([]);
+    expect(gasFinding(gasReport("not a contract"))).toEqual([]);
   });
 });

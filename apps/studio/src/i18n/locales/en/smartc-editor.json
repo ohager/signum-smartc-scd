@@ -89,6 +89,15 @@
   "help": {
     "title": "How the editor works",
     "live": "Errors are marked as you type. Hover a built-in function to read its documentation.",
-    "compile": "Compile writes the assembly file (.asm) next to your contract."
+    "compile": "Compile writes the assembly file (.asm) next to your contract.",
+    "gas": "Gas is checked when you compile or click Check gas, not while you type. Editing clears the result."
+  },
+  "gas": {
+    "button": "Check gas",
+    "hint": "Compare the worst-case cost with activationAmount. Takes a few seconds on large contracts.",
+    "running": "Checking gas…",
+    "ok": "Gas OK: worst case {worstCase} SIGNA, activationAmount {activation} SIGNA",
+    "okAtLeast": "Worst case at least {worstCase} SIGNA, activationAmount {activation} SIGNA (not every path could be followed)",
+    "failed": "Gas check failed: {message}"
   }
 }

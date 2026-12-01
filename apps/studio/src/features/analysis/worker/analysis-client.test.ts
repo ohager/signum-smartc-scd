@@ -17,13 +17,13 @@ class FakeWorker implements WorkerLike {
   }
 }
 
-const setup = () => {
+const setup = (opts?: { preempt?: boolean }) => {
   const workers: FakeWorker[] = [];
   const client = createAnalysisClient(() => {
     const w = new FakeWorker();
     workers.push(w);
     return w;
-  });
+  }, opts);
   return { client, workers };
 };
 
@@ -158,5 +158,68 @@ describe("analysis client", () => {
     const result = structuredClone({ ok: true, worstCasePlanck: 123456789012345678901n });
     w.onmessage!({ data: { id: w.posted[0]!.id, result } });
     expect(((await p) as any).worstCasePlanck).toBe(123456789012345678901n);
+  });
+
+  it("passes the lint's gas flag to the worker", () => {
+    const { client, workers } = setup();
+    void client.lint("k", "src", [], { gas: false });
+    expect(workers[0]!.posted[0]).toMatchObject({ kind: "lint", source: "src", gas: false });
+  });
+
+  /* #55: the gas client kills a stale run instead of letting the user wait for it. */
+  describe("preempt", () => {
+    it("kills a running job when its key is requested again and starts the new one at once", async () => {
+      const { client, workers } = setup({ preempt: true });
+      const old = client.gas("m", "G1", undefined);
+      const fresh = client.gas("m", "G2", undefined);
+      expect(await old).toBeNull();
+      expect(workers[0]!.terminated).toBe(true);
+      expect(workers[1]!.posted.map((m) => m.source)).toEqual(["G2"]);
+      workers[1]!.onmessage!({ data: { id: workers[1]!.posted[0]!.id, result: { ok: true } } });
+      expect(await fresh).toEqual({ ok: true } as any);
+    });
+
+    it("lets other keys queue behind the running job as usual", async () => {
+      const { client, workers } = setup({ preempt: true });
+      const a = client.gas("a", "A", undefined);
+      const b = client.gas("b", "B", undefined);
+      const w = workers[0]!;
+      expect(w.terminated).toBe(false);
+      w.onmessage!({ data: { id: w.posted[0]!.id, result: { ok: true } } });
+      expect(await a).toEqual({ ok: true } as any);
+      expect(w.posted.map((m) => m.source)).toEqual(["A", "B"]);
+      w.onmessage!({ data: { id: w.posted[1]!.id, result: { ok: true } } });
+      expect(await b).toEqual({ ok: true } as any);
+    });
+
+    it("cancel kills the running job of that key and drops its pending one", async () => {
+      const { client, workers } = setup({ preempt: true });
+      const running = client.gas("m", "G1", undefined);
+      const other = client.gas("o", "O", undefined);
+      client.cancel("gas:m");
+      expect(await running).toBeNull();
+      expect(workers[0]!.terminated).toBe(true);
+      // The other key's job goes ahead on a fresh worker.
+      expect(workers[1]!.posted.map((m) => m.source)).toEqual(["O"]);
+      workers[1]!.onmessage!({ data: { id: workers[1]!.posted[0]!.id, result: { ok: true } } });
+      expect(await other).toEqual({ ok: true } as any);
+    });
+
+    it("cancel of an idle key changes nothing", () => {
+      const { client, workers } = setup({ preempt: true });
+      void client.gas("a", "A", undefined);
+      client.cancel("gas:b");
+      expect(workers[0]!.terminated).toBe(false);
+    });
+
+    it("ignores a late answer from the killed worker", async () => {
+      const { client, workers } = setup({ preempt: true });
+      void client.gas("m", "G1", undefined);
+      const fresh = client.gas("m", "G2", undefined);
+      const killed = workers[0]!;
+      killed.onmessage?.({ data: { id: killed.posted[0]!.id, result: { ok: "stale" } } });
+      workers[1]!.onmessage!({ data: { id: workers[1]!.posted[0]!.id, result: { ok: true } } });
+      expect(await fresh).toEqual({ ok: true } as any);
+    });
   });
 });

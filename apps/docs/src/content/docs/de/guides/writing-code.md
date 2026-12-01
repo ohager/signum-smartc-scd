@@ -16,15 +16,15 @@ Die Blockchain führt SmartC nicht selbst aus; sie führt **AT-Assembly** aus (d
 CIYAM-AT-Virtual-Machine). **Kompilieren** macht aus deiner `.smart.c`-Datei eine
 Assembly-Datei, `.asm`, direkt daneben.
 
-Während du tippst, prüft das Studio den Contract auf drei Arten:
+Während du tippst, prüft das Studio den Contract auf zwei Arten:
 
 - **Compilerfehler** — der Code lässt sich nicht kompilieren. Angezeigt als rote
   Markierungen und in der Symbolleiste des Editors.
 - **Lint** — der Code kompiliert, hat aber eine bekannte Schwachstelle, etwa SIGNA zu
   senden, ohne das Guthaben zu prüfen. Angezeigt als Warnungen, jeweils mit einem
   Hinweis zur Behebung.
-- **Gas-Analyse** — der schlimmste Fall beim Ausführen des Contracts kostet mehr, als
-  sein Aktivierungsbetrag deckt.
+
+Die **Gas-Analyse** läuft, wenn du auf **Kompilieren** oder **Gas prüfen** klickst, nicht beim Tippen: Bei Contracts mit langen Schleifen dauert sie einige Sekunden. Siehe [Den Aktivierungsbetrag bemessen](#size-the-activation-amount).
 
 Die Workflow-Leiste oben zeigt das Ergebnis als **Schreiben ✓ kompiliert** oder als
 Zahl der Fehler.
@@ -98,6 +98,8 @@ Der Hinweis schlägt einen Wert vor (der schlimmste Fall, aufgerundet auf 0,01 S
 Schleifen werden mit einer festen Zahl von Durchläufen angenommen; eine Schleife, die
 länger läuft, kostet mehr. Das Kostenmodell dahinter steht in
 [Signum- & AT-Konzepte](/de/start-here/concepts/).
+
+Klicke in der Symbolleiste des Editors auf **Gas prüfen** oder auf **Kompilieren**, um sie zu starten. Das Ergebnis erscheint in der Symbolleiste und, wenn der Betrag zu niedrig ist, als Warnung in der Zeile `#program activationAmount`. Eine Änderung am Contract verwirft es; prüfe erneut, wenn du fertig bist.
 
 ## Notizen in Markdown {#notes-in-markdown}
 
