@@ -53,5 +53,15 @@
   "decorations": {
     "run": "{label} ausführen",
     "runAll": "Alle in {label} ausführen"
+  },
+  "suite": {
+    "title": "Tests",
+    "runAll": "Alle ausführen",
+    "stop": "Stopp",
+    "running": "Läuft…",
+    "stopped": "Gestoppt",
+    "notRun": "Noch nicht ausgeführt.",
+    "noTests": "Dieses Projekt hat noch keine Testdateien.",
+    "openFile": "{file} öffnen"
   }
 }

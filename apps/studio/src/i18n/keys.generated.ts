@@ -410,6 +410,14 @@ export type MessageParams = {
   "testbed.devtools.freeze": undefined;
   "testbed.decorations.run": { label: string | number };
   "testbed.decorations.runAll": { label: string | number };
+  "testbed.suite.title": undefined;
+  "testbed.suite.runAll": undefined;
+  "testbed.suite.stop": undefined;
+  "testbed.suite.running": undefined;
+  "testbed.suite.stopped": undefined;
+  "testbed.suite.notRun": undefined;
+  "testbed.suite.noTests": undefined;
+  "testbed.suite.openFile": { file: string | number };
   "smartc-editor.compile.created": undefined;
   "smartc-editor.compile.createFailed": { message: string | number };
   "smartc-editor.compile.updated": undefined;
