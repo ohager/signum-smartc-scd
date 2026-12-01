@@ -60,7 +60,7 @@ describe("DebugController", () => {
   it("start passes scenario.creator to the engine as the creator id", () => {
     const engine = new FakeEngine();
     const c = new DebugController(engine);
-    c.start("a\nb\nc", { version: 2, creator: "777", accounts: [], transactions: [] });
+    c.start("a\nb\nc", { version: 3, creator: "777", accounts: [], transactions: [] });
     expect(engine.lastCreatorId).toBe("777");
   });
 });

@@ -1,4 +1,4 @@
-import type { ScenarioFileV2, ScenarioTxV2 } from "@/features/simulator/scenario/scenario.types";
+import type { ScenarioFile, ScenarioTx } from "@/features/simulator/scenario/scenario.types";
 import type { TestRecording } from "./runner/recording";
 
 /** The testbed's default creator when a test does not name one. */
@@ -14,27 +14,31 @@ const FUNDING_HEADROOM = 1_0000_0000n;
  * senders are funded here with what they spent plus headroom. Without it a test
  * that passed would fail on replay with a negative balance.
  */
-export function toDebugScenario(recording: TestRecording): ScenarioFileV2 {
+export function toDebugScenario(recording: TestRecording): ScenarioFile {
   const spentBySender = new Map<string, bigint>();
 
-  const transactions: ScenarioTxV2[] = recording.transactions.map((raw) => {
+  // v3 (#49): the recorded transactions are already the simulator's format, so they are
+  // kept as they were (blockheight, recipient, messageArr), only made JSON-safe.
+  const transactions: ScenarioTx[] = recording.transactions.map((raw) => {
     const sender = String(raw.sender);
     const amount = BigInt((raw.amount as bigint | number | string) ?? 0);
     spentBySender.set(sender, (spentBySender.get(sender) ?? 0n) + amount);
 
-    const tx: ScenarioTxV2 = {
-      block: Number(raw.blockheight ?? 1),
+    const tx: ScenarioTx = {
+      blockheight: Number(raw.blockheight ?? 1),
       sender,
+      recipient: String(raw.recipient),
       amount: amount.toString(),
     };
-    if (raw.txid !== undefined) tx.txId = String(raw.txid);
-    if (raw.messageText !== undefined) tx.message = String(raw.messageText);
+    if (raw.txid !== undefined) tx.txid = String(raw.txid);
+    if (Array.isArray(raw.messageArr)) tx.messageArr = raw.messageArr.map((n) => String(n));
+    if (raw.messageText !== undefined) tx.messageText = String(raw.messageText);
     if (raw.messageHex !== undefined) tx.messageHex = String(raw.messageHex);
     return tx;
   });
 
-  return {
-    version: 2,
+  const scenario: ScenarioFile = {
+    version: 3,
     creator: String(recording.creator ?? DEFAULT_CREATOR),
     accounts: [...spentBySender].map(([id, spent]) => ({
       id,
@@ -42,4 +46,10 @@ export function toDebugScenario(recording: TestRecording): ScenarioFileV2 {
     })),
     transactions,
   };
+  if (recording.initializers) {
+    scenario.initializers = Object.fromEntries(
+      Object.entries(recording.initializers).map(([name, value]) => [name, typeof value === "string" ? value : String(value)]),
+    );
+  }
+  return scenario;
 }

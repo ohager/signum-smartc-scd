@@ -49,6 +49,21 @@ describe("run_scenario", () => {
     await fs.addFile(p, "two.scenario.json", "scenario", SCENARIO);
   });
 
+  it("runs a v3 file the same way, counting blocks from its blockheights (#49)", async () => {
+    await fs.addFile(
+      p,
+      "three.scenario.json",
+      "scenario",
+      `{ "version": 3, "accounts": [{ "id": "1001", "balance": "100_0000_0000" }], "transactions": [
+        { "blockheight": 0, "sender": "1001", "recipient": "7", "amount": "5_0000_0000" },
+        { "blockheight": 1, "sender": "1001", "recipient": "7", "amount": "3_0000_0000" } ] }`,
+    );
+    const r = (await tools.run_scenario({ path: "/p/three.scenario.json" })).result;
+    if (!r.ok) throw new Error("expected a run");
+    expect(r.blocks.map((b) => b.block)).toEqual([1, 2, 3]);
+    expect(r.final.memory.total).toBe(String(5_0000_0000 - 1000 + 3_0000_0000 - 1000));
+  });
+
   it("runs up to the last transaction's block plus one and reports every block", async () => {
     const r = (await tools.run_scenario({ path: "/p/two.scenario.json" })).result;
     if (!r.ok) throw new Error("expected a run");

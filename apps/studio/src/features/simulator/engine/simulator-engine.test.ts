@@ -1,6 +1,8 @@
 import { describe, it, expect } from "bun:test";
 import { ScSimulatorEngine } from "./simulator-engine";
 import { defaultScenario } from "../scenario/scenario-io";
+import { upgradeScenario } from "../scenario/scenario-v3";
+import type { ScenarioFile } from "../scenario/scenario.types";
 
 const CONTRACT =
   "#pragma maxAuxVars 2\nlong n, acc;\nvoid main() { n = 3; acc = n + 1; }";
@@ -175,12 +177,12 @@ describe("ScSimulatorEngine — scenario application", () => {
   it("pre-funds a sender so its balance is not negative after activation", () => {
     const e = new ScSimulatorEngine();
     e.load(C);
-    e.applyScenario({
+    e.applyScenario(upgradeScenario({
       version: 2,
       creator: "555",
       accounts: [{ id: "1001", balance: "100_0000_0000" }],
       transactions: [{ block: 1, sender: "1001", amount: "5_0000_0000" }],
-    });
+    }));
     const alice = e.getLedger().accounts.find((a) => a.id === "1001");
     expect(alice).toBeDefined();
     expect(BigInt(alice!.balance)).toBe(9500000000n); // 100e8 - 5e8, not negative
@@ -189,7 +191,7 @@ describe("ScSimulatorEngine — scenario application", () => {
   it("delivers a transaction scheduled for a later block only after forging to it", () => {
     const e = new ScSimulatorEngine();
     e.load(C);
-    e.applyScenario({
+    e.applyScenario(upgradeScenario({
       version: 2,
       creator: "555",
       accounts: [{ id: "1001", balance: "100_0000_0000" }],
@@ -197,7 +199,7 @@ describe("ScSimulatorEngine — scenario application", () => {
         { block: 1, sender: "1001", amount: "5_0000_0000" },
         { block: 3, sender: "1001", amount: "1_0000_0000", message: "later" },
       ],
-    });
+    }));
     expect(e.getLedger().transactions.some((t) => t.block === 3)).toBe(false);
     e.forgeNextBlock(); // -> block 2
     e.forgeNextBlock(); // -> block 3, delivers the block-3 tx
@@ -207,16 +209,49 @@ describe("ScSimulatorEngine — scenario application", () => {
   it("accepts a numeric creator and honours a self-defined txId in the ledger", () => {
     const e = new ScSimulatorEngine();
     e.load(C, "555");
-    e.applyScenario({
+    e.applyScenario(upgradeScenario({
       version: 2,
       creator: "555",
       accounts: [{ id: "1001", balance: "100_0000_0000" }],
       transactions: [
         { block: 1, sender: "1001", amount: "5_0000_0000", txId: "1234567890" },
       ],
-    });
+    }));
     expect(
       e.getLedger().transactions.some((t) => t.txId === "1234567890"),
     ).toBe(true);
+  });
+});
+
+describe("ScSimulatorEngine — scenario v3 (#49)", () => {
+  const tx = (over: Record<string, unknown> = {}) => ({ blockheight: 0, sender: "1001", recipient: "1", amount: "5_0000_0000", ...over });
+  const v3 = (over: Partial<ScenarioFile>): ScenarioFile => ({ version: 3, accounts: [{ id: "1001", balance: "100_0000_0000" }], transactions: [tx()], ...over });
+  const run = (e: ScSimulatorEngine) => {
+    let s = e.getState();
+    for (let i = 0; i < 500 && !["finished", "stopped", "error"].includes(s.status); i++) s = e.stepInto();
+    return s;
+  };
+
+  it("loads the contract at the scenario's recipient", () => {
+    const e = new ScSimulatorEngine();
+    e.load("#pragma maxAuxVars 2\nlong n;\nvoid main() { n = 1; }");
+    e.applyScenario(v3({}));
+    expect(e.getLedger().transactions[0]!.recipient).toBe("contract");
+  });
+
+  it("applies initializers", () => {
+    const e = new ScSimulatorEngine();
+    e.load("#pragma maxAuxVars 2\nlong owner;\nvoid main() { owner = TESTBED_owner; }");
+    e.applyScenario(v3({ initializers: { owner: "600" } }));
+    expect(run(e).memory.owner).toBe("600");
+  });
+
+  it("passes messageArr through", () => {
+    const e = new ScSimulatorEngine();
+    e.load(
+      "#pragma maxAuxVars 3\nlong msg[4];\nlong first;\nvoid main() { long t; while ((t = getNextTx()) != 0) { readMessage(t, 0, msg); first = msg[0]; } }",
+    );
+    e.applyScenario(v3({ transactions: [tx({ messageArr: ["42"] })] }));
+    expect(run(e).memory.first).toBe("42");
   });
 });

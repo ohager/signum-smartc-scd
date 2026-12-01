@@ -44,8 +44,10 @@ export function resolveContractId(s: ScenarioFile): string | null {
 const NUMERIC = /^-?(0x[0-9a-f_]+|[0-9_]+)n?$/i;
 
 /*
- * The testbed's initializers: `#define TESTBED_<name> <value>` before the source, numbers
- * bare and other strings quoted. Only for the simulation; the .smart.c file is untouched.
+ * The testbed's initializers: `#define TESTBED_<name> <value>` before the source. Unlike
+ * the testbed, numeric strings are written bare: in a scenario file ids are strings, so
+ * "600" means the number. Other strings are quoted. Only for the simulation; the
+ * .smart.c file is untouched.
  */
 export function injectInitializers(source: string, initializers: ScenarioFile["initializers"]): string {
   const entries = Object.entries(initializers ?? {});
@@ -54,5 +56,6 @@ export function injectInitializers(source: string, initializers: ScenarioFile["i
     const literal = typeof value === "number" || NUMERIC.test(value) ? String(value) : `"${value}"`;
     return `#define TESTBED_${name} ${literal}\n`;
   });
-  return defines.join("") + source;
+  // The testbed's wrapping, so `#ifdef TESTBED` blocks in contracts behave as in tests.
+  return `#ifndef TESTBED\n#define TESTBED 1\n${defines.join("")}#endif\n${source}`;
 }

@@ -1,7 +1,7 @@
 import { SimNode, Constants, type CONTRACT } from "smartc-signum-simulator";
 import type { DebugState, DebugStatus, EmittedTx, MapEntry, LedgerAccount, LedgerState, LedgerTx, SimulatorEngine } from "./engine.types";
-import type { ScenarioFileV2 } from "../scenario/scenario.types";
-import { toEngineTxs } from "../scenario/to-engine-txs";
+import type { ScenarioFile } from "../scenario/scenario.types";
+import { DEFAULT_CONTRACT_ID, injectInitializers, resolveContractId } from "../scenario/scenario-v3";
 
 type ContractDump = ReturnType<CONTRACT["dumpContractData"]>;
 
@@ -14,25 +14,34 @@ export class ScSimulatorEngine implements SimulatorEngine {
   private contractId: bigint | null = null;
   private cSource = "";
   private creatorId: bigint = Constants.creatorID;
-  private scenario: ScenarioFileV2 | null = null;
+  private scenario: ScenarioFile | null = null;
   private steps = 0;
   private idToName = new Map<bigint, string>();
   private breakpointLines = new Set<number>();
 
+  /*
+   * Only remembers the contract: it is compiled when the scenario arrives, because the
+   * scenario decides its id and initializers (#49). A contract using TESTBED_ values does
+   * not even compile without them.
+   */
   load(cSource: string, creatorId?: string): void {
     this.cSource = cSource;
     this.creatorId = creatorId ? this.idFor(creatorId) : Constants.creatorID;
-    this.init();
+    this.node = null;
+    this.scenario = null;
   }
 
-  applyScenario(scenario: ScenarioFileV2): void {
+  /* The scenario decides where the contract lives and its initializers (#49), so the node is rebuilt. */
+  applyScenario(scenario: ScenarioFile): void {
     this.scenario = scenario;
-    this.submitScenario();
+    this.init();
   }
 
   private init(): void {
     this.node = new SimNode();
-    const contract = this.node.loadSmartContract(this.cSource, this.creatorId);
+    const id = BigInt((this.scenario && resolveContractId(this.scenario)) ?? DEFAULT_CONTRACT_ID);
+    const source = injectInitializers(this.cSource, this.scenario?.initializers);
+    const contract = this.node.loadSmartContract(source, this.creatorId, id);
     this.contractId = contract ? contract.contract : null;
     if (this.contractId !== null) this.idToName.set(this.contractId, "contract");
     this.idToName.set(0n, "fees");
@@ -52,21 +61,13 @@ export class ScSimulatorEngine implements SimulatorEngine {
   private submitScenario(): void {
     if (!this.node || !this.scenario || this.contractId === null) return;
     // Pre-fund declared accounts before any tx is processed (else senders go negative).
-    for (const acc of this.scenario.accounts) {
+    for (const acc of this.scenario.accounts ?? []) {
       this.node.Blockchain.addBalanceTo(this.idFor(acc.id), BigInt(acc.balance.replace(/_/g, "")));
     }
-    // Activation txs are submitted at blockheight 0 (the chain's current
-    // height before forging); one forgeBlock() then activates the contract.
-    const txs = toEngineTxs(this.scenario, String(this.contractId)).map((t) => ({
-      sender: String(this.idFor(t.sender)),
-      recipient: String(this.contractId),
-      amount: t.amount.replace(/_/g, ""),
-      blockheight: t.blockheight,
-      ...(t.txId ? { txid: t.txId.replace(/_/g, "") } : {}),
-      ...(t.message ? { messageText: t.message } : {}),
-      ...(t.messageHex ? { messageHex: t.messageHex } : {}),
-    }));
-    this.node.setScenario(JSON.stringify(txs));
+    // v3 transactions are the simulator's own format: handed over as they are, the same
+    // list a test passes to SimulatorTestbed.runScenario. One forgeBlock() then
+    // activates the contract (transactions at blockheight 0 land in block 1).
+    this.node.setScenario(JSON.stringify(this.scenario.transactions));
     this.node.forgeBlock();
   }
 

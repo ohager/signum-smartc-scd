@@ -58,8 +58,9 @@ describe("normalizeId", () => {
 
 describe("injectInitializers (#49)", () => {
   it("puts TESTBED_ defines before the source, quoting non-numeric strings", () => {
+    // Wrapped like the testbed does it, so `#ifdef TESTBED` blocks in contracts behave as in tests.
     expect(injectInitializers("long x;", { owner: "600", label: "abc", n: 7 })).toBe(
-      '#define TESTBED_owner 600\n#define TESTBED_label "abc"\n#define TESTBED_n 7\nlong x;',
+      '#ifndef TESTBED\n#define TESTBED 1\n#define TESTBED_owner 600\n#define TESTBED_label "abc"\n#define TESTBED_n 7\n#endif\nlong x;',
     );
   });
 
