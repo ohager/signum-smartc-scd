@@ -106,6 +106,15 @@ I test del [Tip Jar](/it/quick-start/#test) sono un piccolo esempio dei punti 1 
 - La barra del flusso di lavoro mostra l'esito per il progetto: **✓ 3 superati**,
   **1 falliti** o **nessun test**.
 
+### Eseguire tutti i test {#run-all}
+
+Fai clic su **Testa** nella barra del flusso di lavoro per aprire la pagina **Test** del
+progetto. Esegue tutti i file di test del progetto in una volta e elenca ogni file con i
+suoi test superati e falliti; un test fallito mostra il suo messaggio. Fai clic su un
+test fallito per aprire il suo file proprio su quel test, con i risultati già
+nell'editor. **Esegui tutti** riesegue la suite, **Ferma** interrompe un'esecuzione. La
+cella **Testa** della barra mostra poi il bilancio dell'intero progetto.
+
 ### Vedere i valori {#see-the-values}
 
 Dopo un'esecuzione, Studio mostra i valori alla fine delle righe del test: che cosa

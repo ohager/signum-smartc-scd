@@ -101,13 +101,15 @@ Schritt anklicken, um dorthin zu springen.
 Tests prüfen, ob der Contract tut, was er soll, in Sekundenbruchteilen und ohne
 Blockchain.
 
-1. Klicke in der Workflow-Leiste auf **Testen**. Das Studio öffnet `tip-jar.test.ts`.
-2. Klicke auf **Ausführen**. Alle drei Tests bestehen:
+1. Klicke in der Workflow-Leiste auf **Testen**. Die Seite **Tests** öffnet sich und
+   führt die Tests des Projekts aus. Alle drei Tests bestehen:
    - _records each tip per sender and in total_
    - _pays the unpaid tips to the creator on withdraw_
    - _ignores a withdraw from anyone but the creator_
 
    Die Leiste zeigt jetzt **Testen ✓ 3 grün**.
+
+2. Klicke auf `tip-jar.test.ts`, um die Datei zu öffnen.
 
 3. Sieh dir den ersten Test an. Er sendet Transaktionen an einen frisch deployten
    Contract und prüft dann das Ergebnis:

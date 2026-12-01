@@ -108,6 +108,16 @@ Die Tests des [Tip Jar](/de/quick-start/#test) sind ein kleines Beispiel für 1 
 - Die Workflow-Leiste zeigt das Ergebnis für das Projekt: **✓ 3 grün**, **1
   fehlgeschlagen** oder **keine Tests**.
 
+### Alle Tests ausführen {#run-all}
+
+Klicke in der Workflow-Leiste auf **Testen**, um die Seite **Tests** des Projekts zu
+öffnen. Sie führt alle Testdateien des Projekts in einem Durchgang aus und listet jede
+Datei mit ihren bestandenen und fehlgeschlagenen Tests auf; ein fehlgeschlagener Test
+zeigt seine Meldung. Klicke auf einen fehlgeschlagenen Test, um seine Datei an genau
+diesem Test zu öffnen, mit den Ergebnissen bereits im Editor. **Alle ausführen** startet
+die Suite erneut, **Stopp** beendet einen Lauf vorzeitig. Die Zelle **Testen** in der
+Leiste zeigt danach die Bilanz für das ganze Projekt.
+
 ### Die Werte sehen {#see-the-values}
 
 Nach einem Lauf zeigt das Studio Werte am Ende der Zeilen des Tests: was eine

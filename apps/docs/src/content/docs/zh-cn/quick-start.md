@@ -72,13 +72,14 @@ Tip Jar 是一个任何人都可以向它发送 SIGNA 作为打赏的合约。�
 
 测试用来检查合约是否做了它该做的事，只需零点几秒，也不需要区块链。
 
-1. 点击工作流栏中的**测试**。Studio 会打开 `tip-jar.test.ts`。
-2. 点击**运行**。三个测试全部通过：
+1. 点击工作流栏中的**测试**。**测试**页面会打开并运行项目的测试。三个测试全部通过：
    - _records each tip per sender and in total_
    - _pays the unpaid tips to the creator on withdraw_
    - _ignores a withdraw from anyone but the creator_
 
    工作流栏现在显示**测试 ✓ 3 个通过**。
+
+2. 点击 `tip-jar.test.ts` 打开它。
 
 3. 看看第一个测试。它向一个全新部署的合约发送交易，然后检查结果：
 
