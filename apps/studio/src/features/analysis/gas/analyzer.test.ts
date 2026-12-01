@@ -201,3 +201,33 @@ void nested(long a, long b) {
         expect(a.maxSigna).toBeCloseTo(0.043, 6);
     });
 });
+
+/*
+ * #48: the MAX walk recursed once per instruction on the path, and a call first reached
+ * deep in that walk starts a fresh walk on top of it, so nested calls stack their
+ * depths. Long handlers overflowed the small stack of the browser's analysis worker
+ * ("Maximum call stack size exceeded", reported as a compile error). Bun's stack is far
+ * larger, so this chain is sized to exceed any engine's: 15 functions, each reaching the
+ * call to the next after 4000 straight-line instructions, i.e. ~60k nested frames if
+ * the walk recursed.
+ */
+describe("deep paths (#48)", () => {
+  const LINKS = 15;
+  const RUN = 4000;
+  const CHAIN = `
+#program name Chain
+#pragma optimizationLevel 3
+#pragma maxAuxVars 3
+long v0;
+void main() { f0(); }
+${Array.from({ length: LINKS }, (_, k) => `void f${k}() { ${"v0++; ".repeat(RUN)} ${k + 1 < LINKS ? `f${k + 1}();` : ""} }`).join("\n")}
+`;
+
+  it("analyses a call chain far deeper than the JS stack without throwing", () => {
+    const res = analyzeContract(CHAIN);
+    const f0 = res.handlers.find((h) => h.name === "f0")!;
+    // Straight-line code: one path, so the chain's cost is exact and nothing is capped.
+    expect(f0.maxSteps).toBeGreaterThanOrEqual(LINKS * RUN);
+    expect(f0.maxSteps).toBe(f0.minSteps);
+  });
+});
