@@ -106,7 +106,7 @@ I test del [Tip Jar](/it/quick-start/#test) sono un piccolo esempio dei punti 1 
 - La barra del flusso di lavoro mostra l'esito per il progetto: **✓ 3 superati**,
   **1 falliti** o **nessun test**.
 
-### Eseguire tutti i test {#run-all}
+### Eseguire tutti i test {#run-all-tests}
 
 Fai clic su **Testa** nella barra del flusso di lavoro per aprire la pagina **Test** del
 progetto. Esegue tutti i file di test del progetto in una volta e elenca ogni file con i

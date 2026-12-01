@@ -108,7 +108,7 @@ Die Tests des [Tip Jar](/de/quick-start/#test) sind ein kleines Beispiel für 1 
 - Die Workflow-Leiste zeigt das Ergebnis für das Projekt: **✓ 3 grün**, **1
   fehlgeschlagen** oder **keine Tests**.
 
-### Alle Tests ausführen {#run-all}
+### Alle Tests ausführen {#run-all-tests}
 
 Klicke in der Workflow-Leiste auf **Testen**, um die Seite **Tests** des Projekts zu
 öffnen. Sie führt alle Testdateien des Projekts in einem Durchgang aus und listet jede

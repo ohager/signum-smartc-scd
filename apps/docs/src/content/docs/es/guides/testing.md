@@ -107,7 +107,7 @@ y 2.
 - El carril del flujo de trabajo muestra el resultado del proyecto: **✓ 3 correctas**,
   **1 fallidas** o **sin pruebas**.
 
-### Ejecutar todas las pruebas {#run-all}
+### Ejecutar todas las pruebas {#run-all-tests}
 
 Pulsa **Probar** en el carril del flujo de trabajo para abrir la página **Pruebas** del
 proyecto. Ejecuta todos los archivos de prueba del proyecto de una vez y lista cada

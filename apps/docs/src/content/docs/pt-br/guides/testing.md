@@ -106,7 +106,7 @@ Os testes do [Tip Jar](/pt-br/quick-start/#test) são um pequeno exemplo dos ite
 - O fluxo de trabalho mostra o resultado do projeto: **✓ 3 passaram**, **1 falharam**
   ou **sem testes**.
 
-### Executar todos os testes {#run-all}
+### Executar todos os testes {#run-all-tests}
 
 Clique em **Testar** no fluxo de trabalho para abrir a página **Testes** do projeto. Ela
 executa todos os arquivos de teste do projeto de uma vez e lista cada arquivo com seus

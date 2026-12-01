@@ -105,7 +105,7 @@ Les tests du [Tip Jar](/fr/quick-start/#test) sont un petit exemple des points 1
 - Le rail de workflow affiche le résultat pour le projet : **✓ 3 réussis**, **1 en échec** ou
   **aucun test**.
 
-### Exécuter tous les tests {#run-all}
+### Exécuter tous les tests {#run-all-tests}
 
 Cliquez sur **Tester** dans le rail de workflow pour ouvrir la page **Tests** du projet.
 Elle exécute tous les fichiers de test du projet en une fois et liste chaque fichier
