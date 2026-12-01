@@ -46,6 +46,21 @@ describe("snapshotProject", () => {
     expect(snap.rawFiles).toEqual({});
   });
 
+  it("collects .json files for tests to import (#49)", async () => {
+    const fs = fakeFs(
+      [
+        { id: "s", path: "/proj/x.scenario.json" },
+        { id: "c", path: "/proj/c.smart.c" },
+        { id: "t", path: "/proj/x.test.ts" },
+      ],
+      { s: '{"version":3}', c: "#program name C", t: "// test" },
+    );
+    const snap = await snapshotProject(fs, "proj");
+    expect(snap.jsonFiles).toEqual({ "/proj/x.scenario.json": '{"version":3}' });
+    expect(Object.keys(snap.tsFiles)).toEqual(["/proj/x.test.ts"]);
+    expect(Object.keys(snap.rawFiles)).toEqual(["/proj/c.smart.c"]);
+  });
+
   it("scopes the snapshot to the project folder it is given", async () => {
     const calls: (string | undefined)[] = [];
     const fs = {
