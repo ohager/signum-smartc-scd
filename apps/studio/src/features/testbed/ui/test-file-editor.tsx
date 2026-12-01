@@ -36,6 +36,7 @@ import { toDebugScenario } from "../to-debug-scenario";
 import { TestResultsPanel } from "./test-results-panel";
 import { useTestDecorations } from "./use-test-decorations";
 import { useProjectModels } from "../use-project-models";
+import { guardModelVersions } from "../model-sync";
 import { findTests, type FoundTest } from "../instrument/find-tests";
 import { useCursorTest } from "./use-cursor-test";
 import { transpileAll } from "../transpile";
@@ -355,8 +356,13 @@ export function TestFileEditor({ file }: Props) {
                 value={code}
                 onChange={onCodeChange}
                 // Themes must exist before the editor is created, or a direct
-                // load/reload renders with Monaco's default theme.
-                beforeMount={registerClimateThemes}
+                // load/reload renders with Monaco's default theme. The version
+                // guard must be in place before this editor's model is created
+                // or disposed (#46).
+                beforeMount={(monaco) => {
+                  registerClimateThemes(monaco);
+                  guardModelVersions(monaco.editor);
+                }}
                 onMount={onMount}
                 options={{
                   minimap: { enabled: false },

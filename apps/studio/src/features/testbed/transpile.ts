@@ -1,7 +1,7 @@
 import type * as Monaco from "monaco-editor";
 import type { CompiledModule } from "./runner/types";
 import { configureTypeScriptForTests } from "./monaco-setup";
-import { ensureModel } from "./model-sync";
+import { ensureModel, guardModelVersions } from "./model-sync";
 
 /**
  * Transpiles project TypeScript to CommonJS using Monaco's own TypeScript
@@ -23,6 +23,8 @@ export async function transpileAll(
   // runner's module registry evaluates CommonJS — so this configures itself
   // rather than trusting a caller to have done it before invoking us.
   configureTypeScriptForTests(monaco);
+  // Without it, a model recreated after a dispose can be emitted from the worker's stale cache (#46).
+  guardModelVersions(monaco.editor);
 
   const uris: Monaco.Uri[] = [];
 
