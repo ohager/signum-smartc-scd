@@ -1,4 +1,4 @@
-import type { ScenarioFile } from "./scenario.types";
+import type { ScenarioFileV2 } from "./scenario.types";
 
 export interface EngineTx {
   sender: string;
@@ -14,7 +14,7 @@ export interface EngineTx {
  * Maps a v2 scenario's transactions to engine txs. A 1-based `block` maps to the
  * engine's 0-based `blockheight` (block 1 = first forged block = height 0).
  */
-export function toEngineTxs(scenario: ScenarioFile, contractId: string): EngineTx[] {
+export function toEngineTxs(scenario: ScenarioFileV2, contractId: string): EngineTx[] {
   return scenario.transactions.map((tx) => {
     const t: EngineTx = {
       sender: tx.sender,

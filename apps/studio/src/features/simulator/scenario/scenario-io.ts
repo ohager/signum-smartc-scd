@@ -1,8 +1,8 @@
 import JSON5 from "json5";
-import type { ScenarioFile } from "./scenario.types";
+import type { ScenarioFileV2 } from "./scenario.types";
 import { t } from "@/i18n/runtime";
 
-export function defaultScenario(): ScenarioFile {
+export function defaultScenario(): ScenarioFileV2 {
   return {
     version: 2,
     creator: "555",
@@ -12,7 +12,7 @@ export function defaultScenario(): ScenarioFile {
 }
 
 export type ValidationResult =
-  | { valid: true; scenario: ScenarioFile }
+  | { valid: true; scenario: ScenarioFileV2 }
   | { valid: false; errors: string[] };
 
 // numeric bigint string: digits + optional "_" separators, at least one digit
@@ -77,10 +77,10 @@ const UI_MESSAGES: Record<ScenarioIssueKey, (i: number) => string> = {
 
 export function validateScenario(value: unknown): ValidationResult {
   const errors = scenarioIssues(value).map(({ key, i }) => UI_MESSAGES[key](i ?? 0));
-  return errors.length ? { valid: false, errors } : { valid: true, scenario: value as ScenarioFile };
+  return errors.length ? { valid: false, errors } : { valid: true, scenario: value as ScenarioFileV2 };
 }
 
-export function parseScenario(json: string): ScenarioFile {
+export function parseScenario(json: string): ScenarioFileV2 {
   const parsed = JSON5.parse(json); // JSON5: comments, trailing commas, unquoted keys
   const r = validateScenario(parsed);
   // The caller already says the scenario is invalid; the message is only the reasons.
@@ -88,6 +88,6 @@ export function parseScenario(json: string): ScenarioFile {
   return r.scenario;
 }
 
-export function serializeScenario(scenario: ScenarioFile): string {
+export function serializeScenario(scenario: ScenarioFileV2): string {
   return JSON.stringify(scenario, null, 2);
 }

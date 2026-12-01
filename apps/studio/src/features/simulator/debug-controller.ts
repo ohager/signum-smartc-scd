@@ -1,5 +1,5 @@
 import type { SimulatorEngine, DebugState, LedgerState } from "./engine/engine.types";
-import type { ScenarioFile } from "./scenario/scenario.types";
+import type { ScenarioFileV2 } from "./scenario/scenario.types";
 
 /**
  * Orchestrates a debug session over a `SimulatorEngine`: a single `start`
@@ -10,7 +10,7 @@ import type { ScenarioFile } from "./scenario/scenario.types";
 export class DebugController {
   constructor(private readonly engine: SimulatorEngine) {}
 
-  start(cSource: string, scenario: ScenarioFile, creatorId?: string): DebugState {
+  start(cSource: string, scenario: ScenarioFileV2, creatorId?: string): DebugState {
     this.engine.load(cSource, creatorId ?? scenario.creator);
     this.engine.applyScenario(scenario);
     return this.engine.getState();

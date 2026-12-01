@@ -1,4 +1,4 @@
-import type { ScenarioFile } from "../scenario/scenario.types";
+import type { ScenarioFileV2 } from "../scenario/scenario.types";
 
 export type DebugStatus = "ready" | "running" | "stopped" | "finished" | "error";
 
@@ -58,7 +58,7 @@ export interface LedgerState {
 
 export interface SimulatorEngine {
   load(cSource: string, creatorId?: string): void;
-  applyScenario(scenario: ScenarioFile): void;
+  applyScenario(scenario: ScenarioFileV2): void;
   step(): DebugState; // one assembly instruction
   stepInto(): DebugState; // step until the C source line changes (source-level)
   continue(): DebugState;

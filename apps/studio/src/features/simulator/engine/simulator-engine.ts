@@ -1,6 +1,6 @@
 import { SimNode, Constants, type CONTRACT } from "smartc-signum-simulator";
 import type { DebugState, DebugStatus, EmittedTx, MapEntry, LedgerAccount, LedgerState, LedgerTx, SimulatorEngine } from "./engine.types";
-import type { ScenarioFile } from "../scenario/scenario.types";
+import type { ScenarioFileV2 } from "../scenario/scenario.types";
 import { toEngineTxs } from "../scenario/to-engine-txs";
 
 type ContractDump = ReturnType<CONTRACT["dumpContractData"]>;
@@ -14,7 +14,7 @@ export class ScSimulatorEngine implements SimulatorEngine {
   private contractId: bigint | null = null;
   private cSource = "";
   private creatorId: bigint = Constants.creatorID;
-  private scenario: ScenarioFile | null = null;
+  private scenario: ScenarioFileV2 | null = null;
   private steps = 0;
   private idToName = new Map<bigint, string>();
   private breakpointLines = new Set<number>();
@@ -25,7 +25,7 @@ export class ScSimulatorEngine implements SimulatorEngine {
     this.init();
   }
 
-  applyScenario(scenario: ScenarioFile): void {
+  applyScenario(scenario: ScenarioFileV2): void {
     this.scenario = scenario;
     this.submitScenario();
   }

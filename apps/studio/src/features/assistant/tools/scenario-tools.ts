@@ -2,7 +2,7 @@ import type { ToolArgs } from "@smartc-studio/assistant-protocol";
 import JSON5 from "json5";
 import { contractOfProject } from "@/features/project/contract";
 import type { DebugStatus, EmittedTx, LedgerState, SimulatorEngine } from "@/features/simulator/engine/engine.types";
-import type { ScenarioFile } from "@/features/simulator/scenario/scenario.types";
+import type { ScenarioFileV2 } from "@/features/simulator/scenario/scenario.types";
 import type { CompileError } from "./build-tools";
 import { AssistantFailure } from "./errors";
 import { resolveWorkspacePath, type WorkspaceFs } from "./paths";
@@ -65,7 +65,7 @@ export function createScenarioTools(deps: ScenarioToolDeps) {
       const text = await textOf(fs, fileId);
       const issues = checkScenarioText(text);
       if (issues.length > 0) throw new AssistantFailure("invalid_content", `${args.path}: ${issues.join("; ")}`, "Fix the scenario with write_file or edit_file, then run it again.");
-      const scenario = JSON5.parse(text) as ScenarioFile;
+      const scenario = JSON5.parse(text) as ScenarioFileV2;
 
       const contract = contractOfProject(fs.listFilesRecursive(projectId))?.contract;
       if (!contract) {

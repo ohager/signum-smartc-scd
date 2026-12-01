@@ -1,8 +1,8 @@
 import { describe, it, expect } from "bun:test";
 import { toEngineTxs } from "./to-engine-txs";
-import type { ScenarioFile } from "./scenario.types";
+import type { ScenarioFileV2 } from "./scenario.types";
 
-const scenario: ScenarioFile = {
+const scenario: ScenarioFileV2 = {
   version: 2,
   creator: "555",
   accounts: [],

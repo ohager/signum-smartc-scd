@@ -11,7 +11,7 @@ import { DebugController } from "../debug-controller";
 import { ScSimulatorEngine } from "../engine/simulator-engine";
 import { parseScenario, defaultScenario } from "../scenario/scenario-io";
 import type { DebugState, LedgerState } from "../engine/engine.types";
-import type { ScenarioFile } from "../scenario/scenario.types";
+import type { ScenarioFileV2 } from "../scenario/scenario.types";
 import { DebugToolbar } from "./debug-toolbar";
 import { DebugSidePanel } from "./debug-side-panel";
 import {
@@ -80,7 +80,7 @@ export function DebugView({
   // nothing to pick.
   const [useDefault, setUseDefault] = useState(false);
 
-  const scenario: ScenarioFile = useMemo(() => {
+  const scenario: ScenarioFileV2 = useMemo(() => {
     const entry = scenarios.find((s) => s.name === selectedName);
     if (!entry) return defaultScenario();
     try {
@@ -130,7 +130,7 @@ function DebugSession({
   onClose,
 }: {
   source: string;
-  scenario: ScenarioFile;
+  scenario: ScenarioFileV2;
   scenarios: ScenarioEntry[];
   selectedName: string;
   onSelectScenario: (name: string) => void;

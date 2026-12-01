@@ -1,5 +1,5 @@
 import type { DebugState, LedgerState, SimulatorEngine } from "./engine.types";
-import type { ScenarioFile } from "../scenario/scenario.types";
+import type { ScenarioFileV2 } from "../scenario/scenario.types";
 
 /** Deterministic in-memory engine for testing the controller + UI without the real simulator. */
 export class FakeEngine implements SimulatorEngine {
@@ -8,7 +8,7 @@ export class FakeEngine implements SimulatorEngine {
   private steps = 0;
   private finished = false;
   private block = 0;
-  private scenario: ScenarioFile | null = null;
+  private scenario: ScenarioFileV2 | null = null;
   private breakpoints = new Set<number>();
   lastCreatorId?: string;
 
@@ -20,7 +20,7 @@ export class FakeEngine implements SimulatorEngine {
     this.finished = false;
     this.block = 0;
   }
-  applyScenario(scenario: ScenarioFile): void {
+  applyScenario(scenario: ScenarioFileV2): void {
     this.scenario = scenario;
     this.ptr = 0;
     this.steps = 0;
