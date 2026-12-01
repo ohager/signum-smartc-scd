@@ -64,7 +64,7 @@
     "deleted": "Vom Assistenten entfernt. Klicken, um den entfernten Text anzuzeigen.",
     "previous": "Vorheriger Text"
   },
-  "touched": "Vom Assistenten geändert",
+  "touched": "Vom Assistenten geändert. Der Punkt verschwindet, sobald du die Datei öffnest.",
   "feed": {
     "title": "Aktivität des Assistenten",
     "description": "Was der Assistent in dieser Sitzung getan hat, nach Runden gruppiert.",

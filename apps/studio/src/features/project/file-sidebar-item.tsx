@@ -21,6 +21,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { touchedFilesAtom } from "@/features/assistant/state";
 import { revealFileRequestAtom } from "@/stores/project-tree-atoms";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { toast } from "sonner";
 import { t } from "@/i18n/runtime";
 
@@ -100,14 +101,25 @@ export function FileSidebarItem({ file, projectId }: Props) {
           className="flex-1"
         >
           <FileIcon className="h-4 w-4" />
-          <span>{file.name}</span>
+          {/* The dot sits right after the name rather than at the row's end,
+              where the hover "more" action would cover it. The name truncates;
+              the dot never does. */}
+          <span className="min-w-0 truncate">{file.name}</span>
           {touched && (
-            <span
-              role="img"
-              aria-label={t("assistant.touched")}
-              title={t("assistant.touched")}
-              className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-2)]"
-            />
+            <Tooltip delayDuration={300}>
+              <TooltipTrigger asChild>
+                <span
+                  role="img"
+                  aria-label={t("assistant.touched")}
+                  className="-m-1 flex shrink-0 items-center justify-center p-1"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-2)]" />
+                </span>
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                <p>{t("assistant.touched")}</p>
+              </TooltipContent>
+            </Tooltip>
           )}
         </SidebarMenuSubButton>
 
