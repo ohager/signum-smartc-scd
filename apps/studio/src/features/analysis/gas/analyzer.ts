@@ -34,12 +34,11 @@ export const SIGNA_PER_STEP = 0.001;
 export const API_STEP_MULTIPLIER = 10;
 export const DEFAULT_LOOP_CAP = 10;
 const COMPUTE_GUARD = 5_000_000;
-// Recursion-depth guard for the maxCost DFS. A large loopCap over nested loops
-// makes the longest path (hence the DFS depth) explode; without this the walk
-// overflows the JS call stack and the whole analysis throws ("Maximum call
-// stack size exceeded"). Hitting it degrades gracefully: the branch is treated
-// as blocked and capHit is raised, so MAX becomes a flagged lower bound instead
-// of a crash. Kept well under the engine's native frame limit.
+// Path-length guard for the MAX walk. A large loopCap over nested loops makes
+// the longest path explode; past this depth a branch is treated as blocked and
+// capHit is raised, so MAX becomes a flagged lower bound. The walk is iterative
+// (see longestPath) and no longer needs it to protect the JS stack; it stays so
+// MAX figures match the skill's analyzer, whose logic this ports.
 const MAX_DFS_DEPTH = 6000;
 // getNextTx() compiles to this CIYAM AT API function — the tx-loop anchor.
 const GET_NEXT_TX_API = /a_to_tx_after_timestamp/i;
@@ -206,6 +205,11 @@ function makeGraph(instrs: Instr[], { loopCap, txLoopExit }: GraphOpts) {
         }
     }
 
+    // successors() is pure and the MAX walk asks for the same nodes millions of times.
+    // Precomputed densely: a lazily, out-of-order filled array can fall back to sparse storage.
+    const succAll: number[][] = instrs.map((_, i) => successors(i));
+    const succOf = (i: number): number[] => succAll[i] ?? [];
+
     // Edge classification relative to the current node.
     //   'exit'    → tx-loop back-edge: ends this activation (never multiplied)
     //   'loop'    → inner back-edge: capped at loopCap for MAX
@@ -250,44 +254,118 @@ function makeGraph(instrs: Instr[], { loopCap, txLoopExit }: GraphOpts) {
 
     /** Longest path with each inner back-edge taken at most `loopCap` times. */
     function maxCost(entry: number, inProgress: Set<number>): CostResult {
-        const backUse = new Map<string, number>();
+        const { total, capHit } = longestPath(entry, inProgress, null);
+        return { total: total === -Infinity ? 0 : total, capHit };
+    }
+
+    /*
+     * The MAX walk behind maxCost (target null: to any terminator or tx-loop exit) and
+     * maxCostTo (arriving at target, which itself costs nothing). A depth-first search
+     * that takes each inner back-edge at most `loopCap` times per path.
+     *
+     * Iterative with an explicit frame stack, not recursive: path length grows with
+     * loop body x loopCap, and a call first reached deep in the walk starts another
+     * walk on top of it. Recursion overflowed the analysis worker's small stack on
+     * real contracts (#48). Visiting order, guards and back-edge bookkeeping are the
+     * recursive version's, so the figures are unchanged.
+     */
+    function longestPath(entry: number, inProgress: Set<number>, target: number | null): CostResult {
+        const toTarget = target !== null;
+        // Back-edge uses on the current path, at node * 2 + the successor's slot (a node
+        // has at most two successors). A typed array, not a Map: the walk updates it on
+        // every back-edge step and every backtrack, and a Map made that the hot spot.
+        const backUse = new Int32Array(instrs.length * 2);
+        // A callee's cost depends only on (target, inProgress), and inProgress is fixed for this walk.
+        const calleeCost = new Map<number, number>();
         let expansions = 0;
         let capHit = false;
 
-        function dfs(node: number, depth: number): number {
-            if (++expansions > COMPUTE_GUARD) { capHit = true; return 0; }
-            // Bound recursion depth: a large loopCap over nested loops makes the
-            // longest path deep enough to overflow the JS stack. Treat an
-            // over-deep branch as blocked and flag it, rather than throwing.
-            if (depth > MAX_DFS_DEPTH) { capHit = true; return 0; }
-            const ins = instrs[node]!;
-            let w = stepCost(ins);
-            if (ins.kind === 'call') w += callCost(ins.callTarget, inProgress, 'max');
+        // Frame stack as parallel arrays; a walk pushes millions of frames on big contracts.
+        // All walk state stays in locals of this one loop (no inner closure capturing it):
+        // closure-captured counters made the cold first run markedly slower.
+        const fNode: number[] = [];
+        const fDepth: number[] = [];
+        const fW: number[] = [];
+        const fNext: number[] = [];
+        const fBest: number[] = [];
+        const fKey: number[] = []; // back-edge taken to the child in progress, or -1
+        const fUsed: number[] = [];
+        let top = -1;
 
-            const succ = successors(node);
-            if (succ.length === 0) return w; // genuine terminator
-
-            let best = -Infinity;
-            for (const s of succ) {
-                const ek = edgeKind(node, s);
-                if (ek === 'exit') { best = Math.max(best, 0); continue; } // activation ends here
-                if (ek === 'loop') {
-                    const key = `${node}->${s}`;
-                    const used = backUse.get(key) ?? 0;
-                    if (used >= loopCap) { capHit = true; continue; }
-                    backUse.set(key, used + 1);
-                    best = Math.max(best, dfs(s, depth + 1));
-                    backUse.set(key, used);
+        // Each turn either enters `node` (pending) or resumes the top frame with `result`.
+        let node = entry;
+        let depth = 0;
+        let pending = true;
+        let result = 0;
+        for (;;) {
+            if (pending) {
+                pending = false;
+                let value: number | null = null;
+                if (toTarget && node === target) value = 0; // arrived; target's own cost belongs to the body
+                else if (++expansions > COMPUTE_GUARD || depth > MAX_DFS_DEPTH) {
+                    capHit = true;
+                    value = toTarget ? -Infinity : 0;
                 } else {
-                    best = Math.max(best, dfs(s, depth + 1));
+                    const ins = instrs[node]!;
+                    let w = stepCost(ins);
+                    if (ins.kind === 'call' && ins.callTarget != null) {
+                        let c = calleeCost.get(ins.callTarget);
+                        if (c === undefined) calleeCost.set(ins.callTarget, (c = callCost(ins.callTarget, inProgress, 'max')));
+                        w += c;
+                    }
+                    if (!toTarget && succOf(node).length === 0) value = w; // genuine terminator
+                    else {
+                        top++;
+                        fNode[top] = node; fDepth[top] = depth; fW[top] = w; fNext[top] = 0;
+                        fBest[top] = -Infinity; fKey[top] = -1; fUsed[top] = 0;
+                    }
                 }
+                if (value === null) continue; // frame pushed: start on its successors
+                result = value;
+                if (top < 0) break; // the entry itself resolved at once
+                // A child just returned: undo its back-edge use, keep the better path.
+                if (fKey[top]! >= 0) { backUse[fKey[top]!] = fUsed[top]!; fKey[top] = -1; }
+                if (result > fBest[top]!) fBest[top] = result;
             }
-            if (best === -Infinity) return -Infinity; // all continuations blocked → invalid path
-            return w + best;
-        }
 
-        const total = dfs(entry, 0);
-        return { total: total === -Infinity ? 0 : total, capHit };
+            const f = top;
+            const at = fNode[f]!;
+            const succ = succOf(at);
+            let child = -1;
+            while (fNext[f]! < succ.length) {
+                const s = succ[fNext[f]!++]!;
+                const ek = edgeKind(at, s);
+                if (ek === 'exit') {
+                    // Ends the activation; never reaches a target.
+                    if (!toTarget) fBest[f] = Math.max(fBest[f]!, 0);
+                    continue;
+                }
+                if (ek === 'loop') {
+                    const key = at * 2 + fNext[f]! - 1;
+                    const used = backUse[key]!;
+                    if (used >= loopCap) { capHit = true; continue; }
+                    backUse[key] = used + 1;
+                    fKey[f] = key;
+                    fUsed[f] = used;
+                }
+                child = s;
+                break;
+            }
+
+            if (child >= 0) {
+                node = child;
+                depth = fDepth[f]! + 1;
+                pending = true;
+                continue;
+            }
+            // Frame done. -Infinity: every continuation blocked (no valid path / no path to target).
+            result = fBest[f] === -Infinity ? -Infinity : fW[f]! + fBest[f]!;
+            top--;
+            if (top < 0) break;
+            if (fKey[top]! >= 0) { backUse[fKey[top]!] = fUsed[top]!; fKey[top] = -1; }
+            if (result > fBest[top]!) fBest[top] = result;
+        }
+        return { total: result, capHit };
     }
 
     /** Is any instruction satisfying `pred` reachable from `entry` (following calls, not tx-loop exits)? */
@@ -340,37 +418,7 @@ function makeGraph(instrs: Instr[], { loopCap, txLoopExit }: GraphOpts) {
     }
 
     function maxCostTo(entry: number, target: number, inProgress: Set<number>): CostResult {
-        const backUse = new Map<string, number>();
-        let expansions = 0;
-        let capHit = false;
-
-        function dfs(node: number, depth: number): number {
-            if (node === target) return 0; // arrived — target's own cost belongs to the body
-            if (++expansions > COMPUTE_GUARD) { capHit = true; return -Infinity; }
-            if (depth > MAX_DFS_DEPTH) { capHit = true; return -Infinity; }
-            const ins = instrs[node]!;
-            let w = stepCost(ins);
-            if (ins.kind === 'call') w += callCost(ins.callTarget, inProgress, 'max');
-
-            let best = -Infinity;
-            for (const s of successors(node)) {
-                const ek = edgeKind(node, s);
-                if (ek === 'exit') continue; // leaving the activation never reaches target
-                if (ek === 'loop') {
-                    const key = `${node}->${s}`;
-                    const used = backUse.get(key) ?? 0;
-                    if (used >= loopCap) { capHit = true; continue; }
-                    backUse.set(key, used + 1);
-                    best = Math.max(best, dfs(s, depth + 1));
-                    backUse.set(key, used);
-                } else {
-                    best = Math.max(best, dfs(s, depth + 1));
-                }
-            }
-            return best === -Infinity ? -Infinity : w + best; // -Infinity → no path to target
-        }
-
-        const total = dfs(entry, 0);
+        const { total, capHit } = longestPath(entry, inProgress, target);
         return { total: total === -Infinity ? Infinity : total, capHit };
     }
 
