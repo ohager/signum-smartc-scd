@@ -76,6 +76,18 @@ describe("my-contract", () => {
 
 [Tip Jar](/zh-cn/quick-start/#test) 的测试就是第 1 点和第 2 点的小示例。
 
+### 使用场景文件 {#use-a-scenario-file}
+
+测试可以直接运行模拟器场景：导入 `.scenario.json` 文件，并把它的交易交给 testbed。请参阅[在测试中使用同一个文件](/zh-cn/guides/simulating/#use-the-same-file-in-a-test)。
+
+```ts
+import scenario from "./tip-jar.scenario.json";
+
+const testbed = new SimulatorTestbed()
+  .loadContract(ContractCode)
+  .runScenario(scenario.transactions);
+```
+
 ## 运行测试 {#run-tests}
 
 - 工具栏中的**运行**会运行整个文件。

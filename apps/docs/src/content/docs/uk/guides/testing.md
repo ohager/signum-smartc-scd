@@ -95,6 +95,18 @@ describe("my-contract", () => {
 
 Тести [Tip Jar](/uk/quick-start/#test) — невеликий приклад пунктів 1 і 2.
 
+### Файл сценарію в тесті {#use-a-scenario-file}
+
+Тест може запустити сценарій симулятора напряму: імпортуйте файл `.scenario.json` і передайте його транзакції testbed. Див. [Той самий файл у тесті](/uk/guides/simulating/#use-the-same-file-in-a-test).
+
+```ts
+import scenario from "./tip-jar.scenario.json";
+
+const testbed = new SimulatorTestbed()
+  .loadContract(ContractCode)
+  .runScenario(scenario.transactions);
+```
+
 ## Запуск тестів {#run-tests}
 
 - **Запустити** на панелі інструментів запускає весь файл.

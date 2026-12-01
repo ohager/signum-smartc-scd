@@ -30,39 +30,51 @@ ativação, o suficiente para ver o contrato começar.
 
 ## Escrever um cenário {#write-a-scenario}
 
-Um cenário é um arquivo `.scenario.json`:
+Um cenário é um arquivo `.scenario.json`. Suas transações usam o formato do próprio simulador, então o mesmo arquivo também roda em um teste (veja abaixo).
 
 ```json
 {
-  "version": 2,
-  "creator": "555",
+  "version": 3,
   "accounts": [
-    { "id": "1001", "balance": "100_0000_0000" }
+    { "id": "1001", "balance": "100_0000_0000" },
+    { "id": "555", "balance": "100_0000_0000" }
   ],
   "transactions": [
-    { "block": 1, "sender": "1001", "amount": "2_2500_0000" },
-    { "block": 2, "sender": "555", "amount": "2500_0000", "messageHex": "0100000000000000" }
+    { "blockheight": 0, "sender": "1001", "recipient": "1", "amount": "2_2500_0000" },
+    { "blockheight": 1, "sender": "555", "recipient": "1", "amount": "2500_0000", "messageArr": ["1"] }
   ]
 }
 ```
 
-| Campo          | Significado                                                                |
-| -------------- | -------------------------------------------------------------------------- |
-| `creator`      | A conta que implanta o contrato                                            |
-| `accounts`     | Contas e seus saldos iniciais, em planck (1 SIGNA = `1_0000_0000`)         |
-| `transactions` | O que chega ao contrato: `block` (a partir de 1), `sender`, `amount`       |
-| `message`      | Opcional: uma mensagem de texto                                            |
-| `messageHex`   | Opcional: uma mensagem binária, como um código de método (veja abaixo)     |
-| `txId`         | Opcional: um ID de transação fixo; aleatório se omitido                    |
+| Campo          | Significado                                                                                         |
+| -------------- | --------------------------------------------------------------------------------------------------- |
+| `transactions` | O que acontece: `blockheight` (a partir de 0), `sender`, `recipient`, `amount`                      |
+| `messageArr`   | Opcional: a mensagem como números, por ex. `["2", "100"]` para o método 2 com o argumento 100       |
+| `messageText`  | Opcional: uma mensagem de texto                                                                     |
+| `messageHex`   | Opcional: a mensagem em hex, 8 bytes por número, byte menos significativo primeiro                  |
+| `txid`         | Opcional: um id de transação fixo; aleatório se omitido                                             |
+| `accounts`     | Opcional: saldos iniciais em planck (1 SIGNA = `1_0000_0000`), para que nenhum saldo fique negativo |
+| `creator`      | Opcional: a conta que implanta o contrato; `555` se omitido                                         |
+| `contractId`   | Opcional: o id do contrato (veja abaixo)                                                            |
+| `initializers` | Opcional: valores para os defines `TESTBED_` do contrato, como nos testes                           |
 
-Os números são escritos como strings, e separadores `_` são permitidos. O editor
-verifica o arquivo enquanto você digita e não simula um cenário que não consegue ler;
-**Simular** na barra de ferramentas do editor de cenários o executa.
+Números são escritos como strings, e separadores `_` são permitidos. O editor verifica o arquivo enquanto você digita e não simula um cenário que não consegue ler; **Simular** na barra de ferramentas do editor de cenários o executa.
 
-`messageHex` guarda a mensagem como números de 8 bytes cada, com o byte menos
-significativo primeiro: o código de método `1` é `0100000000000000`, o método `2` com o
-argumento `100` é `0200000000000000` seguido de `6400000000000000`. Nos testes,
-`asHexMessage([2n, 100n])` monta a mesma string.
+O contrato recebe o id de `contractId`; senão, o `recipient` comum a todas as transações; senão, `999`. Se as transações vão para destinatários diferentes, como um pagamento para outra conta, defina `contractId`. Arquivos no formato antigo (`"version": 2`, com `block` a partir de 1) continuam carregando.
+
+### Usar o mesmo arquivo em um teste {#use-the-same-file-in-a-test}
+
+Importe o cenário em um teste e passe as transações dele para o testbed:
+
+```ts
+import scenario from "./tip-jar.scenario.json";
+
+const testbed = new SimulatorTestbed()
+  .loadContract(ContractCode)
+  .runScenario(scenario.transactions);
+```
+
+O testbed numera os contratos a partir de `1`, então um cenário para um teste como este envia para `"recipient": "1"`. Com `loadContract(code, { contractId: 999n })`, use `"999"`.
 
 ## Executar e avançar {#run-and-step}
 

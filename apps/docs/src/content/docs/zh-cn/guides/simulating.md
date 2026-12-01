@@ -22,34 +22,51 @@ description: 通过场景和断点，在模拟链上单步执行你的合约—�
 
 ## 编写场景 {#write-a-scenario}
 
-场景是一个 `.scenario.json` 文件：
+场景是一个 `.scenario.json` 文件。它的交易使用模拟器自己的格式，因此同一个文件也能在测试中运行（见下文）。
 
 ```json
 {
-  "version": 2,
-  "creator": "555",
+  "version": 3,
   "accounts": [
-    { "id": "1001", "balance": "100_0000_0000" }
+    { "id": "1001", "balance": "100_0000_0000" },
+    { "id": "555", "balance": "100_0000_0000" }
   ],
   "transactions": [
-    { "block": 1, "sender": "1001", "amount": "2_2500_0000" },
-    { "block": 2, "sender": "555", "amount": "2500_0000", "messageHex": "0100000000000000" }
+    { "blockheight": 0, "sender": "1001", "recipient": "1", "amount": "2_2500_0000" },
+    { "blockheight": 1, "sender": "555", "recipient": "1", "amount": "2500_0000", "messageArr": ["1"] }
   ]
 }
 ```
 
-| 字段           | 含义                                                                       |
-| -------------- | -------------------------------------------------------------------------- |
-| `creator`      | 部署合约的账户                                                             |
-| `accounts`     | 账户及其初始余额，以 planck 计（1 SIGNA = `1_0000_0000`）                  |
-| `transactions` | 到达合约的内容：`block`（从 1 开始）、`sender`、`amount`                   |
-| `message`      | 可选：文本消息                                                             |
-| `messageHex`   | 可选：二进制消息，例如方法码（见下文）                                     |
-| `txId`         | 可选：固定的交易 ID；省略则随机生成                                        |
+| 字段             | 含义                                                        |
+| -------------- | --------------------------------------------------------- |
+| `transactions` | 发生的事情：`blockheight`（从 0 开始）、`sender`、`recipient`、`amount` |
+| `messageArr`   | 可选：以数字表示的消息，例如方法 2、参数 100 写作 `["2", "100"]`               |
+| `messageText`  | 可选：文本消息                                                   |
+| `messageHex`   | 可选：十六进制消息，每个数字 8 字节，低位字节在前                                |
+| `txid`         | 可选：固定的交易 ID；省略则随机                                         |
+| `accounts`     | 可选：以 planck 计的初始余额（1 SIGNA = `1_0000_0000`），这样余额不会变成负数    |
+| `creator`      | 可选：部署合约的账户；省略则为 `555`                                     |
+| `contractId`   | 可选：合约的 ID（见下文）                                            |
+| `initializers` | 可选：合约 `TESTBED_` 定义的值，与测试中相同                              |
 
-数字写成字符串，允许使用 `_` 分隔符。编辑器会在你输入时检查文件，并且不会模拟它无法读取的场景；场景编辑器工具栏中的**模拟**会运行它。
+数字写成字符串，允许使用 `_` 分隔符。编辑器会在你输入时检查文件，不会模拟它无法读取的场景；场景编辑器工具栏中的**模拟**会运行它。
 
-`messageHex` 把消息表示为一个个 8 字节的数字，低位字节在前：方法码 `1` 是 `0100000000000000`，方法 `2` 带参数 `100` 则是 `0200000000000000` 后面跟着 `6400000000000000`。在测试中，`asHexMessage([2n, 100n])` 会构建出同样的字符串。
+合约的 ID 取自 `contractId`；否则取所有交易共同的 `recipient`；否则为 `999`。如果交易发往不同的接收方，例如向另一个账户付款，请设置 `contractId`。旧格式的文件（`"version": 2`，`block` 从 1 开始）仍然可以加载。
+
+### 在测试中使用同一个文件 {#use-the-same-file-in-a-test}
+
+在测试中导入场景，并把它的交易交给 testbed：
+
+```ts
+import scenario from "./tip-jar.scenario.json";
+
+const testbed = new SimulatorTestbed()
+  .loadContract(ContractCode)
+  .runScenario(scenario.transactions);
+```
+
+testbed 从 `1` 开始为合约编号，因此用于此类测试的场景发送到 `"recipient": "1"`。如果使用 `loadContract(code, { contractId: 999n })`，请用 `"999"`。
 
 ## 运行与单步 {#run-and-step}
 

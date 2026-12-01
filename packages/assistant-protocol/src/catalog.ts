@@ -48,11 +48,11 @@ export interface ToolDef {
 const P = "Paths are absolute within the Studio workspace: /<project>/<file>, e.g. /my-contract/contract.smart.c.";
 
 const SCENARIO_FORMAT = [
-  'Scenario file format (*.scenario.json, JSON5 allowed): { "version": 2, "creator": "<account id>",',
-  '"accounts": [{ "id": "<account id>", "balance": "<NQT>" }],',
-  '"transactions": [{ "block": <n>, "sender": "<account id>", "amount": "<NQT>", "txId"?: "<id>", "message"?: "<text>", "messageHex"?: "<hex>" }] }.',
+  "Scenario file format (*.scenario.json, JSON5 allowed): { \"version\": 3, \"transactions\": [{ \"blockheight\": <n, 0-based>, \"sender\": \"<account id>\", \"recipient\": \"<contract id>\", \"amount\": \"<NQT>\", \"messageArr\"?: [\"<long>\", ...], \"messageText\"?: \"<text>\", \"messageHex\"?: \"<hex>\", \"txid\"?: \"<id>\" }],",
+  "\"creator\"?: \"<account id, default 555>\", \"contractId\"?: \"<id>\", \"accounts\"?: [{ \"id\": \"<account id>\", \"balance\": \"<NQT>\" }], \"initializers\"?: { \"<name>\": \"<value>\" } }.",
   "Ids and amounts are numeric strings; amounts are in NQT (1 Signa = 100000000) and may use _ separators, e.g. \"5_0000_0000\".",
-  "block 1 is the first forged block, the one that activates the contract; every sender should be listed in accounts with enough balance.",
+  "The contract is loaded at contractId, else at the recipient all transactions share, else 999; initializers become #define TESTBED_<name>. List senders in accounts with enough balance.",
+  "The same file runs in a test: import scenario from \"./x.scenario.json\"; testbed.runScenario(scenario.transactions). Version 2 files still load.",
 ].join(" ");
 
 function def<N extends ToolName>(name: N, kind: ToolKind, timeoutMs: number, description: string): ToolDef {

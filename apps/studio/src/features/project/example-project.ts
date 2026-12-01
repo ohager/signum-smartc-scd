@@ -175,7 +175,7 @@ describe("tip-jar", () => {
 `;
 
 const SCENARIO = `{
-  "version": 2,
+  "version": 3,
   "creator": "555",
   "accounts": [
     { "id": "555", "balance": "100_0000_0000" },
@@ -183,10 +183,10 @@ const SCENARIO = `{
     { "id": "1002", "balance": "100_0000_0000" }
   ],
   "transactions": [
-    { "block": 1, "sender": "1001", "amount": "2_2500_0000" },
-    { "block": 2, "sender": "1002", "amount": "1_2500_0000" },
-    { "block": 3, "sender": "1001", "amount": "5_2500_0000" },
-    { "block": 4, "sender": "555", "amount": "2500_0000", "messageHex": "0100000000000000" }
+    { "blockheight": 0, "sender": "1001", "recipient": "1", "amount": "2_2500_0000" },
+    { "blockheight": 1, "sender": "1002", "recipient": "1", "amount": "1_2500_0000" },
+    { "blockheight": 2, "sender": "1001", "recipient": "1", "amount": "5_2500_0000" },
+    { "blockheight": 3, "sender": "555", "recipient": "1", "amount": "2500_0000", "messageArr": ["1"] }
   ]
 }
 `;

@@ -32,9 +32,10 @@ describe("catalog", () => {
     expect(toolDef("run_scenario")!.input.safeParse({ path: "/p/s.scenario.json", extraBlocks: 101 }).success).toBe(false);
     expect(toolDef("run_scenario")!.input.safeParse({ path: "/p/s.scenario.json", extraBlocks: 0 }).success).toBe(true);
   });
-  it("run_scenario describes the v2 scenario format", () => {
+  it("run_scenario describes the v3 scenario format (#49)", () => {
     const d = toolDef("run_scenario")!.description;
-    for (const word of ['"version": 2', "creator", "accounts", "transactions", "block 1"]) expect(d).toContain(word);
+    for (const word of ['"version": 3', '"blockheight"', '"recipient"', '"messageArr"', "contractId", "initializers", "runScenario(scenario.transactions)", "Version 2"])
+      expect(d).toContain(word);
   });
   it("the token hint sends the user to the Studio and never asks for the token", () => {
     expect(DEFAULT_HINTS.git_no_token).toContain("Studio");

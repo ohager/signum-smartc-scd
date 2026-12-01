@@ -95,6 +95,18 @@ Para cada método do seu contrato, mire em pelo menos:
 
 Os testes do [Tip Jar](/pt-br/quick-start/#test) são um pequeno exemplo dos itens 1 e 2.
 
+### Usar um arquivo de cenário {#use-a-scenario-file}
+
+Um teste pode rodar um cenário do simulador diretamente: importe o arquivo `.scenario.json` e passe as transações dele para o testbed. Veja [Usar o mesmo arquivo em um teste](/pt-br/guides/simulating/#use-the-same-file-in-a-test).
+
+```ts
+import scenario from "./tip-jar.scenario.json";
+
+const testbed = new SimulatorTestbed()
+  .loadContract(ContractCode)
+  .runScenario(scenario.transactions);
+```
+
 ## Executar testes {#run-tests}
 
 - **Executar** na barra de ferramentas roda o arquivo inteiro.

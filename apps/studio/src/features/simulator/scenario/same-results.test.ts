@@ -3,26 +3,14 @@ import { SimulatorTestbed } from "signum-smartc-testbed";
 import { EXAMPLE_ENTRY, EXAMPLE_FILES } from "@/features/project/example-project";
 import { ScSimulatorEngine } from "../engine/simulator-engine";
 import type { ScenarioFile } from "./scenario.types";
+import { parseScenario } from "./scenario-io";
 
 /*
  * #49's promise: one v3 file, the same outcome in the Studio simulator and in a test.
- * The Tip Jar: three tips, then the creator withdraws (method 1 via messageArr).
+ * The Tip Jar's own scenario: three tips, then the creator withdraws (method 1 via messageArr).
  */
-const TIP_JAR: ScenarioFile = {
-  version: 3,
-  creator: "555",
-  accounts: [
-    { id: "555", balance: "100_0000_0000" },
-    { id: "1001", balance: "100_0000_0000" },
-    { id: "1002", balance: "100_0000_0000" },
-  ],
-  transactions: [
-    { blockheight: 0, sender: "1001", recipient: "1", amount: "2_2500_0000" },
-    { blockheight: 1, sender: "1002", recipient: "1", amount: "1_2500_0000" },
-    { blockheight: 2, sender: "1001", recipient: "1", amount: "5_2500_0000" },
-    { blockheight: 3, sender: "555", recipient: "1", amount: "2500_0000", messageArr: ["1"] },
-  ],
-};
+// The scenario the Tip Jar example ships, so this also proves the shipped file.
+const TIP_JAR: ScenarioFile = parseScenario(EXAMPLE_FILES.find((f) => f.name === "tip-jar.scenario.json")!.content);
 
 const contract = EXAMPLE_FILES.find((f) => f.name === EXAMPLE_ENTRY)!.content;
 

@@ -30,39 +30,51 @@ transaction, which is enough to watch the contract start.
 
 ## Write a scenario
 
-A scenario is a `.scenario.json` file:
+A scenario is a `.scenario.json` file. Its transactions use the simulator's own format, so the same file also runs in a test (see below).
 
 ```json
 {
-  "version": 2,
-  "creator": "555",
+  "version": 3,
   "accounts": [
-    { "id": "1001", "balance": "100_0000_0000" }
+    { "id": "1001", "balance": "100_0000_0000" },
+    { "id": "555", "balance": "100_0000_0000" }
   ],
   "transactions": [
-    { "block": 1, "sender": "1001", "amount": "2_2500_0000" },
-    { "block": 2, "sender": "555", "amount": "2500_0000", "messageHex": "0100000000000000" }
+    { "blockheight": 0, "sender": "1001", "recipient": "1", "amount": "2_2500_0000" },
+    { "blockheight": 1, "sender": "555", "recipient": "1", "amount": "2500_0000", "messageArr": ["1"] }
   ]
 }
 ```
 
-| Field          | Meaning                                                                    |
-| -------------- | -------------------------------------------------------------------------- |
-| `creator`      | The account that deploys the contract                                      |
-| `accounts`     | Accounts and their starting balances, in planck (1 SIGNA = `1_0000_0000`)  |
-| `transactions` | What reaches the contract: `block` (from 1), `sender`, `amount`            |
-| `message`      | Optional: a text message                                                   |
-| `messageHex`   | Optional: a binary message, such as a method code (see below)              |
-| `txId`         | Optional: a fixed transaction id; random if omitted                        |
+| Field          | Meaning                                                                                      |
+| -------------- | -------------------------------------------------------------------------------------------- |
+| `transactions` | What happens: `blockheight` (from 0), `sender`, `recipient`, `amount`                        |
+| `messageArr`   | Optional: the message as numbers, e.g. `["2", "100"]` for method 2 with the argument 100     |
+| `messageText`  | Optional: a text message                                                                     |
+| `messageHex`   | Optional: the message as hex, 8 bytes per number, least significant byte first               |
+| `txid`         | Optional: a fixed transaction id; random if omitted                                          |
+| `accounts`     | Optional: starting balances in planck (1 SIGNA = `1_0000_0000`), so no balance goes negative |
+| `creator`      | Optional: the account that deploys the contract; `555` if omitted                            |
+| `contractId`   | Optional: the contract's id (see below)                                                      |
+| `initializers` | Optional: values for the contract's `TESTBED_` defines, as in tests                          |
 
-Numbers are written as strings, and `_` separators are allowed. The editor checks the
-file as you type and won't simulate a scenario it can't read; **Simulate** in the
-scenario editor's toolbar runs it.
+Numbers are written as strings, and `_` separators are allowed. The editor checks the file as you type and won't simulate a scenario it can't read; **Simulate** in the scenario editor's toolbar runs it.
 
-`messageHex` holds the message as numbers of 8 bytes each, least significant byte
-first: method code `1` is `0100000000000000`, method `2` with the argument `100` is
-`0200000000000000` followed by `6400000000000000`. In tests, `asHexMessage([2n, 100n])`
-builds the same string.
+The contract gets the id in `contractId`, otherwise the `recipient` all transactions share, otherwise `999`. If transactions go to different recipients, such as a payment to another account, set `contractId`. Files in the older format (`"version": 2`, with `block` counting from 1) still load.
+
+### Use the same file in a test
+
+Import the scenario in a test and hand its transactions to the testbed:
+
+```ts
+import scenario from "./tip-jar.scenario.json";
+
+const testbed = new SimulatorTestbed()
+  .loadContract(ContractCode)
+  .runScenario(scenario.transactions);
+```
+
+The testbed numbers contracts from `1`, so a scenario for a test like this sends to `"recipient": "1"`. With `loadContract(code, { contractId: 999n })`, use `"999"`.
 
 ## Run and step
 
