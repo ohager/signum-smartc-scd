@@ -62,6 +62,8 @@ Numbers are written as strings, and `_` separators are allowed. The editor check
 
 The contract gets the id in `contractId`, otherwise the `recipient` all transactions share, otherwise `999`. If transactions go to different recipients, such as a payment to another account, set `contractId`. Files in the older format (`"version": 2`, with `block` counting from 1) still load.
 
+`initializers` follow the testbed's rules: a JSON number is a number, a string is text of at most 8 characters. Account ids are often too large for a JSON number; write them as a string ending in `n`, such as `"12345678901234567890n"`.
+
 ### Use the same file in a test
 
 Import the scenario in a test and hand its transactions to the testbed:

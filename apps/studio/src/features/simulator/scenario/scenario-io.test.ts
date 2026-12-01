@@ -100,6 +100,12 @@ describe("scenario-io (v3, #49)", () => {
     expect(scenarioIssues(v3({ transactions: [tx({ messageArr: "1" })] }))).toEqual([{ key: "messageArr", i: 0 }]);
   });
 
+  it("accepts only blockheights the simulator reads exactly (review)", () => {
+    // The simulator reads blockheight with Number(): "_" and a trailing n would become NaN.
+    for (const ok of [2, "2", "0x2"]) expect(scenarioIssues(v3({ transactions: [tx({ blockheight: ok })] }))).toEqual([]);
+    for (const bad of ["1_0", "2n", -1, 1.5]) expect(scenarioIssues(v3({ transactions: [tx({ blockheight: bad })] }))).toEqual([{ key: "number", i: 0 }]);
+  });
+
   it("rejects ambiguous recipients without contractId", () => {
     const two = [tx(), tx({ recipient: "600" })];
     expect(scenarioIssues(v3({ transactions: two }))).toEqual([{ key: "ambiguousRecipient" }]);
@@ -108,7 +114,9 @@ describe("scenario-io (v3, #49)", () => {
 
   it("rejects an initializer string over 8 characters", () => {
     expect(scenarioIssues(v3({ initializers: { label: "abcdefghi" } }))).toEqual([{ key: "initializer", name: "label" }]);
-    expect(scenarioIssues(v3({ initializers: { label: "abcdefgh", owner: "600" } }))).toEqual([]);
+    expect(scenarioIssues(v3({ initializers: { label: "abcdefgh", owner: "600", n: 7, big: "12345678901234567890n" } }))).toEqual([]);
+    // A long numeric string without the trailing n is text, and too long for it.
+    expect(scenarioIssues(v3({ initializers: { big: "12345678901234567890" } }))).toEqual([{ key: "initializer", name: "big" }]);
     expect(scenarioIssues(v3({ contractId: "abc" }))).toEqual([{ key: "contractId" }]);
   });
 

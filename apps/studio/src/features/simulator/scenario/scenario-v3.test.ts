@@ -57,10 +57,11 @@ describe("normalizeId", () => {
 });
 
 describe("injectInitializers (#49)", () => {
-  it("puts TESTBED_ defines before the source, quoting non-numeric strings", () => {
+  it("puts TESTBED_ defines before the source with the testbed's rules", () => {
     // Wrapped like the testbed does it, so `#ifdef TESTBED` blocks in contracts behave as in tests.
-    expect(injectInitializers("long x;", { owner: "600", label: "abc", n: 7 })).toBe(
-      '#ifndef TESTBED\n#define TESTBED 1\n#define TESTBED_owner 600\n#define TESTBED_label "abc"\n#define TESTBED_n 7\n#endif\nlong x;',
+    // Numbers bare, strings as text (even "600"), and "<digits>n" for ids beyond a JSON number.
+    expect(injectInitializers("long x;", { n: 7, text: "600", label: "abc", big: "12_345_678_901_234_567_890n" })).toBe(
+      '#ifndef TESTBED\n#define TESTBED 1\n#define TESTBED_n 7\n#define TESTBED_text "600"\n#define TESTBED_label "abc"\n#define TESTBED_big 12345678901234567890\n#endif\nlong x;',
     );
   });
 

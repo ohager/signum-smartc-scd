@@ -92,7 +92,7 @@
       "tokens": "transactions[{i}] tokens 必须是 { asset, quantity } 列表",
       "ambiguousRecipient": "交易发往多个 recipient；请设置 contractId",
       "contractId": "contractId 必须是数字账户 ID",
-      "initializer": "initializer {name}：字符串最多 8 个字符"
+      "initializer": "initializer {name}：文本最多 8 个字符；数字请写成 JSON 数字或 \"123n\""
     }
   },
   "debug": {

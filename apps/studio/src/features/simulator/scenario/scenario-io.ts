@@ -1,6 +1,6 @@
 import JSON5 from "json5";
 import type { ScenarioFile, ScenarioFileV2 } from "./scenario.types";
-import { normalizeId, upgradeScenario } from "./scenario-v3";
+import { BIG_LITERAL, normalizeId, upgradeScenario } from "./scenario-v3";
 import { t } from "@/i18n/runtime";
 
 export function defaultScenario(): ScenarioFile {
@@ -31,6 +31,10 @@ const isNum3 = (v: unknown, signed = false): boolean => {
   const body = v.replace(/^-/, "").replace(/n$/, "");
   return /^0x[0-9a-f_]*[0-9a-f][0-9a-f_]*$/i.test(body) || /^[0-9_]*[0-9][0-9_]*$/.test(body);
 };
+
+/* blockheight is read with Number() by the simulator: no "_", no trailing n. */
+const isBlockheight = (v: unknown): boolean =>
+  typeof v === "number" ? Number.isSafeInteger(v) && v >= 0 : typeof v === "string" && /^(0x[0-9a-f]+|[0-9]+)$/i.test(v);
 
 const MAX_INITIALIZER_TEXT = 8;
 
@@ -106,7 +110,7 @@ function v3Issues(v: any): ScenarioIssue[] {
       const ok =
         typeof value === "number"
           ? Number.isSafeInteger(value)
-          : typeof value === "string" && (isNum3(value, true) || value.length <= MAX_INITIALIZER_TEXT);
+          : typeof value === "string" && (BIG_LITERAL.test(value) || value.length <= MAX_INITIALIZER_TEXT);
       if (!ok) issues.push({ key: "initializer", name });
     }
   }
@@ -120,8 +124,8 @@ function v3Issues(v: any): ScenarioIssue[] {
       issues.push({ key: "recipientBlockheight", i });
       return;
     }
-    const numeric = [tx.blockheight, tx.sender, tx.recipient, tx.amount, ...(tx.txid !== undefined ? [tx.txid] : [])];
-    if (!numeric.every((n) => isNum3(n))) issues.push({ key: "number", i });
+    const numeric = [tx.sender, tx.recipient, tx.amount, ...(tx.txid !== undefined ? [tx.txid] : [])];
+    if (!isBlockheight(tx.blockheight) || !numeric.every((n) => isNum3(n))) issues.push({ key: "number", i });
     else recipients.add(normalizeId(tx.recipient));
     if (tx.messageArr !== undefined && !(Array.isArray(tx.messageArr) && tx.messageArr.every((n: unknown) => isNum3(n, true))))
       issues.push({ key: "messageArr", i });

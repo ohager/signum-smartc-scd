@@ -23,7 +23,7 @@ describe("checkScenarioText", () => {
       "transactions go to several recipients; set contractId",
     ]);
     expect(checkScenarioText(`{"version":3,"initializers":{"label":"abcdefghi"},"transactions":[${tx}]}`)).toEqual([
-      "initializer label: strings are at most 8 characters",
+      'initializer label: text is at most 8 characters; write numbers as JSON numbers or as "123n"',
     ]);
   });
 });

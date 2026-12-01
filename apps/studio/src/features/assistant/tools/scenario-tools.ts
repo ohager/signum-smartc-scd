@@ -2,6 +2,7 @@ import type { ToolArgs } from "@smartc-studio/assistant-protocol";
 import { contractOfProject } from "@/features/project/contract";
 import type { DebugStatus, EmittedTx, LedgerState, SimulatorEngine } from "@/features/simulator/engine/engine.types";
 import { parseScenario } from "@/features/simulator/scenario/scenario-io";
+import { injectInitializers, injectedLineCount } from "@/features/simulator/scenario/scenario-v3";
 import type { CompileError } from "./build-tools";
 import { AssistantFailure } from "./errors";
 import { resolveWorkspacePath, type WorkspaceFs } from "./paths";
@@ -72,7 +73,9 @@ export function createScenarioTools(deps: ScenarioToolDeps) {
         throw new AssistantFailure("file_not_found", "This project has no contract to run the scenario against.", "Write a .smart.c contract into the project first.");
       }
       const source = await textOf(fs, contract.id);
-      const errors = deps.compile(source);
+      // Compiled as the simulator will run it: with the scenario's initializers, error lines in the user's file.
+      const offset = injectedLineCount(scenario.initializers);
+      const errors = deps.compile(injectInitializers(source, scenario.initializers))?.map((e) => ({ ...e, line: Math.max(1, e.line - offset) })) ?? null;
       if (errors) return { result: { ok: false, errors } };
 
       const engine = deps.createEngine();

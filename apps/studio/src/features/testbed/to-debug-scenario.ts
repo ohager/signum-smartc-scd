@@ -46,9 +46,14 @@ export function toDebugScenario(recording: TestRecording): ScenarioFile {
     })),
     transactions,
   };
+  if (recording.contractId !== undefined) scenario.contractId = String(recording.contractId);
   if (recording.initializers) {
     scenario.initializers = Object.fromEntries(
-      Object.entries(recording.initializers).map(([name, value]) => [name, typeof value === "string" ? value : String(value)]),
+      // Text stays text; numbers stay numbers, as "<digits>n" when a JSON number can't hold them.
+      Object.entries(recording.initializers).map(([name, value]) => [
+        name,
+        typeof value === "string" ? value : Number.isSafeInteger(Number(value)) ? Number(value) : `${value}n`,
+      ]),
     );
   }
   return scenario;

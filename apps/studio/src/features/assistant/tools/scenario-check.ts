@@ -20,7 +20,7 @@ const MESSAGES: Record<ScenarioIssueKey, string> = {
   tokens: "transactions[{i}] tokens must be a list of { asset, quantity }",
   ambiguousRecipient: "transactions go to several recipients; set contractId",
   contractId: "contractId must be a numeric account id",
-  initializer: "initializer {name}: strings are at most 8 characters",
+  initializer: 'initializer {name}: text is at most 8 characters; write numbers as JSON numbers or as "123n"',
 };
 
 /** The problems of a scenario file's text, in English; empty when it is a valid v2 or v3 scenario. */

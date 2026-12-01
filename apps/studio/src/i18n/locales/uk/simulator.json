@@ -92,7 +92,7 @@
       "tokens": "transactions[{i}] tokens має бути списком { asset, quantity }",
       "ambiguousRecipient": "транзакції йдуть кільком recipients; задайте contractId",
       "contractId": "contractId має бути числовим id акаунта",
-      "initializer": "initializer {name}: рядки не довші за 8 символів"
+      "initializer": "initializer {name}: текст не довший за 8 символів; числа пишіть як числа JSON або як \"123n\""
     }
   },
   "debug": {

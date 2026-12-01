@@ -92,7 +92,7 @@
       "tokens": "transactions[{i}] tokens muss eine Liste von { asset, quantity } sein",
       "ambiguousRecipient": "Transaktionen gehen an mehrere recipients; setze contractId",
       "contractId": "contractId muss eine numerische Konto-ID sein",
-      "initializer": "Initializer {name}: Strings sind höchstens 8 Zeichen lang"
+      "initializer": "Initializer {name}: Text ist höchstens 8 Zeichen lang; Zahlen als JSON-Zahl oder als \"123n\" schreiben"
     }
   },
   "debug": {

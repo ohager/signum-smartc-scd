@@ -64,6 +64,23 @@ describe("run_scenario", () => {
     expect(r.final.memory.total).toBe(String(5_0000_0000 - 1000 + 3_0000_0000 - 1000));
   });
 
+  it("compiles with the scenario's initializers, reporting the user's lines (review)", async () => {
+    const OWNER = "#pragma maxAuxVars 2\nlong owner;\nvoid main() { owner = TESTBED_owner; }";
+    const q = await fs.createFolder(fs.rootFolderId, "q");
+    await fs.addFile(q, "owner.smart.c", "smartc", OWNER);
+    const scenario = '{ "version": 3, "initializers": { "owner": 600 }, "transactions": [{ "blockheight": 0, "sender": "1001", "recipient": "999", "amount": "5_0000_0000" }] }';
+    await fs.addFile(q, "init.scenario.json", "scenario", scenario);
+    const r = (await tools.run_scenario({ path: "/q/init.scenario.json" })).result;
+    if (!r.ok) throw new Error("expected a run, got " + JSON.stringify(r.errors));
+    expect(r.final.memory.owner).toBe("600");
+
+    const contract = fs.getFileIdByPath("/q/owner.smart.c")!;
+    await fs.saveFile(contract, OWNER.replace("owner = TESTBED_owner;", "owner = TESTBED_owner +;"));
+    const broken = (await tools.run_scenario({ path: "/q/init.scenario.json" })).result;
+    if (broken.ok) throw new Error("expected compile errors");
+    expect(broken.errors[0]!.line).toBe(3);
+  });
+
   it("runs up to the last transaction's block plus one and reports every block", async () => {
     const r = (await tools.run_scenario({ path: "/p/two.scenario.json" })).result;
     if (!r.ok) throw new Error("expected a run");

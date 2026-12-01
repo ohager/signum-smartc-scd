@@ -1,5 +1,6 @@
 import { describe, it, expect } from "bun:test";
 import { toDebugScenario } from "./to-debug-scenario";
+import { scenarioIssues } from "@/features/simulator/scenario/scenario-io";
 import type { TestRecording } from "./runner/recording";
 
 const base = (over: Partial<TestRecording> = {}): TestRecording => ({
@@ -83,6 +84,24 @@ describe("toDebugScenario", () => {
       base({ initializers: { owner: 600n, label: "abc" }, transactions: [{ blockheight: 1, recipient: 1n, amount: 1n, sender: 10n, messageArr: [1n, 2n] }] }),
     );
     expect(s.transactions[0]!.messageArr).toEqual(["1", "2"]);
-    expect(s.initializers).toEqual({ owner: "600", label: "abc" });
+    // Numbers stay numbers (or "<digits>n" beyond a JSON number), text stays text.
+    expect(s.initializers).toEqual({ owner: 600, label: "abc" });
+    const big = toDebugScenario(base({ initializers: { owner: 12345678901234567890n } }));
+    expect(big.initializers).toEqual({ owner: "12345678901234567890n" });
+  });
+
+  it("names the contract, so a replay with several recipients stays valid (review)", () => {
+    const s = toDebugScenario(
+      base({
+        contractId: 1n,
+        transactions: [
+          { blockheight: 1, recipient: 1n, amount: 5n, sender: 10n },
+          { blockheight: 2, recipient: 700n, amount: 1n, sender: 10n },
+        ],
+      }),
+    );
+    expect(s.contractId).toBe("1");
+    expect(scenarioIssues(s)).toEqual([]);
   });
 });
+

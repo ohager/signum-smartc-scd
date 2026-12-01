@@ -51,7 +51,7 @@ const SCENARIO_FORMAT = [
   "Scenario file format (*.scenario.json, JSON5 allowed): { \"version\": 3, \"transactions\": [{ \"blockheight\": <n, 0-based>, \"sender\": \"<account id>\", \"recipient\": \"<contract id>\", \"amount\": \"<NQT>\", \"messageArr\"?: [\"<long>\", ...], \"messageText\"?: \"<text>\", \"messageHex\"?: \"<hex>\", \"txid\"?: \"<id>\" }],",
   "\"creator\"?: \"<account id, default 555>\", \"contractId\"?: \"<id>\", \"accounts\"?: [{ \"id\": \"<account id>\", \"balance\": \"<NQT>\" }], \"initializers\"?: { \"<name>\": \"<value>\" } }.",
   "Ids and amounts are numeric strings; amounts are in NQT (1 Signa = 100000000) and may use _ separators, e.g. \"5_0000_0000\".",
-  "The contract is loaded at contractId, else at the recipient all transactions share, else 999; initializers become #define TESTBED_<name>. List senders in accounts with enough balance.",
+  "The contract is loaded at contractId, else at the recipient all transactions share, else 999; initializers become #define TESTBED_<name> with the testbed's rules: a JSON number is a number, a string is text (max 8 chars), \"123n\" is a big number. List senders in accounts with enough balance.",
   "The same file runs in a test: import scenario from \"./x.scenario.json\"; testbed.runScenario(scenario.transactions). Version 2 files still load.",
 ].join(" ");
 

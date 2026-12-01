@@ -242,8 +242,12 @@ describe("ScSimulatorEngine — scenario v3 (#49)", () => {
   it("applies initializers", () => {
     const e = new ScSimulatorEngine();
     e.load("#pragma maxAuxVars 2\nlong owner;\nvoid main() { owner = TESTBED_owner; }");
-    e.applyScenario(v3({ initializers: { owner: "600" } }));
+    e.applyScenario(v3({ initializers: { owner: 600 } }));
     expect(run(e).memory.owner).toBe("600");
+    const big = new ScSimulatorEngine();
+    big.load("#pragma maxAuxVars 2\nlong owner;\nvoid main() { owner = TESTBED_owner; }");
+    big.applyScenario(v3({ initializers: { owner: "9007199254740993n" } }));
+    expect(run(big).memory.owner).toBe("9007199254740993");
   });
 
   it("passes messageArr through", () => {
@@ -255,3 +259,68 @@ describe("ScSimulatorEngine — scenario v3 (#49)", () => {
     expect(run(e).memory.first).toBe("42");
   });
 });
+
+describe("ScSimulatorEngine — injected initializers keep the user's lines (review)", () => {
+  const SRC = ["#pragma maxAuxVars 2", "long owner, n;", "void main() {", "  owner = TESTBED_owner;", "  n = owner + 1;", "}"].join("\n");
+  const scenario = (initializers?: Record<string, string | number>): ScenarioFile => ({
+    version: 3,
+    ...(initializers ? { initializers } : {}),
+    transactions: [{ blockheight: 0, sender: "1001", recipient: "999", amount: "5_0000_0000" }],
+  });
+  const lines = (e: ScSimulatorEngine) => {
+    const seen: number[] = [];
+    let s = e.getState();
+    for (let i = 0; i < 200 && !["finished", "stopped", "error"].includes(s.status); i++) {
+      s = e.step();
+      if (s.currentSourceLine !== null && seen.at(-1) !== s.currentSourceLine) seen.push(s.currentSourceLine);
+    }
+    return seen;
+  };
+
+  it("reports the same source lines as without injection", () => {
+    const plain = new ScSimulatorEngine();
+    plain.load(SRC.replace("TESTBED_owner", "600"));
+    plain.applyScenario(scenario());
+    const injected = new ScSimulatorEngine();
+    injected.load(SRC);
+    injected.applyScenario(scenario({ owner: 600 }));
+    const expected = lines(plain);
+    expect(expected.length).toBeGreaterThan(0);
+    expect(lines(injected)).toEqual(expected);
+  });
+
+  it("puts a breakpoint on the user's line and stops there", () => {
+    const e = new ScSimulatorEngine();
+    e.load(SRC);
+    e.applyScenario(scenario({ owner: 600 }));
+    e.toggleBreakpoint(5);
+    expect(e.getState().breakpoints).toEqual([5]);
+    expect(e.continue().currentSourceLine).toBe(5);
+  });
+
+  it("names the user's line in a compile error", () => {
+    const e = new ScSimulatorEngine();
+    e.load(SRC.replace("n = owner + 1;", "n = owner + ;"));
+    expect(() => e.applyScenario(scenario({ owner: 600 }))).toThrow(/At line: 5:/);
+  });
+});
+
+describe("ScSimulatorEngine — v3 numbers in creator and accounts (review)", () => {
+  const C = "#pragma maxAuxVars 2\nlong n;\nvoid main() { n = 1; }";
+  it("accepts JSON numbers and trailing-n strings wherever validation does", () => {
+    for (const creator of [600, "600n", "6_00"] as const) {
+      const e = new ScSimulatorEngine();
+      e.load(C, creator as never);
+      e.applyScenario({
+        version: 3,
+        creator: creator as never,
+        accounts: [{ id: 1001 as never, balance: 100_0000_0000 as never }, { id: "1002n", balance: "1_0000_0000n" }],
+        transactions: [{ blockheight: 0, sender: "1001", recipient: "999", amount: "5_0000_0000" }],
+      });
+      const accounts = e.getLedger().accounts;
+      expect(BigInt(accounts.find((a) => a.id === "1001")!.balance)).toBe(95_0000_0000n);
+      expect(accounts.find((a) => a.id === "1002")!.balance).toBe("100000000");
+    }
+  });
+});
+

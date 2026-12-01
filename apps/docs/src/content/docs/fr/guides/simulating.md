@@ -62,6 +62,8 @@ Les nombres s'écrivent sous forme de chaînes, et les séparateurs `_` sont aut
 
 Le contrat reçoit l'identifiant de `contractId`, sinon le `recipient` commun à toutes les transactions, sinon `999`. Si les transactions vont à des destinataires différents, par exemple un paiement vers un autre compte, définissez `contractId`. Les fichiers dans l'ancien format (`"version": 2`, avec `block` à partir de 1) se chargent toujours.
 
+`initializers` suivent les règles du testbed : un nombre JSON est un nombre, une chaîne est un texte d'au plus 8 caractères. Les identifiants de compte sont souvent trop grands pour un nombre JSON ; écrivez-les comme une chaîne terminée par `n`, par exemple `"12345678901234567890n"`.
+
 ### Utiliser le même fichier dans un test {#use-the-same-file-in-a-test}
 
 Importez le scénario dans un test et transmettez ses transactions au testbed :

@@ -63,6 +63,8 @@ Zahlen werden als Strings geschrieben, `_` als Trennzeichen ist erlaubt. Der Edi
 
 Der Contract bekommt die ID aus `contractId`, sonst den `recipient`, den alle Transaktionen gemeinsam haben, sonst `999`. Gehen Transaktionen an verschiedene Empfänger, etwa eine Zahlung an ein anderes Konto, setze `contractId`. Dateien im älteren Format (`"version": 2`, mit `block` ab 1) werden weiterhin geladen.
 
+`initializers` folgen den Regeln des Testbeds: Eine JSON-Zahl ist eine Zahl, ein String ist Text mit höchstens 8 Zeichen. Konto-IDs sind oft zu groß für eine JSON-Zahl; schreibe sie als String mit `n` am Ende, etwa `"12345678901234567890n"`.
+
 ### Dieselbe Datei in einem Test verwenden {#use-the-same-file-in-a-test}
 
 Importiere das Szenario in einem Test und gib seine Transaktionen an das Testbed:

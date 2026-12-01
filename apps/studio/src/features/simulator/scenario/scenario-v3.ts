@@ -41,21 +41,36 @@ export function resolveContractId(s: ScenarioFile): string | null {
   return recipients.size === 1 ? [...recipients][0]! : null;
 }
 
-const NUMERIC = /^-?(0x[0-9a-f_]+|[0-9_]+)n?$/i;
+/*
+ * A big number in a string: digits (or 0x…) with a trailing n, like a JS bigint literal.
+ * Signum account ids exceed what a JSON number holds exactly, so this is how a scenario
+ * says "the number 12345678901234567890" for an initializer.
+ */
+export const BIG_LITERAL = /^-?(0x[0-9a-f_]*[0-9a-f][0-9a-f_]*|[0-9_]*[0-9][0-9_]*)n$/i;
 
 /*
- * The testbed's initializers: `#define TESTBED_<name> <value>` before the source. Unlike
- * the testbed, numeric strings are written bare: in a scenario file ids are strings, so
- * "600" means the number. Other strings are quoted. Only for the simulation; the
- * .smart.c file is untouched.
+ * The testbed's initializers: `#define TESTBED_<name> <value>` before the source, with its
+ * rules: numbers bare, strings as quoted text (so "600" is text, as in a test). A string in
+ * bigint form ("…n") is the one addition: written bare, as the number. Only for the
+ * simulation; the .smart.c file is untouched.
  */
 export function injectInitializers(source: string, initializers: ScenarioFile["initializers"]): string {
   const entries = Object.entries(initializers ?? {});
   if (entries.length === 0) return source;
   const defines = entries.map(([name, value]) => {
-    const literal = typeof value === "number" || NUMERIC.test(value) ? String(value) : `"${value}"`;
+    const literal = typeof value === "number" ? String(value) : BIG_LITERAL.test(value) ? normalizeId(value) : `"${value}"`;
     return `#define TESTBED_${name} ${literal}\n`;
   });
   // The testbed's wrapping, so `#ifdef TESTBED` blocks in contracts behave as in tests.
   return `#ifndef TESTBED\n#define TESTBED 1\n${defines.join("")}#endif\n${source}`;
 }
+
+/*
+ * How many lines injectInitializers puts above the user's source, so the engine can map
+ * debugger lines, breakpoints and compile errors back to the user's file.
+ */
+export function injectedLineCount(initializers: ScenarioFile["initializers"]): number {
+  const n = Object.keys(initializers ?? {}).length;
+  return n === 0 ? 0 : n + 3; // #ifndef, #define TESTBED, one per initializer, #endif
+}
+

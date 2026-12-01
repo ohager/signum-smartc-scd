@@ -54,6 +54,8 @@ description: 通过场景和断点，在模拟链上单步执行你的合约—�
 
 合约的 ID 取自 `contractId`；否则取所有交易共同的 `recipient`；否则为 `999`。如果交易发往不同的接收方，例如向另一个账户付款，请设置 `contractId`。旧格式的文件（`"version": 2`，`block` 从 1 开始）仍然可以加载。
 
+`initializers` 遵循 testbed 的规则：JSON 数字就是数字，字符串是最多 8 个字符的文本。账户 ID 往往超出 JSON 数字的范围；请写成以 `n` 结尾的字符串，例如 `"12345678901234567890n"`。
+
 ### 在测试中使用同一个文件 {#use-the-same-file-in-a-test}
 
 在测试中导入场景，并把它的交易交给 testbed：

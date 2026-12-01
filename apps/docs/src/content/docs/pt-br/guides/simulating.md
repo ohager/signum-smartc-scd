@@ -62,6 +62,8 @@ Números são escritos como strings, e separadores `_` são permitidos. O editor
 
 O contrato recebe o id de `contractId`; senão, o `recipient` comum a todas as transações; senão, `999`. Se as transações vão para destinatários diferentes, como um pagamento para outra conta, defina `contractId`. Arquivos no formato antigo (`"version": 2`, com `block` a partir de 1) continuam carregando.
 
+`initializers` seguem as regras do testbed: um número JSON é um número, uma string é texto de no máximo 8 caracteres. Ids de conta costumam ser grandes demais para um número JSON; escreva-os como string terminada em `n`, por exemplo `"12345678901234567890n"`.
+
 ### Usar o mesmo arquivo em um teste {#use-the-same-file-in-a-test}
 
 Importe o cenário em um teste e passe as transações dele para o testbed:

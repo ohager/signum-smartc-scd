@@ -5,6 +5,8 @@ export interface TestRecording {
   allContractSources: string[];
   creator?: bigint;
   initializers?: Record<string, number | string | bigint>;
+  /** The id the active contract was loaded at, so a replay knows which recipient is the contract. */
+  contractId?: bigint;
   /** Every transaction the test sent, in order, with effective blockheights. */
   transactions: Record<string, unknown>[];
 }
@@ -33,12 +35,16 @@ export function createRecorder(Testbed: Constructable) {
       capture(args[0]);
     }
 
-    loadContract(code: string, options?: { creator?: bigint; initializers?: Record<string, number | string | bigint> }) {
+    loadContract(code: string, options?: { creator?: bigint; contractId?: bigint; initializers?: Record<string, number | string | bigint> }) {
       recording.contractSource = code;
       recording.allContractSources.push(code);
       if (options?.creator !== undefined) recording.creator = options.creator;
       if (options?.initializers !== undefined) recording.initializers = options.initializers;
-      return super.loadContract(code, options);
+      const result = super.loadContract(code, options);
+      // The id the testbed actually used: the option, or its own counter (from 1).
+      const loaded = (this as unknown as { getContract?: () => { contract?: bigint } }).getContract?.();
+      recording.contractId = options?.contractId ?? loaded?.contract;
+      return result;
     }
 
     runScenario(txs?: unknown[]) {
