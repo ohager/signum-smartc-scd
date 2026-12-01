@@ -10,7 +10,7 @@ import { useMonacoTheme } from "@/theme/use-monaco-theme";
 import { registerClimateThemes, EDITOR_SCROLLBAR } from "@/theme/monaco-themes";
 import { Play, StepForward } from "lucide-react";
 import { toast } from "sonner";
-import { useNavigate, useParams } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 import { useFileSystem } from "@/hooks/use-file-system.ts";
 import { useAssistantEditor, useEditorHandles } from "@/features/assistant/ui/use-assistant-editor";
 import { findProjectOfFolder } from "@/features/project/project-root";
@@ -50,6 +50,7 @@ import {
   latestRunAtom,
 } from "../test-trace-store";
 import { recordTestVerdicts } from "../test-verdicts";
+import { focusTarget } from "../suite/focus-test";
 import { t } from "@/i18n/runtime";
 
 interface Props {
@@ -166,6 +167,22 @@ export function TestFileEditor({ file }: Props) {
     editor.setPosition({ lineNumber: line, column: 1 });
     editor.focus();
   }, []);
+
+  /*
+   * Opened from the Tests page's failure list (#47): select that test and put the
+   * cursor on its `it(`. Once per navigation, so later re-renders never move the cursor.
+   */
+  const location = useLocation();
+  const focusTest = (location.state as { focusTest?: string } | null)?.focusTest;
+  const focusedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!editorReady || focusedFor.current === location.key) return;
+    const target = focusTarget(state.rows, focusTest);
+    if (!target) return;
+    focusedFor.current = location.key;
+    setActiveTestId(target.id);
+    if (target.line !== undefined) revealLine(target.line);
+  }, [editorReady, location.key, focusTest, state.rows, setActiveTestId, revealLine]);
 
   // A single-test run reaches "done" through this same path, and its counts
   // describe one test. Filing those as the file's verdict would report

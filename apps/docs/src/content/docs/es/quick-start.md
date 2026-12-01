@@ -99,14 +99,15 @@ proyecto, y puedes hacer clic en cada paso para ir a él.
 Las pruebas comprueban que el contrato hace lo que debe, en una fracción de segundo y
 sin blockchain.
 
-1. Haz clic en **Probar** en el carril del flujo de trabajo. Studio abre
-   `tip-jar.test.ts`.
-2. Haz clic en **Ejecutar**. Las tres pruebas pasan:
+1. Haz clic en **Probar** en el carril del flujo de trabajo. Se abre la página
+   **Pruebas** y ejecuta las pruebas del proyecto. Las tres pruebas pasan:
    - _records each tip per sender and in total_
    - _pays the unpaid tips to the creator on withdraw_
    - _ignores a withdraw from anyone but the creator_
 
    El carril ahora muestra **Probar ✓ 3 correctas**.
+
+2. Haz clic en `tip-jar.test.ts` para abrirlo.
 
 3. Mira la primera prueba. Envía transacciones a un contrato recién desplegado y
    después comprueba el resultado:

@@ -105,6 +105,14 @@ The [Tip Jar](/quick-start/#test) tests are a small example of 1 and 2.
 - The workflow rail shows the outcome for the project: **✓ 3 green**, **1 failed** or
   **no tests**.
 
+### Run all tests
+
+Click **Test** in the workflow rail to open the project's **Tests** page. It runs every
+test file of the project in one go and lists each file with its passed and failed
+tests; a failing test shows its message. Click a failing test to open its file at that
+test, with the results already in the editor. **Run all** runs the suite again, **Stop**
+ends a run early. The rail's **Test** cell then shows the tally for the whole project.
+
 ### See the values
 
 After a run, the Studio shows values at the end of the lines of the test: what a

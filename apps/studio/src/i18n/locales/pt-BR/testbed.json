@@ -53,5 +53,15 @@
   "decorations": {
     "run": "Executar {label}",
     "runAll": "Executar tudo em {label}"
+  },
+  "suite": {
+    "title": "Testes",
+    "runAll": "Executar todos",
+    "stop": "Parar",
+    "running": "Executando…",
+    "stopped": "Parado",
+    "notRun": "Ainda não executado.",
+    "noTests": "Este projeto ainda não tem arquivos de teste.",
+    "openFile": "Abrir {file}"
   }
 }

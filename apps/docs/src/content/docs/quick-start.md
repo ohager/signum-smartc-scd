@@ -96,13 +96,15 @@ each step to go there.
 Tests check that the contract does what it should, in a fraction of a second and
 without a blockchain.
 
-1. Click **Test** in the workflow rail. The Studio opens `tip-jar.test.ts`.
-2. Click **Run**. All three tests pass:
+1. Click **Test** in the workflow rail. The **Tests** page opens and runs the
+   project's tests. All three pass:
    - _records each tip per sender and in total_
    - _pays the unpaid tips to the creator on withdraw_
    - _ignores a withdraw from anyone but the creator_
 
    The rail now shows **Test ✓ 3 green**.
+
+2. Click `tip-jar.test.ts` to open it.
 
 3. Look at the first test. It sends transactions to a freshly deployed contract and
    then checks the result:

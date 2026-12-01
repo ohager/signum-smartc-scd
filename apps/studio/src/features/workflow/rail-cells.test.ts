@@ -33,50 +33,36 @@ describe("compileCell", () => {
 });
 
 describe("testCell", () => {
-  const fresh = {
-    sourceModified: 10,
-    contractModified: 5,
-    passed: 12,
-    failed: 0,
-  };
+  // Over every test file of the project (#47): the rail's Test cell opens the suite.
+  const fresh = (passed: number, failed = 0) => ({ sourceModified: 10, contractModified: 5, passed, failed });
+  const file = (verdict?: ReturnType<typeof fresh>, modified = 10) => ({ modified, verdict });
 
   it("says so when the project has no test file at all", () => {
-    expect(testCell(null, undefined, 5)).toEqual({
-      fact: "no tests",
-      tone: "neutral",
-    });
+    expect(testCell([], 5)).toEqual({ fact: "no tests", tone: "neutral" });
   });
 
-  it("says nothing when a test file exists but has never run", () => {
-    expect(testCell({ modified: 10 }, undefined, 5)).toEqual({
-      fact: "—",
-      tone: "neutral",
-    });
+  it("says nothing until every test file has run", () => {
+    expect(testCell([file(fresh(3)), file()], 5)).toEqual({ fact: "—", tone: "neutral" });
   });
 
-  it("reports a green run", () => {
-    expect(testCell({ modified: 10 }, fresh, 5)).toEqual({
-      fact: "12 green",
-      tone: "good",
-    });
+  it("sums the passes when every file is fresh and green", () => {
+    expect(testCell([file(fresh(3)), file(fresh(4))], 5)).toEqual({ fact: "7 green", tone: "good" });
   });
 
-  it("reports failures, which are what you want to see first", () => {
-    expect(
-      testCell({ modified: 10 }, { ...fresh, passed: 10, failed: 2 }, 5),
-    ).toEqual({
-      fact: "2 failed",
-      tone: "bad",
-    });
+  it("reports failures from any fresh verdict, even if others are unknown", () => {
+    expect(testCell([file(fresh(1, 2)), file()], 5)).toEqual({ fact: "2 failed", tone: "bad" });
+    expect(testCell([file(fresh(1, 2)), file(fresh(0, 1))], 5).fact).toBe("3 failed");
   });
 
-  it("refuses a verdict from before the test file changed", () => {
-    expect(testCell({ modified: 11 }, fresh, 5).fact).toBe("—");
+  it("is unknown when one file's verdict is stale", () => {
+    // Edited after its run…
+    expect(testCell([file(fresh(3)), file(fresh(4), 11)], 5).fact).toBe("—");
+    // …or the contract changed since: a result depends on both files.
+    expect(testCell([file(fresh(3)), file(fresh(4))], 6).fact).toBe("—");
   });
 
-  it("refuses a verdict from before the contract changed", () => {
-    // A test result depends on both files, which is why both timestamps are kept.
-    expect(testCell({ modified: 10 }, fresh, 6).fact).toBe("—");
+  it("ignores a stale failure", () => {
+    expect(testCell([file(fresh(0, 1), 11), file(fresh(4))], 5).fact).toBe("—");
   });
 });
 

@@ -53,5 +53,15 @@
   "decorations": {
     "run": "运行 {label}",
     "runAll": "运行 {label} 中的全部"
+  },
+  "suite": {
+    "title": "测试",
+    "runAll": "全部运行",
+    "stop": "停止",
+    "running": "运行中…",
+    "stopped": "已停止",
+    "notRun": "尚未运行。",
+    "noTests": "此项目还没有测试文件。",
+    "openFile": "打开 {file}"
   }
 }

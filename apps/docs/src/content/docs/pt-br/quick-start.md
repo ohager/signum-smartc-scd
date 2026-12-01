@@ -98,13 +98,15 @@ você pode clicar em cada etapa para ir até ela.
 Os testes verificam se o contrato faz o que deve, em uma fração de segundo e sem
 blockchain.
 
-1. Clique em **Testar** no fluxo de trabalho. O Studio abre `tip-jar.test.ts`.
-2. Clique em **Executar**. Os três testes passam:
+1. Clique em **Testar** no fluxo de trabalho. A página **Testes** abre e executa os
+   testes do projeto. Os três testes passam:
    - _records each tip per sender and in total_
    - _pays the unpaid tips to the creator on withdraw_
    - _ignores a withdraw from anyone but the creator_
 
    O fluxo de trabalho agora mostra **Testar ✓ 3 passaram**.
+
+2. Clique em `tip-jar.test.ts` para abri-lo.
 
 3. Veja o primeiro teste. Ele envia transações a um contrato recém-implantado e depois
    verifica o resultado:

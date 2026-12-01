@@ -107,6 +107,16 @@ y 2.
 - El carril del flujo de trabajo muestra el resultado del proyecto: **✓ 3 correctas**,
   **1 fallidas** o **sin pruebas**.
 
+### Ejecutar todas las pruebas {#run-all-tests}
+
+Pulsa **Probar** en el carril del flujo de trabajo para abrir la página **Pruebas** del
+proyecto. Ejecuta todos los archivos de prueba del proyecto de una vez y lista cada
+archivo con sus pruebas correctas y fallidas; una prueba fallida muestra su mensaje.
+Pulsa una prueba fallida para abrir su archivo justo en esa prueba, con los resultados
+ya en el editor. **Ejecutar todo** vuelve a ejecutar el conjunto y **Detener** termina
+una ejecución antes de tiempo. Después, la celda **Probar** del carril muestra el
+balance de todo el proyecto.
+
 ### Ver los valores {#see-the-values}
 
 Tras una ejecución, Studio muestra valores al final de las líneas de la prueba: lo que

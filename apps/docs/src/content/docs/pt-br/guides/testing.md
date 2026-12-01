@@ -106,6 +106,16 @@ Os testes do [Tip Jar](/pt-br/quick-start/#test) são um pequeno exemplo dos ite
 - O fluxo de trabalho mostra o resultado do projeto: **✓ 3 passaram**, **1 falharam**
   ou **sem testes**.
 
+### Executar todos os testes {#run-all-tests}
+
+Clique em **Testar** no fluxo de trabalho para abrir a página **Testes** do projeto. Ela
+executa todos os arquivos de teste do projeto de uma vez e lista cada arquivo com seus
+testes que passaram e falharam; um teste que falhou mostra a mensagem. Clique em um
+teste que falhou para abrir o arquivo dele exatamente nesse teste, com os resultados já
+no editor. **Executar todos** roda a suíte de novo, **Parar** encerra uma execução
+antes do fim. A célula **Testar** do fluxo passa a mostrar o resultado do projeto
+inteiro.
+
 ### Ver os valores {#see-the-values}
 
 Depois de uma execução, o Studio mostra valores no fim das linhas do teste: o que uma
