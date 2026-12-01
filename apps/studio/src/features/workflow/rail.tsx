@@ -1,5 +1,4 @@
 import { useLocation, useNavigate, useParams } from "react-router";
-import { useFileSystem } from "@/hooks/use-file-system.ts";
 import { RailTrack, type Stop } from "./rail-track";
 import {
   compileCell,
@@ -33,7 +32,6 @@ interface Cell {
  * This decides *what* each stop says; `rail-track.tsx` draws it.
  */
 export function WorkflowRail() {
-  const fs = useFileSystem();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { projectId: routeFolderId = "", fileId = "" } = useParams<{
@@ -56,10 +54,6 @@ export function WorkflowRail() {
   );
   const tests = files.filter((file) => file.name.endsWith(".test.ts"));
 
-  // The same file the Test cell would open, so the fact and the click agree.
-  const recentIds = fs.recents.list().map((entry) => entry.fileId);
-  const activeTest =
-    tests.find((file) => recentIds.includes(file.id)) ?? tests[0] ?? null;
 
   const { verdict, compiling } = useCompileVerdict(
     projectId,
@@ -85,13 +79,13 @@ export function WorkflowRail() {
     {
       id: "test",
       label: t("workflow.rail.test"),
+      // The whole suite (#47): the cell tallies every test file and opens the Tests page.
       content: testCell(
-        activeTest ? { modified: activeTest.lastModified } : null,
-        activeTest ? status.tests[activeTest.id] : undefined,
+        tests.map((file) => ({ modified: file.lastModified, verdict: status.tests[file.id] })),
         contract?.lastModified ?? 0,
       ),
-      go: activeTest
-        ? () => navigate(`/projects/${projectId}/files/${activeTest.id}`)
+      go: tests.length
+        ? () => navigate(`/projects/${projectId}/tests`)
         : undefined,
     },
     {
@@ -117,7 +111,7 @@ export function WorkflowRail() {
 
   const here = (id: Cell["id"]) => {
     if (id === "write") return contract ? fileId === contract.id : false;
-    if (id === "test") return activeTest ? fileId === activeTest.id : false;
+    if (id === "test") return pathname.endsWith("/tests") || tests.some((file) => file.id === fileId);
     return pathname.endsWith(`/${id}`);
   };
 

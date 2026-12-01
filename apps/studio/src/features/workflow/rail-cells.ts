@@ -44,19 +44,26 @@ export function compileCell(
   };
 }
 
+/*
+ * The whole project's tests (#47): failures from any up-to-date result come first;
+ * "green" only once every test file has an up-to-date green result. A result is up to
+ * date while neither its test file nor the contract changed since the run.
+ */
 export function testCell(
-  testFile: { modified: number } | null,
-  verdict: TestVerdict | undefined,
+  tests: { modified: number; verdict?: TestVerdict }[],
   contractModified: number,
 ): CellContent {
-  if (!testFile) return { fact: t("workflow.cells.noTests"), tone: "neutral" };
-  if (!verdict) return UNKNOWN;
-  if (verdict.sourceModified !== testFile.modified) return UNKNOWN;
-  if (verdict.contractModified !== contractModified) return UNKNOWN;
-  if (verdict.failed > 0)
-    return { fact: t("workflow.cells.failed", { count: verdict.failed }), tone: "bad" };
+  if (tests.length === 0) return { fact: t("workflow.cells.noTests"), tone: "neutral" };
 
-  return { fact: t("workflow.cells.green", { count: verdict.passed }), tone: "good" };
+  const fresh = tests.map(({ modified, verdict }) =>
+    verdict && verdict.sourceModified === modified && verdict.contractModified === contractModified ? verdict : null,
+  );
+  const failed = fresh.reduce((sum, v) => sum + (v?.failed ?? 0), 0);
+  if (failed > 0) return { fact: t("workflow.cells.failed", { count: failed }), tone: "bad" };
+  if (fresh.some((v) => v === null)) return UNKNOWN;
+
+  const passed = fresh.reduce((sum, v) => sum + v!.passed, 0);
+  return { fact: t("workflow.cells.green", { count: passed }), tone: "good" };
 }
 
 export function simulateCell(scenarioCount: number): CellContent {
