@@ -3,7 +3,7 @@ import { createStore } from "jotai";
 import type { ExecuteTestRunOptions } from "../execute-test-run";
 import { initialRunState, type RunState } from "../test-run-model";
 import { latestRunAtom, tracesAtom, type LatestRun } from "../test-trace-store";
-import { createSuiteRunner, pickSuiteRun, suiteRunsAtom, type SuiteRun } from "./suite-store";
+import { createSuiteRunner, editorHandoff, pickSuiteRun, suiteRunsAtom, type SuiteRun } from "./suite-store";
 
 const running = (n: number): RunState => ({ ...initialRunState(), status: "running", durationMs: n });
 const finished = (n: number): RunState => ({ ...initialRunState(), status: "done", durationMs: n });
@@ -35,6 +35,13 @@ describe("suite runner (#47)", () => {
     h.calls[0]!.onState(running(2));
     expect(h.store.get(latestRunAtom)!.at).toBe(1000);
     expect(h.runOf("p")!.at).toBe(1000);
+  });
+
+  it("shows the run as running from the moment it starts, before the first update", () => {
+    // Loading Monaco can take a while; the page must not say "Not run yet" meanwhile.
+    const h = harness();
+    h.runner.start("p");
+    expect(h.runOf("p")).toEqual({ state: initialRunState(), at: 1000, running: true, stopped: false });
   });
 
   it("records verdicts and clears running when the run ends", async () => {
@@ -142,5 +149,28 @@ describe("pickSuiteRun", () => {
   it("shows a newer all-files run, e.g. the assistant's", () => {
     expect(pickSuiteRun(stored, latest({}), same)).toEqual({ state: running(5), at: 200, running: true, stopped: false });
     expect(pickSuiteRun(undefined, latest({ state: finished(2) }), same)).toEqual({ state: finished(2), at: 200, running: false, stopped: false });
+  });
+});
+
+describe("editorHandoff", () => {
+  // Clicking a failure on the page: the editor reads the run from latestRunAtom, which
+  // another run (another project's suite, the assistant) may have taken meanwhile.
+  const run: SuiteRun = { state: finished(1), at: 100, running: false, stopped: false };
+  const same = (id: string) => id === "p";
+  const mine: LatestRun = { projectFolderId: "p", entryPaths: [], state: finished(1), at: 100, source: "user" };
+
+  it("leaves latestRunAtom alone while it still holds this run", () => {
+    expect(editorHandoff(mine, run, "p", same)).toBeNull();
+  });
+
+  it("hands this run back when another run took the slot", () => {
+    const expected: LatestRun = { projectFolderId: "p", entryPaths: [], state: finished(1), at: 100, source: "user" };
+    expect(editorHandoff(null, run, "p", same)).toEqual(expected);
+    expect(editorHandoff({ ...mine, projectFolderId: "q", at: 200 }, run, "p", same)).toEqual(expected);
+    expect(editorHandoff({ ...mine, entryPaths: ["/p/a.test.ts"], at: 200, source: "assistant" }, run, "p", same)).toEqual(expected);
+  });
+
+  it("nothing to hand over without a run", () => {
+    expect(editorHandoff(null, undefined, "p", same)).toBeNull();
   });
 });

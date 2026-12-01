@@ -29,6 +29,8 @@ export interface SuiteFile {
   errors: string[];
 }
 
+const TERMINAL = new Set(["passed", "skipped", "todo"]);
+
 const relative = (path: string, root: string) => {
   const prefix = root.endsWith("/") ? root : `${root}/`;
   return path.startsWith(prefix) ? path.slice(prefix.length) : path.replace(/^\//, "");
@@ -51,7 +53,9 @@ export function groupSuiteByFile(state: RunState, testFiles: string[], projectRo
     let status: SuiteFileStatus = "pending";
     if (failing.length > 0 || errors.length > 0) status = "failed";
     else if (rows.some((r) => r.status === "running")) status = "running";
-    else if (state.status === "done" && rows.length > 0) status = "passed";
+    // Only when every test finished: a stopped or stalled run leaves rows pending,
+    // and a file whose tests never (all) ran must not show a green check.
+    else if (state.status === "done" && rows.length > 0 && rows.every((r) => TERMINAL.has(r.status))) status = "passed";
 
     return {
       path,

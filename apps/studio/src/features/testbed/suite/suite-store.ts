@@ -30,6 +30,23 @@ export function pickSuiteRun(
   return { state: latest.state, at: latest.at, running: latest.state.status === "running", stopped: false };
 }
 
+/*
+ * What to publish to `latestRunAtom` before opening a test file from the Tests page:
+ * the editor shows a suite run only through that one slot, and another run (another
+ * project's suite, the assistant) may have taken it since. Null when it still holds
+ * this run, or there is no run to hand over.
+ */
+export function editorHandoff(
+  latest: LatestRun | null,
+  run: SuiteRun | undefined,
+  projectId: string,
+  sameProject: (folderId: string) => boolean,
+): LatestRun | null {
+  if (!run) return null;
+  if (latest && latest.entryPaths.length === 0 && latest.at === run.at && sameProject(latest.projectFolderId)) return null;
+  return { projectFolderId: projectId, entryPaths: [], state: run.state, at: run.at, source: "user" };
+}
+
 export interface SuiteRunner {
   /** Ignored while that project's suite is already running. */
   start(projectId: string): void;
@@ -66,6 +83,9 @@ export function createSuiteRunner({ store, execute, recordVerdicts, now }: Suite
       controllers.set(projectId, controller);
       const at = now();
       store.set(resetTracesAtom);
+      // Running from the first moment: loading Monaco can take a while, and the page
+      // must neither say "Not run yet" nor keep showing a previous run meanwhile.
+      put(projectId, { state: initialRunState(), at, running: true, stopped: false });
 
       let last: RunState | null = null;
       const publish = (state: RunState) => {

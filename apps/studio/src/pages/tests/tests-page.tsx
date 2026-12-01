@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router";
-import { useAtomValue } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
 import { Play, Square } from "lucide-react";
 import { Page, PageContent, PageHeader } from "@/components/ui/page";
 import { SurfaceToolbar, ToolbarButton, ToolbarDiagnostic, ToolbarReadout } from "@/components/ui/surface-toolbar";
@@ -11,7 +11,7 @@ import { isTestEntry } from "@/features/testbed/project-snapshot";
 import { initialRunState } from "@/features/testbed/test-run-model";
 import { latestRunAtom } from "@/features/testbed/test-trace-store";
 import { groupSuiteByFile, type SuiteFile } from "@/features/testbed/suite/suite-model";
-import { pickSuiteRun, suiteRunsAtom } from "@/features/testbed/suite/suite-store";
+import { editorHandoff, pickSuiteRun, suiteRunsAtom } from "@/features/testbed/suite/suite-store";
 import { shouldAutoRun } from "@/features/testbed/suite/auto-run";
 import { suiteRunner } from "@/features/testbed/studio-run";
 import { t } from "@/i18n/runtime";
@@ -38,9 +38,9 @@ export function TestsPage() {
   const testFiles = files.filter((f) => isTestEntry(f.path)).sort((a, b) => a.path.localeCompare(b.path));
   const stored = useAtomValue(suiteRunsAtom)[projectId ?? ""];
   const latest = useAtomValue(latestRunAtom);
-  const run = projectId
-    ? pickSuiteRun(stored, latest, (folderId) => findProjectOfFolder(fs, folderId) === projectId)
-    : undefined;
+  const setLatest = useSetAtom(latestRunAtom);
+  const sameProject = (folderId: string) => findProjectOfFolder(fs, folderId) === projectId;
+  const run = projectId ? pickSuiteRun(stored, latest, sameProject) : undefined;
 
   useEffect(() => {
     if (projectId && shouldAutoRun(run, testFiles.length)) suiteRunner.start(projectId);
@@ -55,7 +55,11 @@ export function TestsPage() {
   const idOf = new Map(testFiles.map((f) => [f.path, f.id]));
   const open = (path: string, focusTest?: string) => {
     const fileId = idOf.get(path);
-    if (fileId) navigate(`/projects/${projectId}/files/${fileId}`, focusTest ? { state: { focusTest } } : undefined);
+    if (!fileId) return;
+    // The editor shows the run through latestRunAtom; hand it back if another run took it.
+    const handoff = editorHandoff(latest, run, projectId, sameProject);
+    if (handoff) setLatest(handoff);
+    navigate(`/projects/${projectId}/files/${fileId}`, focusTest ? { state: { focusTest } } : undefined);
   };
 
   const counts = run?.state.counts;

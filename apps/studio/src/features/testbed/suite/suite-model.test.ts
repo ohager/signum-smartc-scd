@@ -71,6 +71,15 @@ describe("groupSuiteByFile", () => {
     expect(groupSuiteByFile(done({ rows: [row({}), row({})] }), [A], "/p")[0]!.status).toBe("passed");
   });
 
+  it("a stopped or stalled run never marks a half-run file passed", () => {
+    // Stop between tests: one passed, one never ran.
+    const half = done({ rows: [row({}), row({ status: "pending" })] });
+    expect(groupSuiteByFile(half, [A], "/p")[0]!.status).toBe("pending");
+    // Stop during a beforeAll: no test of the file ran at all.
+    const none = done({ rows: [row({ status: "pending" }), row({ status: "pending" })] });
+    expect(groupSuiteByFile(none, [A], "/p")[0]!).toMatchObject({ status: "pending", passed: 0 });
+  });
+
   it("shows paths relative to the project", () => {
     expect(groupSuiteByFile(initialRunState(), ["/p/tests/x/a.test.ts"], "/p")[0]!.label).toBe("tests/x/a.test.ts");
   });
