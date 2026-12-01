@@ -118,10 +118,12 @@ export function LeftSidebar() {
 
   return (
     <Sidebar>
-      <SidebarContent>
+      {/* Only the project tree scrolls; the wordmark, Home and the Projects
+          header (with its actions) stay pinned. */}
+      <SidebarContent className="overflow-hidden">
         {/* The only Orbitron in the app. Keeping it to one element is what
             makes it a wordmark rather than a costume. */}
-        <div className="flex items-center gap-2 border-b border-[var(--border-1)] px-3 py-3">
+        <div className="flex shrink-0 items-center gap-2 border-b border-[var(--border-1)] px-3 py-3">
           <RegisterMark size={12} />
           <span
             className="text-[12px] font-black tracking-[3px] text-[var(--text)]"
@@ -143,7 +145,7 @@ export function LeftSidebar() {
             </Tooltip>
           )}
         </div>
-        <SidebarGroup>
+        <SidebarGroup className="shrink-0">
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
@@ -157,8 +159,8 @@ export function LeftSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-        <SidebarGroup>
-          <SidebarGroupLabel>
+        <SidebarGroup className="min-h-0 flex-1 pr-0">
+          <SidebarGroupLabel className="mr-2">
             <div className="w-full flex justify-between items-center">
               {t("common.sidebar.projects")}
               <div className="flex items-center gap-1">
@@ -206,7 +208,7 @@ export function LeftSidebar() {
               </div>
             </div>
           </SidebarGroupLabel>
-          <SidebarGroupContent>
+          <SidebarGroupContent className="min-h-0 flex-1 overflow-y-auto pr-2">
             <input
               ref={importInputRef}
               type="file"
