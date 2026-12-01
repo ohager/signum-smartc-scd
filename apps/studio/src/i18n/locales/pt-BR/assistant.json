@@ -64,7 +64,7 @@
     "deleted": "Removido pelo assistente. Clique para mostrar o texto removido.",
     "previous": "Texto anterior"
   },
-  "touched": "Alterado pelo assistente",
+  "touched": "Alterado pelo assistente. O ponto some quando você abre o arquivo.",
   "feed": {
     "title": "Atividade do assistente",
     "description": "O que o assistente fez nesta sessão, agrupado por rodada.",

@@ -64,7 +64,7 @@
     "deleted": "Rimosso dall'assistente. Clicca per mostrare il testo rimosso.",
     "previous": "Testo precedente"
   },
-  "touched": "Modificato dall'assistente",
+  "touched": "Modificato dall'assistente. Il punto scompare quando apri il file.",
   "feed": {
     "title": "Attività dell'assistente",
     "description": "Cosa ha fatto l'assistente in questa sessione, raggruppato per round.",

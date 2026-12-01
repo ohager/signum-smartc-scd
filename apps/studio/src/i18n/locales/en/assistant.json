@@ -64,7 +64,7 @@
     "deleted": "Removed by the assistant. Click to show the removed text.",
     "previous": "Previous text"
   },
-  "touched": "Changed by the assistant",
+  "touched": "Changed by the assistant. The dot clears once you open the file.",
   "feed": {
     "title": "Assistant activity",
     "description": "What the assistant did in this session, grouped by round.",
