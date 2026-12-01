@@ -267,7 +267,7 @@ describe("scenario files", () => {
 
   it("edit_file refuses an edit that breaks the scenario and keeps the content", async () => {
     await tools.write_file({ path: "/p/S.Scenario.json", content: valid });
-    const e = await failure(tools.edit_file({ path: "/p/S.Scenario.json", old: '"version": 2', new: '"version": 3' }));
+    const e = await failure(tools.edit_file({ path: "/p/S.Scenario.json", old: '"version": 2', new: '"version": 4' }));
     expect(e.code).toBe("invalid_content");
     const id = fs.getFileIdByPath("/p/S.Scenario.json")!;
     expect((await fs.loadFile<string>(id)).content).toBe(valid);

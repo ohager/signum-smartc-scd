@@ -15,4 +15,15 @@ describe("checkScenarioText", () => {
     const issues = checkScenarioText('{"version":2,"creator":"1","accounts":[],"transactions":[{"block":0,"sender":"1","amount":"1"}]}');
     expect(issues).toEqual(["transactions[0] needs an integer block >= 1"]);
   });
+
+  it("reports v3 problems in English (#49)", () => {
+    const tx = '{"blockheight":1,"sender":"600","recipient":"1","amount":"5"}';
+    expect(checkScenarioText('{"version":3,"transactions":[{"sender":"6","amount":"1"}]}')).toEqual(["transactions[0] needs recipient and blockheight"]);
+    expect(checkScenarioText(`{"version":3,"transactions":[${tx},{"blockheight":1,"sender":"600","recipient":"7","amount":"5"}]}`)).toEqual([
+      "transactions go to several recipients; set contractId",
+    ]);
+    expect(checkScenarioText(`{"version":3,"initializers":{"label":"abcdefghi"},"transactions":[${tx}]}`)).toEqual([
+      "initializer label: strings are at most 8 characters",
+    ]);
+  });
 });

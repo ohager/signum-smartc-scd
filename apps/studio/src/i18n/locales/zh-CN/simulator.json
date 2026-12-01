@@ -76,7 +76,7 @@
     "errors": "{count} 个错误：{first}",
     "invalid": {
       "notObject": "不是对象",
-      "version": "version 必须为 2",
+      "version": "version 必须为 2 或 3",
       "creator": "creator 必须是数字账户 ID",
       "accounts": "accounts 必须是数组",
       "account": "accounts[{i}] 需要数字 id 和 balance",
@@ -85,7 +85,14 @@
       "senderAmount": "transactions[{i}] 需要数字 sender 和 amount",
       "txId": "transactions[{i}] txId 必须是数字",
       "message": "transactions[{i}] message 必须是字符串",
-      "messageHex": "transactions[{i}] messageHex 必须是字符串"
+      "messageHex": "transactions[{i}] messageHex 必须是字符串",
+      "recipientBlockheight": "transactions[{i}] 需要 recipient 和 blockheight",
+      "number": "transactions[{i}] 含有无效或过大的数字（请使用数字字符串）",
+      "messageArr": "transactions[{i}] messageArr 必须是数字列表",
+      "tokens": "transactions[{i}] tokens 必须是 { asset, quantity } 列表",
+      "ambiguousRecipient": "交易发往多个 recipient；请设置 contractId",
+      "contractId": "contractId 必须是数字账户 ID",
+      "initializer": "initializer {name}：字符串最多 8 个字符"
     }
   },
   "debug": {

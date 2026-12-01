@@ -76,7 +76,7 @@
     "errors": "Помилок: {count}. {first}",
     "invalid": {
       "notObject": "не є об'єктом",
-      "version": "version має бути 2",
+      "version": "version має бути 2 або 3",
       "creator": "creator має бути числовим ID облікового запису",
       "accounts": "accounts має бути масивом",
       "account": "accounts[{i}] потребує числових id та balance",
@@ -85,7 +85,14 @@
       "senderAmount": "transactions[{i}] потребує числових sender та amount",
       "txId": "transactions[{i}] txId має бути числом",
       "message": "transactions[{i}] message має бути рядком",
-      "messageHex": "transactions[{i}] messageHex має бути рядком"
+      "messageHex": "transactions[{i}] messageHex має бути рядком",
+      "recipientBlockheight": "transactions[{i}] потребує recipient і blockheight",
+      "number": "transactions[{i}] містить некоректне або завелике число (використовуйте числові рядки)",
+      "messageArr": "transactions[{i}] messageArr має бути списком чисел",
+      "tokens": "transactions[{i}] tokens має бути списком { asset, quantity }",
+      "ambiguousRecipient": "транзакції йдуть кільком recipients; задайте contractId",
+      "contractId": "contractId має бути числовим id акаунта",
+      "initializer": "initializer {name}: рядки не довші за 8 символів"
     }
   },
   "debug": {

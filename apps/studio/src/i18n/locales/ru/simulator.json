@@ -76,7 +76,7 @@
     "errors": "Ошибок: {count}. {first}",
     "invalid": {
       "notObject": "не является объектом",
-      "version": "version должно быть 2",
+      "version": "version должно быть 2 или 3",
       "creator": "creator должен быть числовым ID аккаунта",
       "accounts": "accounts должен быть массивом",
       "account": "accounts[{i}] требует числовые id и balance",
@@ -85,7 +85,14 @@
       "senderAmount": "transactions[{i}] требует числовые sender и amount",
       "txId": "transactions[{i}] txId должен быть числом",
       "message": "transactions[{i}] message должен быть строкой",
-      "messageHex": "transactions[{i}] messageHex должен быть строкой"
+      "messageHex": "transactions[{i}] messageHex должен быть строкой",
+      "recipientBlockheight": "transactions[{i}] требует recipient и blockheight",
+      "number": "transactions[{i}] содержит неверное или слишком большое число (используйте числовые строки)",
+      "messageArr": "transactions[{i}] messageArr должен быть списком чисел",
+      "tokens": "transactions[{i}] tokens должен быть списком { asset, quantity }",
+      "ambiguousRecipient": "транзакции идут нескольким recipients; задайте contractId",
+      "contractId": "contractId должен быть числовым id аккаунта",
+      "initializer": "initializer {name}: строки не длиннее 8 символов"
     }
   },
   "debug": {
