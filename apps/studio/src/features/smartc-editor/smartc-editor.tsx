@@ -1,6 +1,7 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import Editor, { type OnMount, type OnValidate } from "@monaco-editor/react";
-import { Code2 } from "lucide-react";
+import { Code2, Fuel, Loader2 } from "lucide-react";
+import type * as Monaco from "monaco-editor";
 import { useMonacoTheme } from "@/theme/use-monaco-theme";
 import { registerSmartC, SMARTC_LANGUAGE_ID } from "./language/register.ts";
 import {
@@ -27,6 +28,7 @@ import { analyzeWithCompiler } from "./language/compiler-symbols";
 import { EDITOR_SCROLLBAR } from "@/theme/monaco-themes";
 import { t } from "@/i18n/runtime";
 import { firstBlockingMarker } from "@/features/analysis/diagnostics";
+import { cancelGasCheck, clearGasCheck, runGasCheck, type GasCheck } from "./gas-check";
 
 async function createAssemblyFile(
   folderId: string,
@@ -89,6 +91,42 @@ enum ActionType {
   Compile = "compile",
 }
 
+/** The gas check's result in the toolbar strip; the warning itself is also a marker. */
+function GasStatus({ check }: { check: GasCheck }) {
+  switch (check.state) {
+    case "running":
+      return <ToolbarDiagnostic tone="info">{t("smartc-editor.gas.running")}</ToolbarDiagnostic>;
+    case "warning":
+      return (
+        <ToolbarDiagnostic tone="warning" title={check.message}>
+          {check.message}
+        </ToolbarDiagnostic>
+      );
+    case "ok": {
+      const text = t(check.atLeast ? "smartc-editor.gas.okAtLeast" : "smartc-editor.gas.ok", {
+        worstCase: check.worstCase,
+        activation: check.activation,
+      });
+      return (
+        <ToolbarDiagnostic tone={check.atLeast ? "info" : "good"} title={text}>
+          {text}
+        </ToolbarDiagnostic>
+      );
+    }
+    case "failed": {
+      // Usually a compile error, which the strip already shows; but the analysis itself can fail too.
+      const text = t("smartc-editor.gas.failed", { message: check.message });
+      return (
+        <ToolbarDiagnostic tone="warning" title={text}>
+          {text}
+        </ToolbarDiagnostic>
+      );
+    }
+    default:
+      return null;
+  }
+}
+
 function SmartCEditor({ file }: Props) {
   const fs = useFileSystem();
   const {
@@ -128,7 +166,52 @@ function SmartCEditor({ file }: Props) {
     return file.metadata.name.split(".")[0];
   }, [file]);
 
+  /*
+   * On-demand gas check (#55): Compile and "Check gas" run it, an edit clears it. It
+   * used to be part of the as-you-type lint, which made every lint wait seconds on
+   * contracts with long loops. Refs, not state, so the editor action registered once
+   * at mount still reaches the live editor.
+   */
+  const editorRef = useRef<Monaco.editor.IStandaloneCodeEditor | null>(null);
+  const monacoRef = useRef<typeof Monaco | null>(null);
+  const [gas, setGas] = useState<GasCheck>({ state: "idle" });
+  const gasShown = useRef(false);
+  const gasSeq = useRef(0);
+  const gasRunning = useRef(false);
+
+  const checkGas = useCallback(async () => {
+    const editor = editorRef.current;
+    const monaco = monacoRef.current;
+    const model = editor?.getModel();
+    if (!monaco || !model) return;
+    const seq = ++gasSeq.current;
+    const version = model.getVersionId();
+    setGas({ state: "running" });
+    gasRunning.current = true;
+    const result = await runGasCheck(monaco, model);
+    if (seq !== gasSeq.current) return; // a newer check or an edit took over
+    gasRunning.current = false;
+    if (result) {
+      gasShown.current = true;
+      setGas(result);
+    } else if (!model.isDisposed() && model.getVersionId() === version) {
+      setGas({ state: "idle" }); // the worker failed; the user can try again
+    }
+  }, []);
+
+  const resetGas = useCallback(() => {
+    gasSeq.current++;
+    const monaco = monacoRef.current;
+    const model = editorRef.current?.getModel();
+    if (gasShown.current && monaco && model) clearGasCheck(monaco, model);
+    if (gasRunning.current && model) cancelGasCheck(model);
+    gasShown.current = false;
+    gasRunning.current = false;
+    setGas((g) => (g.state === "idle" ? g : { state: "idle" }));
+  }, []);
+
   const compileSmartC = useCallback(async () => {
+    void checkGas();
     const { files } = fs.listFolderContents(file.metadata.folderId);
     if (files.find(({ metadata: { type } }) => type === FileTypes.ASM)) {
       setShowConfirmDialog(true);
@@ -157,6 +240,10 @@ function SmartCEditor({ file }: Props) {
 
   const handleEditorDidMount: OnMount = (editor, monaco) => {
     assistant.capture(editor, monaco);
+    editorRef.current = editor;
+    monacoRef.current = monaco as unknown as typeof Monaco;
+    // Any change makes the gas result stale: typing, an assistant write, a reload.
+    editor.onDidChangeModelContent(resetGas);
     editor.addAction({
       id: ActionType.Compile,
       // TODO: this is not good... we need to use events
@@ -193,17 +280,28 @@ function SmartCEditor({ file }: Props) {
               <Code2 className="h-4 w-4" />
               {t("smartc-editor.compile.button")}
             </ToolbarButton>
+            <ToolbarButton
+              onClick={() => void checkGas()}
+              disabled={!isValid}
+              title={isValid ? t("smartc-editor.gas.hint") : t("smartc-editor.compile.fixFirst")}
+            >
+              {gas.state === "running" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Fuel className="h-4 w-4" />}
+              {t("smartc-editor.gas.button")}
+            </ToolbarButton>
             <AreaHelp label={t("smartc-editor.help.title")} docsPage="guides/writing-code">
               <p className="font-medium">{t("smartc-editor.help.title")}</p>
               <p>{t("smartc-editor.help.live")}</p>
               <p>{t("smartc-editor.help.compile")}</p>
+              <p>{t("smartc-editor.help.gas")}</p>
             </AreaHelp>
           </>
         }
         context={
           !isValid ? (
             <ToolbarDiagnostic tone="error">{validationError}</ToolbarDiagnostic>
-          ) : null
+          ) : (
+            <GasStatus check={gas} />
+          )
         }
         readout={
           <EditorFileActions

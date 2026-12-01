@@ -50,8 +50,7 @@ const analysed = new Set<Monaco.editor.ITextModel>();
 let unsubscribe: (() => void) | null = null;
 
 /**
- * The lint runs in a worker (the gas rule takes seconds on a big contract), so
- * its answer can arrive after the user has typed on. Markers are applied only
+ * The lint runs in a worker, so its answer can arrive after the user has typed on. Markers are applied only
  * if the model is still alive and still at the version that was linted.
  */
 function requestAnalysis(monaco: typeof Monaco, model: Monaco.editor.ITextModel, source: string): void {
@@ -62,7 +61,8 @@ function requestAnalysis(monaco: typeof Monaco, model: Monaco.editor.ITextModel,
   });
   const version = model.getVersionId();
   void analysisClient()
-    .lint(model.uri.toString(), source, lintParams(source))
+    // Without the gas rule: it takes seconds on big contracts and runs on demand instead (#55).
+    .lint(model.uri.toString(), source, lintParams(source), { gas: false })
     .then((result) => {
       if (!result || model.isDisposed() || model.getVersionId() !== version) return;
       const { Error, Warning, Info } = monaco.MarkerSeverity;

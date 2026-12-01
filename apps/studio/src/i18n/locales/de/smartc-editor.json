@@ -89,6 +89,15 @@
   "help": {
     "title": "So funktioniert der Editor",
     "live": "Fehler werden schon beim Tippen markiert. Fahre mit der Maus über eine eingebaute Funktion, um ihre Doku zu lesen.",
-    "compile": "Kompilieren schreibt die Assembly-Datei (.asm) neben deinen Contract."
+    "compile": "Kompilieren schreibt die Assembly-Datei (.asm) neben deinen Contract.",
+    "gas": "Gas wird beim Kompilieren oder mit Gas prüfen geprüft, nicht beim Tippen. Eine Änderung verwirft das Ergebnis."
+  },
+  "gas": {
+    "button": "Gas prüfen",
+    "hint": "Vergleicht die Kosten im schlimmsten Fall mit activationAmount. Dauert bei großen Contracts einige Sekunden.",
+    "running": "Gas wird geprüft…",
+    "ok": "Gas OK: schlimmster Fall {worstCase} SIGNA, activationAmount {activation} SIGNA",
+    "okAtLeast": "Schlimmster Fall mindestens {worstCase} SIGNA, activationAmount {activation} SIGNA (nicht jeder Pfad konnte verfolgt werden)",
+    "failed": "Gas-Prüfung fehlgeschlagen: {message}"
   }
 }

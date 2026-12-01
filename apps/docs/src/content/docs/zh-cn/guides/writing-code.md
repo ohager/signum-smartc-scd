@@ -11,11 +11,12 @@ description: "SmartC 编辑器：编译、代码检查、gas 分析和悬停文�
 
 你用 **SmartC** 编写合约，这是一种用于 Signum 智能合约的 C 方言。区块链本身并不运行 SmartC，它运行的是 **AT 汇编**（CIYAM AT 虚拟机）。**编译**会把你的 `.smart.c` 文件转换为紧挨着它的汇编文件 `.asm`。
 
-在你输入时，Studio 会从三个方面检查合约：
+在你输入时，Studio 会从两个方面检查合约：
 
 - **编译器错误**——代码无法编译。以红色标记显示，也显示在编辑器工具栏中。
 - **代码检查（Lint）**——代码可以编译，但有已知的薄弱点，例如在不检查余额的情况下发送 SIGNA。以警告显示，每条都附有修复提示。
-- **Gas 分析**——运行合约的最坏情况所花费的成本，超过了它的激活金额所能覆盖的范围。
+
+**Gas 分析**在你点击**编译**或**检查 gas** 时运行，而不是在输入时：对于包含长循环的合约，它需要几秒钟。请参阅[确定激活金额](#size-the-activation-amount)。
 
 顶部的工作流栏会把结果显示为**编写 ✓ 可编译**，或者显示错误数量。
 
@@ -60,6 +61,8 @@ description: "SmartC 编辑器：编译、代码检查、gas 分析和悬停文�
 > The worst case costs 0.32 SIGNA (handler `withdraw`), but activationAmount is 0.25 SIGNA.
 
 提示会给出一个建议值（把最坏情况向上取整到 0.01 SIGNA）。分析假定循环按固定次数运行；运行次数更多的循环花费更高。关于其背后的成本模型，请参阅 [Signum 与 AT 概念](/zh-cn/start-here/concepts/)。
+
+在编辑器工具栏中点击**检查 gas** 或**编译**即可运行。结果显示在工具栏中；如果金额过低，还会在 `#program activationAmount` 这一行显示警告。编辑合约会清除结果；完成后请再次检查。
 
 ## Markdown 笔记 {#notes-in-markdown}
 

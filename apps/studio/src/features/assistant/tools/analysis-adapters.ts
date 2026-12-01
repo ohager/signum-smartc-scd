@@ -1,5 +1,5 @@
 import type { SlotLabel } from "@/features/inspector/model/label-map";
-import { analysisClient, type GasResult, type LintResult } from "@/features/analysis/worker/analysis-client";
+import { gasClient, type GasResult, type LintResult } from "@/features/analysis/worker/analysis-client";
 import { AssistantFailure } from "./errors";
 
 /** The slice of the analysis client the adapters use, so tests can fake it. */
@@ -33,10 +33,13 @@ export function createAssistantAnalysis(client: AnalysisClientLike) {
 
 /*
  * One instance for the whole app so the key counter never repeats; created on
- * first use because the singleton client opens its Worker lazily.
+ * first use because the singleton client opens its Worker lazily. On the gas
+ * worker: the assistant's lint includes the gas rule, and neither it nor
+ * analyze_gas may hold up the editor's lint (#55). Unique keys mean the gas
+ * client's preemption never cancels an agent call.
  */
 let shared: ReturnType<typeof createAssistantAnalysis> | null = null;
-const analysis = () => (shared ??= createAssistantAnalysis(analysisClient()));
+const analysis = () => (shared ??= createAssistantAnalysis(gasClient()));
 
 export const assistantLint = (source: string, params: SlotLabel[]) => analysis().lint(source, params);
 export const assistantGas = (source: string, loopCap: number | undefined) => analysis().gas(source, loopCap);

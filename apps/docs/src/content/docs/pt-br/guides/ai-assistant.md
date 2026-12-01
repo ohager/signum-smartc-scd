@@ -135,7 +135,7 @@ O feed de atividade fica na memória durante a sessão; só os pontos de verific
 O Studio verifica seus arquivos `.smart.c` no editor mesmo quando nenhum assistente está conectado:
 
 - O **lint** sinaliza verificações de remetente ausentes, envios sem verificação de saldo, loops sem limite, um `switch` sem `default:`, `#pragma version` ausente ou diferente, `#pragma optimizationLevel` ausente, handler `catch` ausente, falhas que se repetem por meio de `catch` e parâmetros de implantação sobrescritos antes de `main`.
-- A análise de **gas** compara o custo do pior caso com `activationAmount` e sugere um valor que o cubra.
+- A análise de **gas** compara o custo do pior caso com `activationAmount` e sugere um valor que o cubra. Roda quando você clica em **Compilar** ou **Verificar gas**.
 
 O assistente usa as mesmas verificações por meio das ferramentas `lint` e `analyze_gas`.
 

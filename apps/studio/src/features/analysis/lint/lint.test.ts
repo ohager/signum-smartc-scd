@@ -18,6 +18,12 @@ describe("lintContract", () => {
     expect(result.findings.map((f) => f.rule)).toEqual(["activation-below-gas", "sender-check", "no-catch", "sender-check"]);
   });
 
+  test("gas: false leaves the gas rule out and keeps every other rule (#55)", () => {
+    const result = lintContract(fixture("sender-check-fires"), { gas: false });
+    expect(result.compiled).toBe(true);
+    expect(result.findings.map((f) => f.rule)).toEqual(["sender-check", "no-catch", "sender-check"]);
+  });
+
   test("sorts by line, then rule id", () => {
     const src = `long owner, count;
 struct TXINFO { long txId, sender, amount, method; } currentTX;

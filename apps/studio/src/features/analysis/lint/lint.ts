@@ -37,13 +37,21 @@ export const RULES: RuleEntry[] = [
 
 const byLineThenRule = (a: LintFinding, b: LintFinding) => a.line - b.line || a.rule.localeCompare(b.rule);
 
+/** The rule that runs the gas analyzer: seconds on a big contract, so callers can opt out. */
+export const GAS_RULE: RuleId = "activation-below-gas";
+
 export function lintContract(
   source: string,
-  opts: { params?: SlotLabel[] } = {},
+  /*
+   * `gas: false` skips the gas rule. The editor's as-you-type lint does: the analysis
+   * takes seconds on contracts with long loops, so it runs on demand instead (#55).
+   */
+  opts: { params?: SlotLabel[]; gas?: boolean } = {},
 ): { compiled: boolean; findings: LintFinding[] } {
   // The TESTBED convention marks parameters even when no Label Map exists.
   const ctx = buildLintContext(source, { params: opts.params ?? deployParamsFor(source, []) });
   const compiled = ctx.verbose !== null;
-  const findings = RULES.filter((r) => compiled || !r.requiresCompile).flatMap((r) => r.run(ctx));
+  const gas = opts.gas ?? true;
+  const findings = RULES.filter((r) => (compiled || !r.requiresCompile) && (gas || r.id !== GAS_RULE)).flatMap((r) => r.run(ctx));
   return { compiled, findings: findings.sort(byLineThenRule) };
 }

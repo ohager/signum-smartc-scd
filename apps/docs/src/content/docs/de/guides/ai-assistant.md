@@ -135,7 +135,7 @@ Der Aktivitäts-Feed liegt für die Sitzung im Speicher; nur Checkpoints bleiben
 Das Studio prüft deine `.smart.c`-Dateien im Editor auch dann, wenn kein Assistent verbunden ist:
 
 - **Lint** markiert fehlende Absenderprüfungen, Sendungen ohne Guthabenprüfung, Schleifen ohne Grenze, ein `switch` ohne `default:`, eine fehlende oder abweichende `#pragma version`, eine fehlende `#pragma optimizationLevel`, einen fehlenden `catch`-Handler, Fehler, die über `catch` wiederkehren, und Deploy-Parameter, die vor `main` überschrieben werden.
-- Die **Gas**-Analyse vergleicht die Kosten des schlimmsten Falls mit `activationAmount` und schlägt einen Wert vor, der sie deckt.
+- Die **Gas**-Analyse vergleicht die Kosten des schlimmsten Falls mit `activationAmount` und schlägt einen Wert vor, der sie deckt. Sie läuft, wenn du auf **Kompilieren** oder **Gas prüfen** klickst.
 
 Der Assistent nutzt dieselben Prüfungen über seine Tools `lint` und `analyze_gas`.
 

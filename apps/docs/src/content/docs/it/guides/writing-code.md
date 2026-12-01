@@ -16,15 +16,15 @@ blockchain non esegue SmartC in sé; esegue **assembly AT** (la macchina virtual
 CIYAM AT). **Compila** trasforma il tuo file `.smart.c` in un file assembly, `.asm`,
 accanto ad esso.
 
-Mentre scrivi, Studio controlla il contratto in tre modi:
+Mentre scrivi, Studio controlla il contratto in due modi:
 
 - **Errori del compilatore** — il codice non compila. Mostrati come indicatori rossi e
   nella barra degli strumenti dell'editor.
 - **Lint** — il codice compila ma ha un punto debole noto, come inviare SIGNA senza
   controllare il saldo. Mostrato come avvisi, ciascuno con un suggerimento su come
   correggerlo.
-- **Analisi del gas** — il caso peggiore dell'esecuzione del contratto costa più di
-  quanto copra il suo importo di attivazione.
+
+L'**analisi del gas** viene eseguita quando fai clic su **Compila** o **Verifica gas**, non mentre scrivi: sui contratti con cicli lunghi richiede qualche secondo. Vedi [Dimensionare l'importo di attivazione](#size-the-activation-amount).
 
 La barra del flusso di lavoro in alto mostra il risultato come **Scrivi ✓ compila** o
 come numero di errori.
@@ -97,6 +97,8 @@ Il suggerimento propone un valore (il caso peggiore arrotondato per eccesso a 0,
 SIGNA). Si assume che i cicli girino un numero fisso di volte; un ciclo che gira più a
 lungo costa di più. Per il modello di costo alla base, vedi
 [Concetti di Signum e AT](/it/start-here/concepts/).
+
+Fai clic su **Verifica gas** nella barra degli strumenti dell'editor, o su **Compila**, per avviarla. Il risultato compare nella barra degli strumenti e, se l'importo è troppo basso, come avviso sulla riga `#program activationAmount`. Modificare il contratto lo cancella; verifica di nuovo quando hai finito.
 
 ## Note in Markdown {#notes-in-markdown}
 

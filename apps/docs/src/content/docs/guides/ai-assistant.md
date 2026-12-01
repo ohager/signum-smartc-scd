@@ -135,7 +135,7 @@ The activity feed lives in memory for the session; only checkpoints persist.
 Studio checks your `.smart.c` files in the editor even when no assistant is connected:
 
 - **Lint** flags missing sender checks, sends without a balance check, unbounded loops, a `switch` without `default:`, missing or differing `#pragma version`, a missing `#pragma optimizationLevel`, a missing `catch` handler, faults that recur through `catch`, and deploy parameters overwritten before `main`.
-- **Gas** analysis compares the worst-case cost with `activationAmount` and suggests a value that covers it.
+- **Gas** analysis compares the worst-case cost with `activationAmount` and suggests a value that covers it. It runs when you click **Compile** or **Check gas**.
 
 The assistant uses the same checks through its `lint` and `analyze_gas` tools.
 

@@ -136,7 +136,7 @@ Il feed delle attività vive in memoria per la sessione; persistono solo i check
 Studio controlla i tuoi file `.smart.c` nell'editor anche quando nessun assistente è collegato:
 
 - Il **lint** segnala controlli del mittente mancanti, invii senza controllo del saldo, cicli senza limite, uno `switch` senza `default:`, `#pragma version` mancante o diverso, `#pragma optimizationLevel` mancante, handler `catch` mancante, errori che si ripetono attraverso `catch` e parametri di distribuzione sovrascritti prima di `main`.
-- L'analisi del **gas** confronta il costo del caso peggiore con `activationAmount` e suggerisce un valore che lo copra.
+- L'analisi del **gas** confronta il costo del caso peggiore con `activationAmount` e suggerisce un valore che lo copra. Viene eseguita quando fai clic su **Compila** o **Verifica gas**.
 
 L'assistente usa gli stessi controlli tramite i suoi strumenti `lint` e `analyze_gas`.
 

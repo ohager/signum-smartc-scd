@@ -89,6 +89,15 @@
   "help": {
     "title": "Come funziona l’editor",
     "live": "Gli errori vengono segnalati mentre scrivi. Passa il mouse su una funzione integrata per leggerne la documentazione.",
-    "compile": "Compilare scrive il file assembly (.asm) accanto al tuo contratto."
+    "compile": "Compilare scrive il file assembly (.asm) accanto al tuo contratto.",
+    "gas": "Il gas viene verificato quando compili o con Verifica gas, non mentre scrivi. Una modifica cancella il risultato."
+  },
+  "gas": {
+    "button": "Verifica gas",
+    "hint": "Confronta il costo del caso peggiore con activationAmount. Richiede qualche secondo sui contratti grandi.",
+    "running": "Verifica del gas…",
+    "ok": "Gas OK: caso peggiore {worstCase} SIGNA, activationAmount {activation} SIGNA",
+    "okAtLeast": "Caso peggiore di almeno {worstCase} SIGNA, activationAmount {activation} SIGNA (non è stato possibile seguire ogni percorso)",
+    "failed": "Verifica del gas non riuscita: {message}"
   }
 }

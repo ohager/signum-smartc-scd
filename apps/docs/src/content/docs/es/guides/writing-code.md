@@ -16,15 +16,15 @@ Signum. La blockchain no ejecuta SmartC directamente; ejecuta **ensamblador AT**
 máquina virtual CIYAM AT). **Compilar** convierte tu archivo `.smart.c` en un archivo
 ensamblador, `.asm`, junto a él.
 
-Mientras escribes, Studio revisa el contrato de tres maneras:
+Mientras escribes, Studio revisa el contrato de dos maneras:
 
 - **Errores del compilador**: el código no compila. Se muestran como marcas rojas y en
   la barra de herramientas del editor.
 - **Linter**: el código compila, pero tiene un punto débil conocido, como enviar SIGNA
   sin comprobar el saldo. Se muestran como advertencias, cada una con una pista para
   corregirlo.
-- **Análisis de gas**: el peor caso de ejecución del contrato cuesta más de lo que cubre
-  su importe de activación.
+
+El **análisis de gas** se ejecuta al pulsar **Compilar** o **Comprobar gas**, no mientras escribes: en contratos con bucles largos tarda unos segundos. Consulta [Dimensionar el importe de activación](#size-the-activation-amount).
 
 El carril del flujo de trabajo, en la parte superior, muestra el resultado como
 **Escribir ✓ compila** o el número de errores.
@@ -96,6 +96,8 @@ La pista sugiere un valor (el peor caso redondeado hacia arriba a 0,01 SIGNA). S
 supone que los bucles se ejecutan un número fijo de veces; un bucle que se ejecute más
 cuesta más. Para el modelo de costes en que se basa, consulta
 [Conceptos de Signum y AT](/es/start-here/concepts/).
+
+Pulsa **Comprobar gas** en la barra de herramientas del editor, o **Compilar**, para ejecutarlo. El resultado aparece en la barra de herramientas y, si el importe es demasiado bajo, como advertencia en la línea `#program activationAmount`. Editar el contrato lo borra; vuelve a comprobarlo cuando termines.
 
 ## Notas en Markdown {#notes-in-markdown}
 
