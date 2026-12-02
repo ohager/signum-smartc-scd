@@ -324,3 +324,27 @@ describe("ScSimulatorEngine — v3 numbers in creator and accounts (review)", ()
   });
 });
 
+describe("ScSimulatorEngine — first-block transactions (#61)", () => {
+  it("moves a blockheight-0 transaction's amount once, however many blocks are forged", () => {
+    const e = new ScSimulatorEngine();
+    e.load("#pragma maxAuxVars 2\nlong n;\nvoid main() { n = 1; }", "555");
+    e.applyScenario({
+      version: 3,
+      accounts: [{ id: "1001", balance: "100_0000_0000" }],
+      transactions: [
+        { blockheight: 0, sender: "1001", recipient: "999", amount: "2_0000_0000" },
+        { blockheight: 1, sender: "1001", recipient: "999", amount: "1_0000_0000" },
+      ],
+    });
+    for (let block = 1; block <= 4; block++) {
+      if (block > 1) e.forgeNextBlock();
+      e.continue();
+    }
+    const balance = (id: string) => BigInt(e.getLedger().accounts.find((a) => a.id === id)!.balance);
+    expect(balance("1001")).toBe(97_0000_0000n);
+    expect(e.getLedger().transactions).toHaveLength(2);
+    // The contract keeps what it received minus what running cost it.
+    expect(balance("contract") + balance("fees")).toBe(3_0000_0000n);
+  });
+});
+
