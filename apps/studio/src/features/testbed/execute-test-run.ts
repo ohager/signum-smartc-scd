@@ -79,7 +79,7 @@ export async function executeTestRun(
       : Object.keys(snapshot.tsFiles).filter(isTestEntry);
 
     await runTests(
-      { modules, rawFiles: snapshot.rawFiles, entryPaths, filter },
+      { modules, rawFiles: snapshot.rawFiles, jsonFiles: snapshot.jsonFiles, entryPaths, filter },
       deps.transport,
       (event) => {
         const enriched: TestEvent =

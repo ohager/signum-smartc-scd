@@ -363,6 +363,13 @@ export type MessageParams = {
   "simulator.scenario.invalid.txId": { i: string | number };
   "simulator.scenario.invalid.message": { i: string | number };
   "simulator.scenario.invalid.messageHex": { i: string | number };
+  "simulator.scenario.invalid.recipientBlockheight": { i: string | number };
+  "simulator.scenario.invalid.number": { i: string | number };
+  "simulator.scenario.invalid.messageArr": { i: string | number };
+  "simulator.scenario.invalid.tokens": { i: string | number };
+  "simulator.scenario.invalid.ambiguousRecipient": undefined;
+  "simulator.scenario.invalid.contractId": undefined;
+  "simulator.scenario.invalid.initializer": { name: string | number };
   "simulator.debug.invalidScenario": { message: string | number };
   "simulator.debug.cannotStart": { message: string | number };
   "testbed.editor.run": undefined;

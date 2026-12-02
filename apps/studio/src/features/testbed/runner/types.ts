@@ -13,6 +13,8 @@ export interface RunRequest {
   modules: Record<string, CompiledModule>;
   /** VFS path → raw text, served to `?raw` imports (contract sources). */
   rawFiles: Record<string, string>;
+  /** VFS path → JSON text, served parsed to `import x from "./a.json"` (scenario files, #49). */
+  jsonFiles?: Record<string, string>;
   /** VFS paths of the test files to run. */
   entryPaths: string[];
   /**

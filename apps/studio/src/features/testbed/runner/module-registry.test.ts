@@ -225,3 +225,30 @@ describe("buildModuleSource", () => {
     expect(JSON.parse(decoded)).toEqual(JSON.parse(map));
   });
 });
+
+describe("JSON imports (#49)", () => {
+  const scenario = '{ "version": 3, "transactions": [] }';
+  const make = (js: string, jsonFiles: Record<string, string>) =>
+    createRegistry({ modules: { "/p/a.test.ts": { js } }, rawFiles: {}, jsonFiles, virtuals: {} });
+
+  it("imports a JSON file as its parsed default", () => {
+    const registry = make(`const s = require("./s.scenario.json"); exports.version = s.default.version;`, { "/p/s.scenario.json": scenario });
+    expect((registry.require("/p/a.test.ts") as any).version).toBe(3);
+  });
+
+  it("allows JSON5 comments in imported JSON", () => {
+    const registry = make(`exports.v = require("./s.json").default.version;`, { "/p/s.json": '{ // note\n "version": 3 }' });
+    expect((registry.require("/p/a.test.ts") as any).v).toBe(3);
+  });
+
+  it("names the folder's files when a JSON file is missing", () => {
+    const registry = make(`require("./nope.json");`, { "/p/s.scenario.json": scenario });
+    expect(() => registry.require("/p/a.test.ts")).toThrow('Cannot find file "/p/nope.json" imported from "/p/a.test.ts". Files in that folder: /p/s.scenario.json');
+  });
+
+  it("names the file when its JSON is invalid", () => {
+    const registry = make(`require("./bad.json");`, { "/p/bad.json": "{ nope" });
+    expect(() => registry.require("/p/a.test.ts")).toThrow(/Invalid JSON in "\/p\/bad\.json"/);
+  });
+});
+

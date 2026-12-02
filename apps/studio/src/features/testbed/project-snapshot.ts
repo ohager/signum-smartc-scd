@@ -15,6 +15,8 @@ export interface ProjectSnapshot {
   tsFiles: Record<string, string>;
   /** File system path → contract source, served to `?raw` imports. */
   rawFiles: Record<string, string>;
+  /** File system path → JSON text, importable from tests (e.g. scenario files, #49). */
+  jsonFiles: Record<string, string>;
 }
 
 /** Only `*.test.ts` files are run; other `.ts` files are helpers they import. */
@@ -34,14 +36,21 @@ export async function snapshotProject(
 ): Promise<ProjectSnapshot> {
   const tsFiles: Record<string, string> = {};
   const rawFiles: Record<string, string> = {};
+  const jsonFiles: Record<string, string> = {};
 
   for (const metadata of fs.listFilesRecursive(projectFolderId)) {
     const path = metadata.path;
-    const target = path.endsWith(".ts") ? tsFiles : path.endsWith(".smart.c") ? rawFiles : null;
+    const target = path.endsWith(".ts")
+      ? tsFiles
+      : path.endsWith(".smart.c")
+        ? rawFiles
+        : path.endsWith(".json")
+          ? jsonFiles
+          : null;
     if (!target) continue;
     const loaded = await fs.loadFile(metadata.id);
     target[path] = String(loaded.content ?? "");
   }
 
-  return { tsFiles, rawFiles };
+  return { tsFiles, rawFiles, jsonFiles };
 }

@@ -1,4 +1,5 @@
 import { describe, it, expect } from "bun:test";
+import { SimulatorTestbed } from "signum-smartc-testbed";
 import { createRecorder } from "./recording";
 
 /** Stand-in for SimulatorTestbed with the two methods the recorder observes. */
@@ -65,3 +66,16 @@ describe("createRecorder", () => {
     expect(recording.allContractSources).toEqual(["first", "second"]);
   });
 });
+
+describe("createRecorder — contract id (review)", () => {
+  const CODE = "#pragma maxAuxVars 2\nlong n;\nvoid main() { n = 1; }";
+  it("records the id the testbed loaded the contract at", () => {
+    const first = createRecorder(SimulatorTestbed as never);
+    new first.Recorded().loadContract(CODE);
+    expect(first.recording.contractId).toBe(1n);
+    const chosen = createRecorder(SimulatorTestbed as never);
+    new chosen.Recorded().loadContract(CODE, { contractId: 999n });
+    expect(chosen.recording.contractId).toBe(999n);
+  });
+});
+

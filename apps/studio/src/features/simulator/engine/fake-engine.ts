@@ -1,5 +1,5 @@
 import type { DebugState, LedgerState, SimulatorEngine } from "./engine.types";
-import type { ScenarioFile } from "../scenario/scenario.types";
+import type { Num, ScenarioFile } from "../scenario/scenario.types";
 
 /** Deterministic in-memory engine for testing the controller + UI without the real simulator. */
 export class FakeEngine implements SimulatorEngine {
@@ -12,8 +12,8 @@ export class FakeEngine implements SimulatorEngine {
   private breakpoints = new Set<number>();
   lastCreatorId?: string;
 
-  load(cSource: string, creatorId?: string): void {
-    this.lastCreatorId = creatorId;
+  load(cSource: string, creatorId?: Num): void {
+    this.lastCreatorId = creatorId === undefined ? undefined : String(creatorId);
     this.lineCount = Math.max(1, cSource.split("\n").length);
     this.ptr = 0;
     this.steps = 0;
@@ -74,19 +74,20 @@ export class FakeEngine implements SimulatorEngine {
   }
   getLedger(): LedgerState {
     const accounts = (this.scenario?.accounts ?? []).map((a) => ({
-      id: a.id,
-      balance: a.balance,
+      id: String(a.id),
+      balance: String(a.balance),
       tokens: [] as { asset: string; quantity: string }[],
     }));
+    // Display blocks count from 1; v3 blockheights from 0.
     const transactions = (this.scenario?.transactions ?? [])
-      .filter((t) => t.block <= this.block)
+      .filter((t) => Number(t.blockheight) + 1 <= this.block)
       .map((t) => ({
-        block: t.block,
-        txId: t.txId ?? "",
-        sender: t.sender,
+        block: Number(t.blockheight) + 1,
+        txId: t.txid !== undefined ? String(t.txid) : "",
+        sender: String(t.sender),
         recipient: "contract",
-        amount: t.amount,
-        ...(t.message ? { message: t.message } : {}),
+        amount: String(t.amount),
+        ...(t.messageText ? { message: t.messageText } : {}),
       }));
     return { currentBlock: this.block, accounts, transactions };
   }

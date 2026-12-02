@@ -76,7 +76,7 @@
     "errors": "{count} errori: {first}",
     "invalid": {
       "notObject": "non è un oggetto",
-      "version": "version deve essere 2",
+      "version": "version deve essere 2 o 3",
       "creator": "creator deve essere un ID account numerico",
       "accounts": "accounts deve essere un array",
       "account": "accounts[{i}] richiede id e balance numerici",
@@ -85,7 +85,14 @@
       "senderAmount": "transactions[{i}] richiede sender e amount numerici",
       "txId": "transactions[{i}] txId deve essere numerico",
       "message": "transactions[{i}] message deve essere una stringa",
-      "messageHex": "transactions[{i}] messageHex deve essere una stringa"
+      "messageHex": "transactions[{i}] messageHex deve essere una stringa",
+      "recipientBlockheight": "transactions[{i}] richiede recipient e blockheight",
+      "number": "transactions[{i}] contiene un numero non valido o troppo grande (usa stringhe numeriche)",
+      "messageArr": "transactions[{i}] messageArr deve essere una lista di numeri",
+      "tokens": "transactions[{i}] tokens deve essere una lista di { asset, quantity }",
+      "ambiguousRecipient": "le transazioni vanno a più recipients; imposta contractId",
+      "contractId": "contractId deve essere un id di account numerico",
+      "initializer": "initializer {name}: il testo ha al massimo 8 caratteri; scrivi i numeri come numeri JSON o come \"123n\""
     }
   },
   "debug": {

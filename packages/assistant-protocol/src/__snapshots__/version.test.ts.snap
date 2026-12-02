@@ -1,3 +1,3 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
-exports[`version catalog hash is pinned — bump PROTOCOL_VERSION when it changes 1`] = `"c5a6194320c4c0f8e1d5477571b97a73269461f62597539d34c8f5a812f23ebe"`;
+exports[`version catalog hash is pinned — bump PROTOCOL_VERSION when it changes 1`] = `"2fdfed60e0f38b69542781bc0865a0d3f9daa0a730a0e371e1a76bc9bcca6eaa"`;

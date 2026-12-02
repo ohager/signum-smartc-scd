@@ -1,7 +1,7 @@
 import { SimNode, Constants, type CONTRACT } from "smartc-signum-simulator";
 import type { DebugState, DebugStatus, EmittedTx, MapEntry, LedgerAccount, LedgerState, LedgerTx, SimulatorEngine } from "./engine.types";
-import type { ScenarioFile } from "../scenario/scenario.types";
-import { toEngineTxs } from "../scenario/to-engine-txs";
+import type { Num, ScenarioFile } from "../scenario/scenario.types";
+import { DEFAULT_CONTRACT_ID, injectInitializers, injectedLineCount, normalizeId, resolveContractId } from "../scenario/scenario-v3";
 
 type ContractDump = ReturnType<CONTRACT["dumpContractData"]>;
 
@@ -17,32 +17,64 @@ export class ScSimulatorEngine implements SimulatorEngine {
   private scenario: ScenarioFile | null = null;
   private steps = 0;
   private idToName = new Map<bigint, string>();
-  private breakpointLines = new Set<number>();
+  private breakpointLines = new Set<number>(); // the user's lines
+  /* Lines injected above the user's source (initializers); the simulator only knows the injected text. */
+  private lineOffset = 0;
 
-  load(cSource: string, creatorId?: string): void {
+  /*
+   * Only remembers the contract: it is compiled when the scenario arrives, because the
+   * scenario decides its id and initializers (#49). A contract using TESTBED_ values does
+   * not even compile without them.
+   */
+  load(cSource: string, creatorId?: Num): void {
     this.cSource = cSource;
-    this.creatorId = creatorId ? this.idFor(creatorId) : Constants.creatorID;
-    this.init();
+    this.creatorId = creatorId !== undefined && creatorId !== "" ? this.idFor(creatorId) : Constants.creatorID;
+    this.node = null;
+    this.scenario = null;
   }
 
+  /* The scenario decides where the contract lives and its initializers (#49), so the node is rebuilt. */
   applyScenario(scenario: ScenarioFile): void {
     this.scenario = scenario;
-    this.submitScenario();
+    this.init();
   }
 
   private init(): void {
     this.node = new SimNode();
-    const contract = this.node.loadSmartContract(this.cSource, this.creatorId);
+    const id = BigInt((this.scenario && resolveContractId(this.scenario)) ?? DEFAULT_CONTRACT_ID);
+    const source = injectInitializers(this.cSource, this.scenario?.initializers);
+    this.lineOffset = injectedLineCount(this.scenario?.initializers);
+    let contract;
+    try {
+      contract = this.node.loadSmartContract(source, this.creatorId, id);
+    } catch (e) {
+      throw this.userLines(e);
+    }
     this.contractId = contract ? contract.contract : null;
     if (this.contractId !== null) this.idToName.set(this.contractId, "contract");
     this.idToName.set(0n, "fees");
     this.steps = 0;
     if (this.scenario) this.submitScenario();
-    for (const line of this.breakpointLines) this.node.Simulator.toggleBreakpoint(line);
+    for (const line of this.breakpointLines) this.node.Simulator.toggleBreakpoint(line + this.lineOffset);
   }
 
-  private idFor(idStr: string): bigint {
-    return BigInt(idStr.replace(/_/g, ""));
+  /* A simulator source line → the user's line; null for the injected lines above it. */
+  private toUserLine(line: unknown): number | null {
+    if (line === null || line === undefined) return null;
+    const user = Number(line) - this.lineOffset;
+    return user >= 1 ? user : null;
+  }
+
+  /* Compile errors name lines of the injected text; rewrite them to the user's lines. */
+  private userLines(e: unknown): Error {
+    const message = e instanceof Error ? e.message : String(e);
+    if (this.lineOffset === 0) return e instanceof Error ? e : new Error(message);
+    return new Error(message.replace(/At line: (\d+)/g, (_m, n: string) => `At line: ${Math.max(1, Number(n) - this.lineOffset)}`));
+  }
+
+  /* Any v3 number form (string with _ / 0x / trailing n, or a JSON number) as a bigint. */
+  private idFor(value: Num): bigint {
+    return BigInt(normalizeId(value));
   }
 
   private nameFor(id: bigint): string {
@@ -52,21 +84,13 @@ export class ScSimulatorEngine implements SimulatorEngine {
   private submitScenario(): void {
     if (!this.node || !this.scenario || this.contractId === null) return;
     // Pre-fund declared accounts before any tx is processed (else senders go negative).
-    for (const acc of this.scenario.accounts) {
-      this.node.Blockchain.addBalanceTo(this.idFor(acc.id), BigInt(acc.balance.replace(/_/g, "")));
+    for (const acc of this.scenario.accounts ?? []) {
+      this.node.Blockchain.addBalanceTo(this.idFor(acc.id), this.idFor(acc.balance));
     }
-    // Activation txs are submitted at blockheight 0 (the chain's current
-    // height before forging); one forgeBlock() then activates the contract.
-    const txs = toEngineTxs(this.scenario, String(this.contractId)).map((t) => ({
-      sender: String(this.idFor(t.sender)),
-      recipient: String(this.contractId),
-      amount: t.amount.replace(/_/g, ""),
-      blockheight: t.blockheight,
-      ...(t.txId ? { txid: t.txId.replace(/_/g, "") } : {}),
-      ...(t.message ? { messageText: t.message } : {}),
-      ...(t.messageHex ? { messageHex: t.messageHex } : {}),
-    }));
-    this.node.setScenario(JSON.stringify(txs));
+    // v3 transactions are the simulator's own format: handed over as they are, the same
+    // list a test passes to SimulatorTestbed.runScenario. One forgeBlock() then
+    // activates the contract (transactions at blockheight 0 land in block 1).
+    this.node.setScenario(JSON.stringify(this.scenario.transactions));
     this.node.forgeBlock();
   }
 
@@ -113,7 +137,7 @@ export class ScSimulatorEngine implements SimulatorEngine {
 
   toggleBreakpoint(sourceLine: number): void {
     if (!this.node) return;
-    const result = this.node.Simulator.toggleBreakpoint(sourceLine);
+    const result = this.node.Simulator.toggleBreakpoint(sourceLine + this.lineOffset);
     const r = typeof result === "string" ? result.toUpperCase() : "";
     if (r.includes("ADDED")) this.breakpointLines.add(sourceLine);
     else if (r.includes("REMOVED")) this.breakpointLines.delete(sourceLine);
@@ -173,7 +197,7 @@ export class ScSimulatorEngine implements SimulatorEngine {
     const error = dump.exception || undefined;
     return {
       instructionPointer: d.instructionPointer,
-      currentSourceLine: currentSourceLine === null ? null : Number(currentSourceLine),
+      currentSourceLine: this.toUserLine(currentSourceLine),
       currentBlock: this.node ? this.node.Blockchain.getCurrentBlock() : 0,
       memory,
       maps,

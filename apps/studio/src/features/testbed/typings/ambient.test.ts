@@ -8,6 +8,8 @@ describe("ambient typings", () => {
     expect(all).toContain('declare module "vitest"');
     expect(all).toContain('declare module "signum-smartc-testbed"');
     expect(all).toContain('declare module "*?raw"');
+    // #49: tests import scenario files.
+    expect(all).toContain('declare module "*.json"');
   });
 
   it("gives every lib a distinct file path, as addExtraLib requires", () => {

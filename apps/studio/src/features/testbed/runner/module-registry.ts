@@ -1,3 +1,4 @@
+import JSON5 from "json5";
 import { dirnameOf, resolveFrom } from "./resolve-path";
 import type { CompiledModule } from "./types";
 import type { TraceSink } from "./trace";
@@ -9,6 +10,8 @@ export interface RegistryOptions {
   modules: Record<string, CompiledModule>;
   /** VFS path → raw text, served to `?raw` imports. */
   rawFiles: Record<string, string>;
+  /** VFS path → JSON text, served parsed (default export) to `.json` imports (#49). */
+  jsonFiles?: Record<string, string>;
   /** Bare specifier → module exports. */
   virtuals: Record<string, unknown>;
   /** Receives values from instrumented modules. Omit to evaluate without tracing. */
@@ -51,9 +54,35 @@ export function buildModuleSource(
 export function createRegistry(opts: RegistryOptions) {
   const cache = new Map<string, { exports: any }>();
 
-  function siblingsOf(path: string): string[] {
+  const jsonFiles = opts.jsonFiles ?? {};
+
+  function siblingsOf(path: string, files: Record<string, string> = opts.rawFiles): string[] {
     const dir = dirnameOf(path);
-    return Object.keys(opts.rawFiles).filter((p) => dirnameOf(p) === dir);
+    return Object.keys(files).filter((p) => dirnameOf(p) === dir);
+  }
+
+  /* A scenario (or any) JSON file, parsed once per run; JSON5 so comments are allowed. */
+  function loadJson(importer: string, specifier: string) {
+    const path = resolveFrom(importer, specifier);
+    const cached = cache.get(path);
+    if (cached) return cached.exports;
+    const text = jsonFiles[path];
+    if (text === undefined) {
+      const siblings = siblingsOf(path, jsonFiles);
+      throw new Error(
+        `Cannot find file "${path}" imported from "${importer}".` +
+          (siblings.length ? ` Files in that folder: ${siblings.join(", ")}` : ""),
+      );
+    }
+    let value: unknown;
+    try {
+      value = JSON5.parse(text);
+    } catch (e) {
+      throw new Error(`Invalid JSON in "${path}": ${e instanceof Error ? e.message : String(e)}`);
+    }
+    const exports = { __esModule: true, default: value };
+    cache.set(path, { exports });
+    return exports;
   }
 
   function loadRaw(importer: string, specifier: string) {
@@ -81,6 +110,7 @@ export function createRegistry(opts: RegistryOptions) {
 
   function requireFrom(importer: string, specifier: string): unknown {
     if (specifier.endsWith(RAW_SUFFIX)) return loadRaw(importer, specifier);
+    if (specifier.startsWith(".") && specifier.endsWith(".json")) return loadJson(importer, specifier);
     if (!specifier.startsWith(".")) {
       if (Object.hasOwn(opts.virtuals, specifier)) return opts.virtuals[specifier];
       throw new Error(

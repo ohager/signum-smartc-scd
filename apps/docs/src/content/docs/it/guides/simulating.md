@@ -32,39 +32,53 @@ contratto partire.
 
 ## Scrivere uno scenario {#write-a-scenario}
 
-Uno scenario è un file `.scenario.json`:
+Uno scenario è un file `.scenario.json`. Le sue transazioni usano il formato proprio del simulatore, quindi lo stesso file funziona anche in un test (vedi sotto).
 
 ```json
 {
-  "version": 2,
-  "creator": "555",
+  "version": 3,
   "accounts": [
-    { "id": "1001", "balance": "100_0000_0000" }
+    { "id": "1001", "balance": "100_0000_0000" },
+    { "id": "555", "balance": "100_0000_0000" }
   ],
   "transactions": [
-    { "block": 1, "sender": "1001", "amount": "2_2500_0000" },
-    { "block": 2, "sender": "555", "amount": "2500_0000", "messageHex": "0100000000000000" }
+    { "blockheight": 0, "sender": "1001", "recipient": "1", "amount": "2_2500_0000" },
+    { "blockheight": 1, "sender": "555", "recipient": "1", "amount": "2500_0000", "messageArr": ["1"] }
   ]
 }
 ```
 
-| Campo          | Significato                                                                |
-| -------------- | -------------------------------------------------------------------------- |
-| `creator`      | L'account che distribuisce il contratto                                    |
-| `accounts`     | Gli account e i loro saldi iniziali, in planck (1 SIGNA = `1_0000_0000`)   |
-| `transactions` | Ciò che arriva al contratto: `block` (da 1), `sender`, `amount`            |
-| `message`      | Facoltativo: un messaggio di testo                                         |
-| `messageHex`   | Facoltativo: un messaggio binario, come un codice metodo (vedi sotto)      |
-| `txId`         | Facoltativo: un ID di transazione fisso; casuale se omesso                 |
+| Campo          | Significato                                                                                         |
+| -------------- | --------------------------------------------------------------------------------------------------- |
+| `transactions` | Cosa succede: `blockheight` (da 0), `sender`, `recipient`, `amount`                                 |
+| `messageArr`   | Facoltativo: il messaggio come numeri, ad es. `["2", "100"]` per il metodo 2 con l'argomento 100    |
+| `messageText`  | Facoltativo: un messaggio di testo                                                                  |
+| `messageHex`   | Facoltativo: il messaggio in esadecimale, 8 byte per numero, byte meno significativo per primo      |
+| `txid`         | Facoltativo: un id di transazione fisso; casuale se omesso                                          |
+| `accounts`     | Facoltativo: saldi iniziali in planck (1 SIGNA = `1_0000_0000`), così nessun saldo diventa negativo |
+| `creator`      | Facoltativo: l'account che distribuisce il contratto; `555` se omesso                               |
+| `contractId`   | Facoltativo: l'id del contratto (vedi sotto)                                                        |
+| `initializers` | Facoltativo: valori per i define `TESTBED_` del contratto, come nei test                            |
 
-I numeri si scrivono come stringhe e i separatori `_` sono ammessi. L'editor controlla
-il file mentre scrivi e non simula uno scenario che non riesce a leggere;
-**Simula** nella barra degli strumenti dell'editor di scenari lo esegue.
+I numeri si scrivono come stringhe e i separatori `_` sono ammessi. L'editor controlla il file mentre scrivi e non simula uno scenario che non riesce a leggere; **Simula** nella barra degli strumenti dell'editor di scenari lo esegue.
 
-`messageHex` contiene il messaggio come numeri di 8 byte ciascuno, dal byte meno
-significativo: il codice metodo `1` è `0100000000000000`, il metodo `2` con
-l'argomento `100` è `0200000000000000` seguito da `6400000000000000`. Nei test,
-`asHexMessage([2n, 100n])` costruisce la stessa stringa.
+Il contratto riceve l'id da `contractId`, altrimenti il `recipient` comune a tutte le transazioni, altrimenti `999`. Se le transazioni vanno a destinatari diversi, ad esempio un pagamento a un altro account, imposta `contractId`. I file nel formato precedente (`"version": 2`, con `block` da 1) si caricano ancora.
+
+`initializers` seguono le regole del testbed: un numero JSON è un numero, una stringa è testo di al massimo 8 caratteri. Gli id di account sono spesso troppo grandi per un numero JSON; scrivili come stringa che termina con `n`, ad esempio `"12345678901234567890n"`.
+
+### Usare lo stesso file in un test {#use-the-same-file-in-a-test}
+
+Importa lo scenario in un test e passa le sue transazioni al testbed:
+
+```ts
+import scenario from "./tip-jar.scenario.json";
+
+const testbed = new SimulatorTestbed()
+  .loadContract(ContractCode)
+  .runScenario(scenario.transactions);
+```
+
+Il testbed numera i contratti da `1`, quindi uno scenario per un test come questo invia a `"recipient": "1"`. Con `loadContract(code, { contractId: 999n })`, usa `"999"`.
 
 ## Eseguire e avanzare passo passo {#run-and-step}
 

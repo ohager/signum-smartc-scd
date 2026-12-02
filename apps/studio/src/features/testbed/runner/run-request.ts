@@ -71,6 +71,7 @@ export async function runRequest(
       const registry = createRegistry({
         modules: instrumented,
         rawFiles: request.rawFiles,
+        jsonFiles: request.jsonFiles ?? {},
         trace: sink,
         virtuals: {
           vitest: api,

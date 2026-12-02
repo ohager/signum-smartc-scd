@@ -31,39 +31,53 @@ Aktivierungstransaktion, die reicht, um den Start des Contracts zu beobachten.
 
 ## Ein Szenario schreiben {#write-a-scenario}
 
-Ein Szenario ist eine `.scenario.json`-Datei:
+Ein Szenario ist eine `.scenario.json`-Datei. Ihre Transaktionen haben das eigene Format des Simulators, deshalb läuft dieselbe Datei auch in einem Test (siehe unten).
 
 ```json
 {
-  "version": 2,
-  "creator": "555",
+  "version": 3,
   "accounts": [
-    { "id": "1001", "balance": "100_0000_0000" }
+    { "id": "1001", "balance": "100_0000_0000" },
+    { "id": "555", "balance": "100_0000_0000" }
   ],
   "transactions": [
-    { "block": 1, "sender": "1001", "amount": "2_2500_0000" },
-    { "block": 2, "sender": "555", "amount": "2500_0000", "messageHex": "0100000000000000" }
+    { "blockheight": 0, "sender": "1001", "recipient": "1", "amount": "2_2500_0000" },
+    { "blockheight": 1, "sender": "555", "recipient": "1", "amount": "2500_0000", "messageArr": ["1"] }
   ]
 }
 ```
 
-| Feld           | Bedeutung                                                                  |
-| -------------- | -------------------------------------------------------------------------- |
-| `creator`      | Das Konto, das den Contract deployt                                        |
-| `accounts`     | Konten und ihre Startguthaben, in Planck (1 SIGNA = `1_0000_0000`)         |
-| `transactions` | Was den Contract erreicht: `block` (ab 1), `sender`, `amount`              |
-| `message`      | Optional: eine Textnachricht                                               |
-| `messageHex`   | Optional: eine binäre Nachricht, etwa ein Methodencode (siehe unten)       |
-| `txId`         | Optional: eine feste Transaktions-ID; zufällig, wenn weggelassen           |
+| Feld           | Bedeutung                                                                                     |
+| -------------- | --------------------------------------------------------------------------------------------- |
+| `transactions` | Was passiert: `blockheight` (ab 0), `sender`, `recipient`, `amount`                           |
+| `messageArr`   | Optional: die Nachricht als Zahlen, z. B. `["2", "100"]` für Methode 2 mit dem Argument 100   |
+| `messageText`  | Optional: eine Textnachricht                                                                  |
+| `messageHex`   | Optional: die Nachricht als Hex, 8 Byte pro Zahl, niederwertigstes Byte zuerst                |
+| `txid`         | Optional: eine feste Transaktions-ID; sonst zufällig                                          |
+| `accounts`     | Optional: Startguthaben in Planck (1 SIGNA = `1_0000_0000`), damit kein Guthaben negativ wird |
+| `creator`      | Optional: das Konto, das den Contract bereitstellt; sonst `555`                               |
+| `contractId`   | Optional: die ID des Contracts (siehe unten)                                                  |
+| `initializers` | Optional: Werte für die `TESTBED_`-Defines des Contracts, wie in Tests                        |
 
-Zahlen werden als Strings geschrieben, und `_` als Trenner ist erlaubt. Der Editor
-prüft die Datei beim Tippen und simuliert kein Szenario, das er nicht lesen kann;
-**Simulieren** in der Symbolleiste des Szenario-Editors führt es aus.
+Zahlen werden als Strings geschrieben, `_` als Trennzeichen ist erlaubt. Der Editor prüft die Datei beim Tippen und simuliert kein Szenario, das er nicht lesen kann; **Simulieren** in der Symbolleiste des Szenario-Editors führt es aus.
 
-`messageHex` enthält die Nachricht als Zahlen mit je 8 Bytes, niederwertigstes Byte
-zuerst: Methodencode `1` ist `0100000000000000`, Methode `2` mit dem Argument `100` ist
-`0200000000000000` gefolgt von `6400000000000000`. In Tests erzeugt
-`asHexMessage([2n, 100n])` denselben String.
+Der Contract bekommt die ID aus `contractId`, sonst den `recipient`, den alle Transaktionen gemeinsam haben, sonst `999`. Gehen Transaktionen an verschiedene Empfänger, etwa eine Zahlung an ein anderes Konto, setze `contractId`. Dateien im älteren Format (`"version": 2`, mit `block` ab 1) werden weiterhin geladen.
+
+`initializers` folgen den Regeln des Testbeds: Eine JSON-Zahl ist eine Zahl, ein String ist Text mit höchstens 8 Zeichen. Konto-IDs sind oft zu groß für eine JSON-Zahl; schreibe sie als String mit `n` am Ende, etwa `"12345678901234567890n"`.
+
+### Dieselbe Datei in einem Test verwenden {#use-the-same-file-in-a-test}
+
+Importiere das Szenario in einem Test und gib seine Transaktionen an das Testbed:
+
+```ts
+import scenario from "./tip-jar.scenario.json";
+
+const testbed = new SimulatorTestbed()
+  .loadContract(ContractCode)
+  .runScenario(scenario.transactions);
+```
+
+Das Testbed nummeriert Contracts ab `1`, ein Szenario für einen Test wie diesen sendet also an `"recipient": "1"`. Mit `loadContract(code, { contractId: 999n })` nimm `"999"`.
 
 ## Ausführen und Schritt für Schritt gehen {#run-and-step}
 

@@ -76,12 +76,12 @@ describe("FakeEngine — block + ledger", () => {
     const e = new FakeEngine();
     e.load("a\nb\nc");
     e.applyScenario({
-      version: 2,
+      version: 3,
       creator: "555",
       accounts: [{ id: "1001", balance: "100" }],
       transactions: [
-        { block: 1, sender: "1001", amount: "5" },
-        { block: 3, sender: "1002", amount: "0" },
+        { blockheight: 0, sender: "1001", recipient: "999", amount: "5" },
+        { blockheight: 2, sender: "1002", recipient: "999", amount: "0" },
       ],
     });
     const l1 = e.getLedger();

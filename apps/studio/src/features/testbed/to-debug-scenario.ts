@@ -17,24 +17,28 @@ const FUNDING_HEADROOM = 1_0000_0000n;
 export function toDebugScenario(recording: TestRecording): ScenarioFile {
   const spentBySender = new Map<string, bigint>();
 
+  // v3 (#49): the recorded transactions are already the simulator's format, so they are
+  // kept as they were (blockheight, recipient, messageArr), only made JSON-safe.
   const transactions: ScenarioTx[] = recording.transactions.map((raw) => {
     const sender = String(raw.sender);
     const amount = BigInt((raw.amount as bigint | number | string) ?? 0);
     spentBySender.set(sender, (spentBySender.get(sender) ?? 0n) + amount);
 
     const tx: ScenarioTx = {
-      block: Number(raw.blockheight ?? 1),
+      blockheight: Number(raw.blockheight ?? 1),
       sender,
+      recipient: String(raw.recipient),
       amount: amount.toString(),
     };
-    if (raw.txid !== undefined) tx.txId = String(raw.txid);
-    if (raw.messageText !== undefined) tx.message = String(raw.messageText);
+    if (raw.txid !== undefined) tx.txid = String(raw.txid);
+    if (Array.isArray(raw.messageArr)) tx.messageArr = raw.messageArr.map((n) => String(n));
+    if (raw.messageText !== undefined) tx.messageText = String(raw.messageText);
     if (raw.messageHex !== undefined) tx.messageHex = String(raw.messageHex);
     return tx;
   });
 
-  return {
-    version: 2,
+  const scenario: ScenarioFile = {
+    version: 3,
     creator: String(recording.creator ?? DEFAULT_CREATOR),
     accounts: [...spentBySender].map(([id, spent]) => ({
       id,
@@ -42,4 +46,15 @@ export function toDebugScenario(recording: TestRecording): ScenarioFile {
     })),
     transactions,
   };
+  if (recording.contractId !== undefined) scenario.contractId = String(recording.contractId);
+  if (recording.initializers) {
+    scenario.initializers = Object.fromEntries(
+      // Text stays text; numbers stay numbers, as "<digits>n" when a JSON number can't hold them.
+      Object.entries(recording.initializers).map(([name, value]) => [
+        name,
+        typeof value === "string" ? value : Number.isSafeInteger(Number(value)) ? Number(value) : `${value}n`,
+      ]),
+    );
+  }
+  return scenario;
 }

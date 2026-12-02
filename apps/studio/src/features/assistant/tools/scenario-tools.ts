@@ -1,8 +1,8 @@
 import type { ToolArgs } from "@smartc-studio/assistant-protocol";
-import JSON5 from "json5";
 import { contractOfProject } from "@/features/project/contract";
 import type { DebugStatus, EmittedTx, LedgerState, SimulatorEngine } from "@/features/simulator/engine/engine.types";
-import type { ScenarioFile } from "@/features/simulator/scenario/scenario.types";
+import { parseScenario } from "@/features/simulator/scenario/scenario-io";
+import { injectInitializers, injectedLineCount } from "@/features/simulator/scenario/scenario-v3";
 import type { CompileError } from "./build-tools";
 import { AssistantFailure } from "./errors";
 import { resolveWorkspacePath, type WorkspaceFs } from "./paths";
@@ -65,14 +65,17 @@ export function createScenarioTools(deps: ScenarioToolDeps) {
       const text = await textOf(fs, fileId);
       const issues = checkScenarioText(text);
       if (issues.length > 0) throw new AssistantFailure("invalid_content", `${args.path}: ${issues.join("; ")}`, "Fix the scenario with write_file or edit_file, then run it again.");
-      const scenario = JSON5.parse(text) as ScenarioFile;
+      // v2 comes back upgraded to v3 (#49).
+      const scenario = parseScenario(text);
 
       const contract = contractOfProject(fs.listFilesRecursive(projectId))?.contract;
       if (!contract) {
         throw new AssistantFailure("file_not_found", "This project has no contract to run the scenario against.", "Write a .smart.c contract into the project first.");
       }
       const source = await textOf(fs, contract.id);
-      const errors = deps.compile(source);
+      // Compiled as the simulator will run it: with the scenario's initializers, error lines in the user's file.
+      const offset = injectedLineCount(scenario.initializers);
+      const errors = deps.compile(injectInitializers(source, scenario.initializers))?.map((e) => ({ ...e, line: Math.max(1, e.line - offset) })) ?? null;
       if (errors) return { result: { ok: false, errors } };
 
       const engine = deps.createEngine();
@@ -80,7 +83,8 @@ export function createScenarioTools(deps: ScenarioToolDeps) {
       engine.applyScenario(scenario);
 
       // applyScenario has already forged block 1; each later block is forged after the previous one ran.
-      const lastTxBlock = scenario.transactions.reduce((max, tx) => Math.max(max, tx.block), 1);
+      // Reported blocks count from 1; blockheight from 0 (block 1 = blockheight 0).
+      const lastTxBlock = scenario.transactions.reduce((max, tx) => Math.max(max, Number(tx.blockheight) + 1), 1);
       const wanted = lastTxBlock + (args.extraBlocks ?? DEFAULT_EXTRA_BLOCKS);
       const lastBlock = Math.min(wanted, MAX_RUN_BLOCKS);
       const blockLimit = deps.blockStepLimit ?? DEFAULT_BLOCK_STEP_LIMIT;
