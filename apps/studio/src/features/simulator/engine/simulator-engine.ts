@@ -92,6 +92,10 @@ export class ScSimulatorEngine implements SimulatorEngine {
     // activates the contract (transactions at blockheight 0 land in block 1).
     this.node.setScenario(JSON.stringify(this.scenario.transactions));
     this.node.forgeBlock();
+    // #61: the simulator treats blockheight 0 as "no blockheight" and re-stamps such a
+    // transaction with the current block on every later forge, moving its amount again
+    // (its duplicate check comes after the balances). They were delivered just now.
+    this.node.scenarioTransactions = this.node.scenarioTransactions.filter((tx) => Number(tx.blockheight ?? 0) !== 0);
   }
 
   step(): DebugState {
