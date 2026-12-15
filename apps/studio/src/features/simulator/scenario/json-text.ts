@@ -35,14 +35,14 @@ function memberOf(value: Node): Node {
   return value.parent?.type === "property" ? value.parent : value;
 }
 
-const splice = (text: string, start: number, end: number, insert: string) => text.slice(0, start) + insert + text.slice(end);
+export const splice = (text: string, start: number, end: number, insert: string) => text.slice(0, start) + insert + text.slice(end);
 
 const isMultiLine = (text: string, container: Node) => {
   const first = container.children?.[0];
   return !!first && text.slice(container.offset, first.offset).includes("\n");
 };
 
-function indentOf(text: string, offset: number): string {
+export function indentOf(text: string, offset: number): string {
   const lineStart = text.lastIndexOf("\n", offset - 1) + 1;
   return /^[ \t]*/.exec(text.slice(lineStart))![0];
 }
@@ -110,4 +110,12 @@ export function removeAt(text: string, path: Path): string {
     return splice(text, prev.offset + prev.length, member.offset + member.length, "");
   }
   return splice(text, member.offset, siblings[1]!.offset, "");
+}
+
+/** Inserts raw member text (as written, e.g. a copied element) after array element `after`, or at the end. */
+export function insertElementText(text: string, arrPath: Path, raw: string, after: number | null): string {
+  const arr = nodeAt(text, arrPath);
+  if (!arr || arr.type !== "array") throw new Error(`no array at ${arrPath.join(".")}`); // i18n-ignore — programming error
+  const anchor = after === null ? undefined : arr.children?.[after];
+  return insertMembers(text, arr, [raw], anchor);
 }
