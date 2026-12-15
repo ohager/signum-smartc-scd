@@ -1,5 +1,5 @@
 import Editor, { type OnMount } from "@monaco-editor/react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { StepForward } from "lucide-react";
 import {
@@ -23,6 +23,11 @@ import {
 import { useFollowedFile } from "@/components/ui/editor/use-followed-file.ts";
 import { registerStudioJson } from "@/features/inspector/monaco/register-json";
 import { t } from "@/i18n/runtime";
+import { writeThrough } from "@/features/inspector/ui/write-through";
+import { isFileLocked } from "@/features/assistant/lock";
+import { readScenarioDoc } from "./scenario-doc";
+import { useContractSource } from "./use-contract-source";
+import { ScenarioTable } from "./ui/scenario-table";
 
 function validationErrors(text: string): string[] {
   let parsed: unknown;
@@ -37,6 +42,7 @@ function validationErrors(text: string): string[] {
 
 export function ScenarioEditor({ file }: { file: File }) {
   const monacoTheme = useMonacoTheme("json");
+  const buffer = useFollowedFile(file);
   const {
     text: content,
     isDirty,
@@ -44,7 +50,7 @@ export function ScenarioEditor({ file }: { file: File }) {
     save,
     saveNow,
     download,
-  } = useFollowedFile(file);
+  } = buffer;
   const navigate = useNavigate();
   const fs = useFileSystem();
   const projectId = findProjectOfFolder(fs, file.metadata.folderId);
@@ -62,10 +68,25 @@ export function ScenarioEditor({ file }: { file: File }) {
       `/projects/${projectId}/simulate?scenario=${encodeURIComponent(file.metadata.name)}`,
     );
   }, [save, navigate, projectId, file.metadata.name]);
-  const [errors, setErrors] = useState<string[]>(() =>
-    validationErrors(typeof file.content === "string" ? file.content : ""),
-  );
+  // Derived from the buffer, so table edits, assistant writes and typing all re-check it.
+  const errors = useMemo(() => validationErrors(content), [content]);
   const isValid = errors.length === 0;
+  const doc = useMemo(() => readScenarioDoc(content), [content]);
+  const [view, setView] = useState<"table" | "json">(() => (doc.ok ? "table" : "json"));
+  const showTable = view === "table" && doc.ok;
+  const contractSource = useContractSource(projectId ?? null);
+
+  // One table edit: applied to the buffer and saved at once; refused while the assistant holds the project.
+  const write = useCallback(
+    (edit: (text: string) => string) => {
+      try {
+        void writeThrough(buffer, edit, () => isFileLocked(file));
+      } catch (e) {
+        toast.error(t("simulator.scenario.table.writeFailed", { message: (e as Error).message }));
+      }
+    },
+    [buffer, file],
+  );
   // Typed off OnMount rather than the `monaco-editor` package: the app resolves
   // two copies of it, and their editor types are not mutually assignable.
   const editorRef = useRef<Parameters<OnMount>[0] | null>(null);
@@ -87,7 +108,6 @@ export function ScenarioEditor({ file }: { file: File }) {
 
   const onChange = (value: string | undefined) => {
     onBufferChange(value ?? "");
-    setErrors(validationErrors(value ?? ""));
   };
 
   const assistant = useEditorHandles();
@@ -103,6 +123,18 @@ export function ScenarioEditor({ file }: { file: File }) {
     <div className="flex min-h-0 flex-1 flex-col">
       <SurfaceToolbar
         verbs={
+          <>
+          <ToolbarButton
+            weight={showTable ? "primary" : "secondary"}
+            onClick={() => setView("table")}
+            disabled={!doc.ok}
+            title={doc.ok ? undefined : doc.message}
+          >
+            {t("simulator.scenario.table.viewTable")}
+          </ToolbarButton>
+          <ToolbarButton weight={showTable ? "secondary" : "primary"} onClick={() => setView("json")}>
+            {t("simulator.scenario.table.viewJson")}
+          </ToolbarButton>
           <ToolbarButton
             weight="primary"
             onClick={() => {
@@ -120,6 +152,7 @@ export function ScenarioEditor({ file }: { file: File }) {
             <StepForward className="h-4 w-4" />
             {t("simulator.scenario.simulate")}
           </ToolbarButton>
+          </>
         }
         context={
           !isValid ? (
@@ -135,10 +168,13 @@ export function ScenarioEditor({ file }: { file: File }) {
             isDirty={isDirty}
             onSave={saveNow}
             onDownload={download}
-            onFormat={formatDocument}
+            onFormat={showTable ? undefined : formatDocument}
           />
         }
       />
+      {showTable && doc.ok ? (
+        <ScenarioTable doc={doc} write={write} contractSource={contractSource} />
+      ) : (
       <div className="min-h-0 flex-1 rounded">
         <Editor
           height="100%"
@@ -163,6 +199,7 @@ export function ScenarioEditor({ file }: { file: File }) {
           }}
         />
       </div>
+      )}
     </div>
   );
 }
