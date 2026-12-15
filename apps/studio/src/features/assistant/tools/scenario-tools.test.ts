@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "bun:test";
-import { createScenarioTools, MAX_REPORTED_BLOCKS } from "./scenario-tools";
+import { createScenarioTools, MAX_MAP_ENTRIES, MAX_REPORTED_BLOCKS } from "./scenario-tools";
 import { compileErrors } from "./build-tools";
 import { AssistantFailure } from "./errors";
 import { createTestFs } from "./test-fs";
@@ -93,6 +93,23 @@ describe("run_scenario", () => {
     expect(r.blocks[0]!.steps).toBeGreaterThan(0);
   });
 
+  it("reports the contract's map entries after the run (#59)", async () => {
+    const q = await fs.createFolder(fs.rootFolderId, "m");
+    await fs.addFile(q, "m.smart.c", "smartc", "#pragma maxAuxVars 3\n#program activationAmount 1000\nlong txid;\nvoid main() {\n  while ((txid = getNextTx()) != 0) { setMapValue(1, getSender(txid), getAmount(txid)); }\n}");
+    await fs.addFile(q, "two.scenario.json", "scenario", SCENARIO);
+    const r = (await tools.run_scenario({ path: "/m/two.scenario.json" })).result;
+    if (!r.ok) throw new Error("expected a run, got " + JSON.stringify(r.errors));
+    // The second deposit overwrites the first: one entry per sender.
+    expect(r.final.maps).toEqual([{ k1: "1", k2: "1001", value: String(3_0000_0000 - 1000) }]);
+    expect(r.truncated).toBe(false);
+  });
+
+  it("reports an empty map for a contract that writes none (#59)", async () => {
+    const r = (await tools.run_scenario({ path: "/p/two.scenario.json" })).result;
+    if (!r.ok) throw new Error("expected a run");
+    expect(r.final.maps).toEqual([]);
+  });
+
   it("honours extraBlocks", async () => {
     const r = (await tools.run_scenario({ path: "/p/two.scenario.json", extraBlocks: 0 })).result;
     if (!r.ok) throw new Error("expected a run");
@@ -118,6 +135,15 @@ describe("run_scenario", () => {
 });
 
 describe("run_scenario edge cases", () => {
+  it("caps the map entries it reports, and says so (#59)", async () => {
+    await fs.addFile(p, "many.smart.c", "smartc", `#pragma maxAuxVars 3\nlong i;\nvoid main() { for (i = 0; i < ${MAX_MAP_ENTRIES + 5}; i++) { setMapValue(1, i, i); } }`);
+    await fs.addFile(p, "two.scenario.json", "scenario", SCENARIO);
+    const r = (await tools.run_scenario({ path: "/p/two.scenario.json", extraBlocks: 0 })).result;
+    if (!r.ok) throw new Error("expected a run, got " + JSON.stringify(r.errors));
+    expect(r.final.maps).toHaveLength(MAX_MAP_ENTRIES);
+    expect(r.truncated).toBe(true);
+  });
+
   it("needs a contract in the project", async () => {
     await fs.addFile(p, "two.scenario.json", "scenario", SCENARIO);
     expect((await failure(tools.run_scenario({ path: "/p/two.scenario.json" }))).code).toBe("file_not_found");

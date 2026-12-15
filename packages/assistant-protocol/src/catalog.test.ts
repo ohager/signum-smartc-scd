@@ -37,6 +37,9 @@ describe("catalog", () => {
     for (const word of ['"version": 3', '"blockheight"', '"recipient"', '"messageArr"', "contractId", "initializers", "runScenario(scenario.transactions)", "Version 2"])
       expect(d).toContain(word);
   });
+  it("run_scenario says it reports the contract's map entries (#59)", () => {
+    expect(toolDef("run_scenario")!.description).toContain("map entries");
+  });
   it("the token hint sends the user to the Studio and never asks for the token", () => {
     expect(DEFAULT_HINTS.git_no_token).toContain("Studio");
     expect(DEFAULT_HINTS.git_no_token).not.toMatch(/paste/i);
