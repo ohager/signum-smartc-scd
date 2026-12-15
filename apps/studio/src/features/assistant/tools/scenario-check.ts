@@ -7,7 +7,7 @@ const MESSAGES: Record<ScenarioIssueKey, string> = {
   version: "version must be 2 or 3",
   creator: "creator must be a numeric account id",
   accounts: "accounts must be an array",
-  account: "accounts[{i}] needs numeric id and balance",
+  account: "accounts[{i}] needs a numeric id; balance must be numeric, label text",
   transactions: "transactions must be an array",
   block: "transactions[{i}] needs an integer block >= 1",
   senderAmount: "transactions[{i}] needs numeric sender and amount",

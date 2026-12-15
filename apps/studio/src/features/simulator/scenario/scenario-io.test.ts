@@ -134,3 +134,12 @@ describe("scenario-io (v3, #49)", () => {
     expect(scenarioIssues({ version: 4, transactions: [] })[0]).toEqual({ key: "version" });
   });
 });
+
+describe("scenario-io v3 account labels (#50)", () => {
+  it("v3 accepts accounts with a label and without a balance", () => {
+    expect(scenarioIssues({ version: 3, accounts: [{ id: "600", label: "operator" }], transactions: [] })).toEqual([]);
+  });
+  it("v3 rejects a non-string label", () => {
+    expect(scenarioIssues({ version: 3, accounts: [{ id: "600", balance: "1", label: 5 }], transactions: [] })).toEqual([{ key: "account", i: 0 }]);
+  });
+});

@@ -102,7 +102,9 @@ function v3Issues(v: any): ScenarioIssue[] {
     if (!Array.isArray(v.accounts)) issues.push({ key: "accounts" });
     else
       v.accounts.forEach((a: any, i: number) => {
-        if (!isNum3(a?.id) || !isNum3(a?.balance)) issues.push({ key: "account", i });
+        const balanceOk = a?.balance === undefined || isNum3(a.balance);
+        const labelOk = a?.label === undefined || typeof a.label === "string";
+        if (!isNum3(a?.id) || !balanceOk || !labelOk) issues.push({ key: "account", i });
       });
   }
   if (v.initializers !== undefined) {

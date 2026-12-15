@@ -79,7 +79,7 @@
       "version": "version deve essere 2 o 3",
       "creator": "creator deve essere un ID account numerico",
       "accounts": "accounts deve essere un array",
-      "account": "accounts[{i}] richiede id e balance numerici",
+      "account": "accounts[{i}] richiede un id numerico; balance deve essere numerico, label testo",
       "transactions": "transactions deve essere un array",
       "block": "transactions[{i}] richiede un block intero >= 1",
       "senderAmount": "transactions[{i}] richiede sender e amount numerici",
@@ -93,6 +93,9 @@
       "ambiguousRecipient": "le transazioni vanno a più recipients; imposta contractId",
       "contractId": "contractId deve essere un id di account numerico",
       "initializer": "initializer {name}: il testo ha al massimo 8 caratteri; scrivi i numeri come numeri JSON o come \"123n\""
+    },
+    "table": {
+      "syntax": "La tabella legge solo JSON con commenti ({error}); modifica questo file nella vista JSON"
     }
   },
   "debug": {

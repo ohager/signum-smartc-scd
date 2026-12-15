@@ -79,7 +79,7 @@
       "version": "version 必须为 2 或 3",
       "creator": "creator 必须是数字账户 ID",
       "accounts": "accounts 必须是数组",
-      "account": "accounts[{i}] 需要数字 id 和 balance",
+      "account": "accounts[{i}] 需要数字 id；balance 必须是数字，label 必须是文本",
       "transactions": "transactions 必须是数组",
       "block": "transactions[{i}] 需要整数 block >= 1",
       "senderAmount": "transactions[{i}] 需要数字 sender 和 amount",
@@ -93,6 +93,9 @@
       "ambiguousRecipient": "交易发往多个 recipient；请设置 contractId",
       "contractId": "contractId 必须是数字账户 ID",
       "initializer": "initializer {name}：文本最多 8 个字符；数字请写成 JSON 数字或 \"123n\""
+    },
+    "table": {
+      "syntax": "表格只能读取带注释的 JSON（{error}）；请在 JSON 视图中编辑此文件"
     }
   },
   "debug": {

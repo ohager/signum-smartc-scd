@@ -370,6 +370,7 @@ export type MessageParams = {
   "simulator.scenario.invalid.ambiguousRecipient": undefined;
   "simulator.scenario.invalid.contractId": undefined;
   "simulator.scenario.invalid.initializer": { name: string | number };
+  "simulator.scenario.table.syntax": { error: string | number };
   "simulator.debug.invalidScenario": { message: string | number };
   "simulator.debug.cannotStart": { message: string | number };
   "testbed.editor.run": undefined;

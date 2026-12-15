@@ -79,7 +79,7 @@
       "version": "version doit valoir 2 ou 3",
       "creator": "creator doit être un identifiant de compte numérique",
       "accounts": "accounts doit être un tableau",
-      "account": "accounts[{i}] nécessite un id et un balance numériques",
+      "account": "accounts[{i}] doit avoir un id numérique ; balance doit être numérique, label du texte",
       "transactions": "transactions doit être un tableau",
       "block": "transactions[{i}] nécessite un block entier >= 1",
       "senderAmount": "transactions[{i}] nécessite un sender et un amount numériques",
@@ -93,6 +93,9 @@
       "ambiguousRecipient": "les transactions vont à plusieurs recipients ; définissez contractId",
       "contractId": "contractId doit être un identifiant de compte numérique",
       "initializer": "initializer {name} : le texte fait au plus 8 caractères ; écrivez les nombres comme nombres JSON ou \"123n\""
+    },
+    "table": {
+      "syntax": "Le tableau ne lit que du JSON avec commentaires ({error}) ; modifiez ce fichier dans la vue JSON"
     }
   },
   "debug": {
