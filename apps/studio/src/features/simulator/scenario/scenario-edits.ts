@@ -1,7 +1,7 @@
 import { getNodeValue } from "jsonc-parser";
-import { commentRangeAbove, parseRoot, readScenarioDoc } from "./scenario-doc";
+import { commentRangeAbove, readScenarioDoc } from "./scenario-doc";
 import { messageOf } from "./message-codec";
-import { appendElements, indentOf, insertElementText, nodeAt, removeAt, replaceAt, setProperty, splice, valueText } from "./json-text";
+import { appendElements, indentOf, insertElementText, nodeAt, parseRoot, removeAt, replaceAt, setProperty, splice, valueText } from "./json-text";
 import { DEFAULT_CONTRACT_ID, normalizeId, resolveContractId, upgradeScenario } from "./scenario-v3";
 import type { ScenarioFile, ScenarioFileV2 } from "./scenario.types";
 
@@ -118,25 +118,10 @@ export function duplicateTransaction(text: string, i: number): string {
   return insertElementText(text, ["transactions"], text.slice(node.offset, node.offset + node.length), i);
 }
 
-/** Removes the transaction with its description and one separator. */
+/** Removes the transaction with its description, its trailing comment and one separator. */
 export function deleteTransaction(text: string, i: number): string {
-  const node = txNode(text, i);
-  const siblings = node.parent!.children!;
-  const end = node.offset + node.length;
-  if (i > 0) {
-    // From the end of the previous element: its comma, this description, this element.
-    const prev = siblings[i - 1]!;
-    return splice(text, prev.offset + prev.length, end, "");
-  }
-  const own = commentRangeAbove(text, i);
-  const start = own ? own.start : node.offset;
-  if (siblings.length === 1) {
-    const arr = node.parent!;
-    return splice(text, arr.offset + 1, arr.offset + arr.length - 1, "");
-  }
-  // First of several: up to the next element's description (or the element), which stays.
-  const nextComments = commentRangeAbove(text, 1);
-  return splice(text, start, nextComments ? nextComments.start : siblings[1]!.offset, "");
+  txNode(text, i);
+  return removeAt(text, tx(i));
 }
 
 export function setDescription(text: string, i: number, description: string): string {

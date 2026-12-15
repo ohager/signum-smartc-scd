@@ -28,9 +28,14 @@ const isNum3 = (v: unknown, signed = false): boolean => {
   if (typeof v === "number") return Number.isSafeInteger(v) && (signed || v >= 0);
   if (typeof v !== "string") return false;
   if (v.startsWith("-") && !signed) return false;
+  // BigInt (and so the simulator) reads "-16" but not "-0x10".
+  if (/^-0x/i.test(v)) return false;
   const body = v.replace(/^-/, "").replace(/n$/, "");
   return /^0x[0-9a-f_]*[0-9a-f][0-9a-f_]*$/i.test(body) || /^[0-9_]*[0-9][0-9_]*$/.test(body);
 };
+
+/* Hex digits, two per byte: anything else makes the simulator (and the table) fail to read the message. */
+const isHexMessage = (v: unknown): boolean => typeof v === "string" && /^([0-9a-f]{2})*$/i.test(v);
 
 /* blockheight is read with Number() by the simulator: no "_", no trailing n. */
 const isBlockheight = (v: unknown): boolean =>
@@ -89,7 +94,7 @@ function v2Issues(v: any): ScenarioIssue[] {
       if (!isNum(tx?.sender) || !isNum(tx?.amount)) issues.push({ key: "senderAmount", i });
       if (tx?.txId !== undefined && !isNum(tx.txId)) issues.push({ key: "txId", i });
       if (tx?.message !== undefined && typeof tx.message !== "string") issues.push({ key: "message", i });
-      if (tx?.messageHex !== undefined && typeof tx.messageHex !== "string") issues.push({ key: "messageHex", i });
+      if (tx?.messageHex !== undefined && !isHexMessage(tx.messageHex)) issues.push({ key: "messageHex", i });
     });
   return issues;
 }
@@ -132,7 +137,7 @@ function v3Issues(v: any): ScenarioIssue[] {
     if (tx.messageArr !== undefined && !(Array.isArray(tx.messageArr) && tx.messageArr.every((n: unknown) => isNum3(n, true))))
       issues.push({ key: "messageArr", i });
     if (tx.messageText !== undefined && typeof tx.messageText !== "string") issues.push({ key: "message", i });
-    if (tx.messageHex !== undefined && typeof tx.messageHex !== "string") issues.push({ key: "messageHex", i });
+    if (tx.messageHex !== undefined && !isHexMessage(tx.messageHex)) issues.push({ key: "messageHex", i });
     if (tx.tokens !== undefined && !(Array.isArray(tx.tokens) && tx.tokens.every((t: any) => isNum3(t?.asset) && isNum3(t?.quantity))))
       issues.push({ key: "tokens", i });
   });

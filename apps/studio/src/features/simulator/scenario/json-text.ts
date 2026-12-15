@@ -1,5 +1,4 @@
-import { findNodeAtLocation, type Node } from "jsonc-parser";
-import { parseRoot } from "./scenario-doc";
+import { createScanner, findNodeAtLocation, parseTree, type Node, type ParseError } from "jsonc-parser";
 
 /*
  * Minimal edits on JSON-with-comments text (#50). jsonc-parser's `modify` re-formats the
@@ -9,6 +8,70 @@ import { parseRoot } from "./scenario-doc";
  */
 
 export type Path = (string | number)[];
+
+const PARSE_OPTIONS = { allowTrailingComma: true, disallowComments: false };
+
+/** The tree, or null when the text has a syntax error (or JSON5-only syntax). */
+export function parseRoot(text: string): Node | null {
+  const errors: ParseError[] = [];
+  const root = parseTree(text, errors, PARSE_OPTIONS);
+  return errors.length || !root ? null : root;
+}
+
+/* jsonc-parser's SyntaxKind is a const enum, which verbatimModuleSyntax can't import. */
+const SyntaxKind = { CommaToken: 5, LineCommentTrivia: 12, LineBreakTrivia: 14, Trivia: 15, EOF: 17 } as const;
+
+/*
+ * Comments and members (#50 review). A member owns
+ * - the run of `//` lines directly above it, and
+ * - a `//` comment on its own last line, after it and its comma.
+ * A comment on the line where the previous member ends is that member's, never the next one's.
+ */
+
+/** End of a `//` comment on the same line after `end` (past an optional comma), or -1. */
+function trailingCommentEnd(text: string, end: number): number {
+  const m = /^[ \t]*,?[ \t]*\/\/[^\r\n]*/.exec(text.slice(end));
+  return m ? end + m[0].length : -1;
+}
+
+/** Offsets of the run of `//` lines directly above `container.children[i]`, or null. */
+export function leadingComments(text: string, container: Node, i: number): { start: number; end: number } | null {
+  const members = container.children ?? [];
+  const el = members[i];
+  if (!el) return null;
+  const prev = members[i - 1];
+  // After the previous member (and its comma), or after the bracket.
+  const from = prev ? prev.offset + prev.length : container.offset + 1;
+  const scanner = createScanner(text.slice(from, el.offset), false);
+  let run: { start: number; end: number } | null = null;
+  let breaks = 0;
+  let sawBreak = false;
+  for (let kind: number = scanner.scan(); kind !== SyntaxKind.EOF; kind = scanner.scan()) {
+    if (kind === SyntaxKind.LineCommentTrivia) {
+      if (!sawBreak) continue; // still on the previous member's (or the bracket's) line: not ours
+      // A blank line between comments starts a new run: only the run touching the member counts.
+      if (!run || breaks > 1) run = { start: from + scanner.getTokenOffset(), end: 0 };
+      run.end = from + scanner.getTokenOffset() + scanner.getTokenLength();
+      breaks = 0;
+    } else if (kind === SyntaxKind.LineBreakTrivia) {
+      sawBreak = true;
+      breaks++;
+    } else if (kind !== SyntaxKind.Trivia && kind !== SyntaxKind.CommaToken) {
+      run = null; // a block comment or anything else between the run and the member
+    }
+  }
+  return run && breaks <= 1 ? run : null;
+}
+
+const lineStart = (text: string, offset: number) => text.lastIndexOf("\n", offset - 1) + 1;
+/** Where the line ends, before its "\r\n" or "\n". */
+function lineEnd(text: string, offset: number): number {
+  const n = text.indexOf("\n", offset);
+  if (n < 0) return text.length;
+  return text[n - 1] === "\r" ? n - 1 : n;
+}
+/** Whether only indentation precedes `offset` on its line. */
+const ownLine = (text: string, offset: number) => /^[ \t]*$/.test(text.slice(lineStart(text, offset), offset));
 
 /** Compact JSON in the style scenarios are written in: `["1", "2"]`, `{ "a": 1 }`. */
 export function valueText(v: unknown): string {
@@ -36,11 +99,6 @@ function memberOf(value: Node): Node {
 }
 
 export const splice = (text: string, start: number, end: number, insert: string) => text.slice(0, start) + insert + text.slice(end);
-
-const isMultiLine = (text: string, container: Node) => {
-  const first = container.children?.[0];
-  return !!first && text.slice(container.offset, first.offset).includes("\n");
-};
 
 export function indentOf(text: string, offset: number): string {
   const lineStart = text.lastIndexOf("\n", offset - 1) + 1;
@@ -70,10 +128,18 @@ function insertMembers(text: string, container: Node, entries: string[], after?:
   const anchor = after ?? members[members.length - 1]!;
   const end = anchor.offset + anchor.length;
   const comma = commaAfter(text, end);
-  if (isMultiLine(text, container)) {
+  if (ownLine(text, anchor.offset)) {
+    // One member per line: new lines go after the anchor's own trailing comment.
     const indent = indentOf(text, anchor.offset);
     const lines = entries.map((e) => `\n${indent}${e}`);
-    return comma >= 0 ? splice(text, comma + 1, comma + 1, lines.map((l) => `${l},`).join("")) : splice(text, end, end, `,${lines.join(",")}`);
+    const trail = trailingCommentEnd(text, end);
+    if (comma >= 0) {
+      const at = trail >= 0 ? trail : comma + 1;
+      return splice(text, at, at, lines.map((l) => `${l},`).join(""));
+    }
+    const at = trail >= 0 ? trail : end;
+    // The anchor was last: it gets the comma, before its comment (end <= at, so `end` stays valid).
+    return splice(splice(text, at, at, lines.join(",")), end, end, ",");
   }
   return comma >= 0
     ? splice(text, comma + 1, comma + 1, entries.map((e) => ` ${e},`).join(""))
@@ -96,20 +162,42 @@ export function appendElements(text: string, arrPath: Path, values: unknown[]): 
   return insertMembers(text, arr, values.map(valueText));
 }
 
-/** Removes an object property or an array element together with one separator. */
+/**
+ * Removes member `i` with what it owns (comments above, its trailing comment) and one
+ * separator, leaving its neighbours' comments where they are.
+ */
+function removeMember(text: string, container: Node, i: number): string {
+  const members = container.children!;
+  if (members.length === 1) return splice(text, container.offset + 1, container.offset + container.length - 1, "");
+  const m = members[i]!;
+  const start = leadingComments(text, container, i)?.start ?? m.offset;
+  const memberEnd = m.offset + m.length;
+  const trail = trailingCommentEnd(text, memberEnd);
+  const end = trail >= 0 ? trail : memberEnd;
+  if (i < members.length - 1) {
+    const next = members[i + 1]!;
+    const nextStart = leadingComments(text, container, i + 1)?.start ?? next.offset;
+    if (ownLine(text, start) && ownLine(text, nextStart)) return splice(text, lineStart(text, start), lineStart(text, nextStart), "");
+    return splice(text, start, nextStart, "");
+  }
+  // The last of several: the previous member loses its comma, but keeps its comment.
+  const prev = members[i - 1]!;
+  const prevEnd = prev.offset + prev.length;
+  const comma = commaAfter(text, prevEnd);
+  if (!ownLine(text, start)) return splice(text, comma >= 0 ? comma : prevEnd, end, "");
+  const ls = lineStart(text, start);
+  const from = text[ls - 2] === "\r" ? ls - 2 : ls - 1; // the line break before this member's lines
+  const out = splice(text, from, lineEnd(text, end), "");
+  return comma >= 0 ? splice(out, comma, comma + 1, "") : out; // comma < from: still at the same offset
+}
+
+/** Removes an object property or an array element with its comments and one separator. */
 export function removeAt(text: string, path: Path): string {
   const value = nodeAt(text, path);
   if (!value) return text;
   const member = memberOf(value);
   const container = member.parent!;
-  const siblings = container.children!;
-  const i = siblings.indexOf(member);
-  if (siblings.length === 1) return splice(text, container.offset + 1, container.offset + container.length - 1, "");
-  if (i > 0) {
-    const prev = siblings[i - 1]!;
-    return splice(text, prev.offset + prev.length, member.offset + member.length, "");
-  }
-  return splice(text, member.offset, siblings[1]!.offset, "");
+  return removeMember(text, container, container.children!.indexOf(member));
 }
 
 /** Inserts raw member text (as written, e.g. a copied element) after array element `after`, or at the end. */

@@ -143,3 +143,20 @@ describe("scenario-io v3 account labels (#50)", () => {
     expect(scenarioIssues({ version: 3, accounts: [{ id: "600", balance: "1", label: 5 }], transactions: [] })).toEqual([{ key: "account", i: 0 }]);
   });
 });
+
+describe("scenario-io message validation (#50 review)", () => {
+  const withTx = (extra: object) => ({ version: 3, transactions: [{ blockheight: 0, sender: "1", recipient: "1", amount: "0", ...extra }] });
+  it("v3 rejects messageHex that is not hex digits, two per byte", () => {
+    for (const hex of ["0x01", "zz", "01 02", "1"]) expect(scenarioIssues(withTx({ messageHex: hex }))).toEqual([{ key: "messageHex", i: 0 }]);
+    expect(scenarioIssues(withTx({ messageHex: "0100" }))).toEqual([]);
+    expect(scenarioIssues(withTx({ messageHex: "" }))).toEqual([]);
+  });
+  it("v2 rejects messageHex that is not hex digits", () => {
+    const v2 = { version: 2, creator: "555", accounts: [], transactions: [{ block: 1, sender: "1", amount: "0", messageHex: "zz" }] };
+    expect(scenarioIssues(v2)).toEqual([{ key: "messageHex", i: 0 }]);
+  });
+  it("v3 rejects a negative hex value in messageArr", () => {
+    expect(scenarioIssues(withTx({ messageArr: ["-0x10"] }))).toEqual([{ key: "messageArr", i: 0 }]);
+    expect(scenarioIssues(withTx({ messageArr: ["-16", "0x10"] }))).toEqual([]);
+  });
+});

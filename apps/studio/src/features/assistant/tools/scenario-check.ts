@@ -13,7 +13,7 @@ const MESSAGES: Record<ScenarioIssueKey, string> = {
   senderAmount: "transactions[{i}] needs numeric sender and amount",
   txId: "transactions[{i}] txId must be numeric",
   message: "transactions[{i}] message must be a string",
-  messageHex: "transactions[{i}] messageHex must be a string",
+  messageHex: "transactions[{i}] messageHex must be hex digits, two per byte",
   recipientBlockheight: "transactions[{i}] needs recipient and blockheight",
   number: "transactions[{i}] has a malformed or too large number (use numeric strings)",
   messageArr: "transactions[{i}] messageArr must be a list of numbers",

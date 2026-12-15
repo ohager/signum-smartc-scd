@@ -85,7 +85,7 @@
       "senderAmount": "transactions[{i}] nécessite un sender et un amount numériques",
       "txId": "transactions[{i}] txId doit être numérique",
       "message": "transactions[{i}] message doit être une chaîne",
-      "messageHex": "transactions[{i}] messageHex doit être une chaîne",
+      "messageHex": "transactions[{i}] messageHex doit être en chiffres hexadécimaux, deux par octet",
       "recipientBlockheight": "transactions[{i}] nécessite recipient et blockheight",
       "number": "transactions[{i}] contient un nombre invalide ou trop grand (utilisez des chaînes numériques)",
       "messageArr": "transactions[{i}] messageArr doit être une liste de nombres",

@@ -85,7 +85,7 @@
       "senderAmount": "transactions[{i}] 需要数字 sender 和 amount",
       "txId": "transactions[{i}] txId 必须是数字",
       "message": "transactions[{i}] message 必须是字符串",
-      "messageHex": "transactions[{i}] messageHex 必须是字符串",
+      "messageHex": "transactions[{i}] messageHex 必须是十六进制数字，每字节两位",
       "recipientBlockheight": "transactions[{i}] 需要 recipient 和 blockheight",
       "number": "transactions[{i}] 含有无效或过大的数字（请使用数字字符串）",
       "messageArr": "transactions[{i}] messageArr 必须是数字列表",

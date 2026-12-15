@@ -85,7 +85,7 @@
       "senderAmount": "transactions[{i}] требует числовые sender и amount",
       "txId": "transactions[{i}] txId должен быть числом",
       "message": "transactions[{i}] message должен быть строкой",
-      "messageHex": "transactions[{i}] messageHex должен быть строкой",
+      "messageHex": "transactions[{i}] messageHex должен состоять из шестнадцатеричных цифр, по две на байт",
       "recipientBlockheight": "transactions[{i}] требует recipient и blockheight",
       "number": "transactions[{i}] содержит неверное или слишком большое число (используйте числовые строки)",
       "messageArr": "transactions[{i}] messageArr должен быть списком чисел",
