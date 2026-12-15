@@ -1,6 +1,6 @@
 import type { ToolArgs } from "@smartc-studio/assistant-protocol";
 import { contractOfProject } from "@/features/project/contract";
-import type { DebugStatus, EmittedTx, LedgerState, SimulatorEngine } from "@/features/simulator/engine/engine.types";
+import type { DebugStatus, EmittedTx, LedgerState, MapEntry, SimulatorEngine } from "@/features/simulator/engine/engine.types";
 import { parseScenario } from "@/features/simulator/scenario/scenario-io";
 import { injectInitializers, injectedLineCount } from "@/features/simulator/scenario/scenario-v3";
 import type { CompileError } from "./build-tools";
@@ -10,6 +10,7 @@ import { checkScenarioText, isScenarioName } from "./scenario-check";
 
 export const MAX_MEMORY_VARS = 200;
 export const MAX_LEDGER_TXS = 200;
+export const MAX_MAP_ENTRIES = 200;
 export const MAX_REPORTED_BLOCKS = 200;
 export const MAX_EMITTED_TXS = 50;
 /* A far-off block (a timelock) is fine; a typo like block 100000000 must not hang the tab. */
@@ -41,7 +42,7 @@ export type RunScenarioResult =
   | {
       ok: true;
       blocks: ScenarioBlock[];
-      final: { memory: Record<string, string>; balance: string };
+      final: { memory: Record<string, string>; maps: MapEntry[]; balance: string };
       ledger: LedgerState;
       truncated: boolean;
     }
@@ -114,12 +115,12 @@ export function createScenarioTools(deps: ScenarioToolDeps) {
       const end = engine.getState();
       const vars = Object.entries(end.memory);
       const ledger = engine.getLedger();
-      truncated ||= vars.length > MAX_MEMORY_VARS || ledger.transactions.length > MAX_LEDGER_TXS;
+      truncated ||= vars.length > MAX_MEMORY_VARS || end.maps.length > MAX_MAP_ENTRIES || ledger.transactions.length > MAX_LEDGER_TXS;
       return {
         result: {
           ok: true,
           blocks,
-          final: { memory: Object.fromEntries(vars.slice(0, MAX_MEMORY_VARS)), balance: end.balance },
+          final: { memory: Object.fromEntries(vars.slice(0, MAX_MEMORY_VARS)), maps: end.maps.slice(0, MAX_MAP_ENTRIES), balance: end.balance },
           ledger: { ...ledger, transactions: ledger.transactions.slice(0, MAX_LEDGER_TXS) },
           truncated,
         },

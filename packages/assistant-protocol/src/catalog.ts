@@ -79,7 +79,7 @@ export const CATALOG: readonly ToolDef[] = [
   def("git_status", "read", 30_000, "Shows the GitHub sync state of a project: whether it is linked, the repo, branch and folder, the local changes since the last sync and whether GitHub has newer commits."),
   def("git_pull", "write", 60_000, "Pulls the linked branch from GitHub into the project when that is conflict-free. It never resolves conflicts: with conflicts nothing changes and the conflicting paths are returned for the user to resolve in the Studio. Covered by checkpoints."),
   def("git_push", "write", 300_000, "Commits the project's local changes with the given message and pushes them to the linked GitHub branch in one step. The user must confirm the push in the Studio and may edit the message; a denied push fails with rejected_by_user."),
-  def("run_scenario", "read", 60_000, `Runs a scenario against the project's contract in the simulator, headless, and returns per block the contract status, balance, steps and emitted transactions, plus the final contract variables and the ledger. Runs up to the last transaction's block plus extraBlocks (default 1). ${SCENARIO_FORMAT} ${P}`),
+  def("run_scenario", "read", 60_000, `Runs a scenario against the project's contract in the simulator, headless, and returns per block the contract status, balance, steps and emitted transactions, plus the final contract variables, the contract's map entries (k1, k2, value) and the ledger. Runs up to the last transaction's block plus extraBlocks (default 1). ${SCENARIO_FORMAT} ${P}`),
 ];
 
 export function toolDef(name: string): ToolDef | undefined {
