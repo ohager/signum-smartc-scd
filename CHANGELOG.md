@@ -1,5 +1,54 @@
 # Changelog
 
+## 0.7.0-beta.1 — 2026-12-16
+
+### Highlights
+
+- **Scenario format v3** — one `*.scenario.json` now runs in the simulator, in
+  `run_scenario` and in a test: `import scenario from "./x.scenario.json"` and
+  pass `scenario.transactions` to the testbed's `runScenario`. Transactions use
+  the simulator's own format (`blockheight` from 0, `recipient`, `messageArr` /
+  `messageText` / `messageHex`). Optional `contractId`, `accounts` (now with a
+  `label` and an optional `balance`) and `initializers` for `TESTBED_` defines.
+  v2 files keep working and are upgraded when loaded. Tests can now import any
+  `.json` file. See the
+  [simulating](https://docs.smartc-studio.signum-network.dev/guides/simulating/)
+  and [testing](https://docs.smartc-studio.signum-network.dev/guides/testing/)
+  guides.
+- **Edit scenarios as a table** — a scenario file opens in a table, with one row
+  per transaction: block, sender, recipient, amount in SIGNA, message and
+  description. Messages are edited in a grid of longs shown as dec, hex or text,
+  and `message[0]` shows the method name from the contract's `#define`s, with a
+  dropdown to pick one. `//` comments above a transaction become its
+  description. Edits change only their own lines and keep your formatting. A
+  v2 file opens read-only with **Convert to v3**. The JSON view is still one
+  click away.
+- **Run all tests** — the rail's Test cell opens a new Tests page that runs
+  every test file in the project and lists each file's results. Click a failing
+  test to open its file at that test. The Test cell now counts the whole
+  project.
+- **Gas on demand** — the gas analysis no longer runs on every keystroke, so
+  lint markers on large contracts appear at once. It runs on **Compile** and
+  on the new **Check gas** button, and any edit clears the result.
+- **Assistant** — `run_scenario` now also reports the contract's map entries
+  after the run, and the tool descriptions cover scenario v3. Update the relay
+  with `npx @smartc-studio/mcp@latest`.
+
+### Fixes
+
+- A transaction in the first block of a scenario no longer moves its amount
+  again on every block the simulator forges. The cause lies in
+  `smartc-signum-simulator`, so tests that use `signum-smartc-testbed` with a
+  `blockheight: 0` transaction are still affected.
+- Gas analysis no longer fails with "Maximum call stack size exceeded" (shown
+  as a compile error) on contracts with long loops, and it is faster.
+- `run_tests` no longer runs an outdated copy of a `.ts` file that the
+  assistant changed after its editor was closed.
+- In the left sidebar only the project tree scrolls. The header and the
+  Projects actions stay in view.
+- The assistant's "changed" dot in the file tree sits right after the file
+  name, where it no longer covers the `⋮` menu, and has a tooltip.
+
 ## 0.6.0-beta.1 — 2026-11-29
 
 ### Highlights
