@@ -84,7 +84,9 @@ export class ScSimulatorEngine implements SimulatorEngine {
   private submitScenario(): void {
     if (!this.node || !this.scenario || this.contractId === null) return;
     // Pre-fund declared accounts before any tx is processed (else senders go negative).
+    // An entry without a balance only names an account (#50): nothing to pre-fund.
     for (const acc of this.scenario.accounts ?? []) {
+      if (acc.balance === undefined) continue;
       this.node.Blockchain.addBalanceTo(this.idFor(acc.id), this.idFor(acc.balance));
     }
     // v3 transactions are the simulator's own format: handed over as they are, the same

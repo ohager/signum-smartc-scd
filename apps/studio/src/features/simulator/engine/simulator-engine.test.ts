@@ -188,6 +188,18 @@ describe("ScSimulatorEngine — scenario application", () => {
     expect(BigInt(alice!.balance)).toBe(9500000000n); // 100e8 - 5e8, not negative
   });
 
+  it("skips pre-funding for an account that only has a label (#50)", () => {
+    const e = new ScSimulatorEngine();
+    e.load(C);
+    e.applyScenario({
+      version: 3,
+      accounts: [{ id: "1001", balance: "100_0000_0000" }, { id: "700", label: "partner" }],
+      transactions: [{ blockheight: 0, sender: "1001", recipient: "999", amount: "5_0000_0000" }],
+    });
+    const alice = e.getLedger().accounts.find((a) => a.id === "1001");
+    expect(BigInt(alice!.balance)).toBe(9500000000n);
+  });
+
   it("delivers a transaction scheduled for a later block only after forging to it", () => {
     const e = new ScSimulatorEngine();
     e.load(C);

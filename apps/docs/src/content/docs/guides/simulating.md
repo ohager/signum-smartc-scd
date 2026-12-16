@@ -36,7 +36,7 @@ A scenario is a `.scenario.json` file. Its transactions use the simulator's own 
 {
   "version": 3,
   "accounts": [
-    { "id": "1001", "balance": "100_0000_0000" },
+    { "id": "1001", "balance": "100_0000_0000", "label": "alice" },
     { "id": "555", "balance": "100_0000_0000" }
   ],
   "transactions": [
@@ -53,7 +53,7 @@ A scenario is a `.scenario.json` file. Its transactions use the simulator's own 
 | `messageText`  | Optional: a text message                                                                     |
 | `messageHex`   | Optional: the message as hex, 8 bytes per number, least significant byte first               |
 | `txid`         | Optional: a fixed transaction id; random if omitted                                          |
-| `accounts`     | Optional: starting balances in planck (1 SIGNA = `1_0000_0000`), so no balance goes negative |
+| `accounts`     | Optional: starting balances in planck (1 SIGNA = `1_0000_0000`), so no balance goes negative. A `label` names the account in the table; without `balance` it only names it |
 | `creator`      | Optional: the account that deploys the contract; `555` if omitted                            |
 | `contractId`   | Optional: the contract's id (see below)                                                      |
 | `initializers` | Optional: values for the contract's `TESTBED_` defines, as in tests                          |
@@ -63,6 +63,18 @@ Numbers are written as strings, and `_` separators are allowed. The editor check
 The contract gets the id in `contractId`, otherwise the `recipient` all transactions share, otherwise `999`. If transactions go to different recipients, such as a payment to another account, set `contractId`. Files in the older format (`"version": 2`, with `block` counting from 1) still load.
 
 `initializers` follow the testbed's rules: a JSON number is a number, a string is text of at most 8 characters. Account ids are often too large for a JSON number; write them as a string ending in `n`, such as `"12345678901234567890n"`.
+
+### Edit it as a table
+
+The scenario editor opens a scenario as a table; **JSON** in its toolbar shows the file itself, **Table** goes back.
+
+- One row per transaction: block (counted from 1, as in the simulator), sender, recipient, amount in SIGNA, message and description.
+- The message shows as pages of four numbers, the way the contract reads it. Click `dec` above a cell to show it as `hex` or `text`; what you type is read in that format. The first number shows the method's name from the contract's `#define`s, and the arrow next to it picks a method.
+- A `label` in `accounts` names an account wherever its id appears; the creator and the contract are named for you. An account with a `label` and no `balance` gets no starting balance.
+- `//` comment lines directly above a transaction are its description; editing the description rewrites those lines.
+- Every change is saved at once and touches only what you changed: comments, spacing and how numbers are written stay as they are.
+
+The table reads JSON with comments. A file that uses other JSON5 syntax, such as keys without quotes, opens in the JSON view. A file in the older format (`"version": 2`) is shown read-only; **Convert to v3** rewrites it in the current format and keeps its comments.
 
 ### Use the same file in a test
 

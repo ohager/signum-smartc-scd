@@ -47,6 +47,7 @@ export interface ScenarioFile {
   transactions: ScenarioTx[];
   creator?: Num; // default 555, as in the testbed
   contractId?: string; // else the recipient all transactions share, else 999
-  accounts?: { id: Num; balance: Num }[]; // pre-funding, so the ledger view never goes negative
+  /** Pre-funding (so the ledger view never goes negative) and names for the table (#50); an entry may only name an account. */
+  accounts?: { id: Num; balance?: Num; label?: string }[];
   initializers?: Record<string, string | number>; // #define TESTBED_<name> <value>
 }

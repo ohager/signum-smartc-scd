@@ -37,7 +37,7 @@ Ein Szenario ist eine `.scenario.json`-Datei. Ihre Transaktionen haben das eigen
 {
   "version": 3,
   "accounts": [
-    { "id": "1001", "balance": "100_0000_0000" },
+    { "id": "1001", "balance": "100_0000_0000", "label": "alice" },
     { "id": "555", "balance": "100_0000_0000" }
   ],
   "transactions": [
@@ -54,7 +54,7 @@ Ein Szenario ist eine `.scenario.json`-Datei. Ihre Transaktionen haben das eigen
 | `messageText`  | Optional: eine Textnachricht                                                                  |
 | `messageHex`   | Optional: die Nachricht als Hex, 8 Byte pro Zahl, niederwertigstes Byte zuerst                |
 | `txid`         | Optional: eine feste Transaktions-ID; sonst zufällig                                          |
-| `accounts`     | Optional: Startguthaben in Planck (1 SIGNA = `1_0000_0000`), damit kein Guthaben negativ wird |
+| `accounts`     | Optional: Startguthaben in Planck (1 SIGNA = `1_0000_0000`), damit kein Guthaben negativ wird. Ein `label` benennt das Konto in der Tabelle; ohne `balance` benennt es nur |
 | `creator`      | Optional: das Konto, das den Contract bereitstellt; sonst `555`                               |
 | `contractId`   | Optional: die ID des Contracts (siehe unten)                                                  |
 | `initializers` | Optional: Werte für die `TESTBED_`-Defines des Contracts, wie in Tests                        |
@@ -64,6 +64,18 @@ Zahlen werden als Strings geschrieben, `_` als Trennzeichen ist erlaubt. Der Edi
 Der Contract bekommt die ID aus `contractId`, sonst den `recipient`, den alle Transaktionen gemeinsam haben, sonst `999`. Gehen Transaktionen an verschiedene Empfänger, etwa eine Zahlung an ein anderes Konto, setze `contractId`. Dateien im älteren Format (`"version": 2`, mit `block` ab 1) werden weiterhin geladen.
 
 `initializers` folgen den Regeln des Testbeds: Eine JSON-Zahl ist eine Zahl, ein String ist Text mit höchstens 8 Zeichen. Konto-IDs sind oft zu groß für eine JSON-Zahl; schreibe sie als String mit `n` am Ende, etwa `"12345678901234567890n"`.
+
+### Als Tabelle bearbeiten {#edit-it-as-a-table}
+
+Der Szenario-Editor öffnet ein Szenario als Tabelle; **JSON** in seiner Werkzeugleiste zeigt die Datei selbst, **Tabelle** führt zurück.
+
+- Eine Zeile pro Transaktion: Block (ab 1 gezählt, wie im Simulator), Absender, Empfänger, Betrag in SIGNA, Nachricht und Beschreibung.
+- Die Nachricht erscheint als Seiten mit je vier Zahlen, so wie der Contract sie liest. Ein Klick auf `dec` über einer Zelle zeigt sie als `hex` oder `text`; was du eintippst, wird in diesem Format gelesen. Die erste Zahl zeigt den Namen der Methode aus den `#define`s des Contracts, und der Pfeil daneben wählt eine Methode.
+- Ein `label` in `accounts` benennt ein Konto überall, wo seine ID erscheint; creator und Contract sind schon benannt. Ein Konto mit `label` und ohne `balance` bekommt kein Startguthaben.
+- `//`-Kommentarzeilen direkt über einer Transaktion sind ihre Beschreibung; wenn du die Beschreibung änderst, werden diese Zeilen neu geschrieben.
+- Jede Änderung wird sofort gespeichert und betrifft nur das, was du geändert hast: Kommentare, Abstände und die Schreibweise der Zahlen bleiben, wie sie sind.
+
+Die Tabelle liest JSON mit Kommentaren. Eine Datei mit anderer JSON5-Syntax, etwa Schlüsseln ohne Anführungszeichen, öffnet in der JSON-Ansicht. Eine Datei im älteren Format (`"version": 2`) wird nur angezeigt; **Auf v3 umstellen** schreibt sie ins aktuelle Format um und behält ihre Kommentare.
 
 ### Dieselbe Datei in einem Test verwenden {#use-the-same-file-in-a-test}
 

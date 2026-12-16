@@ -38,7 +38,7 @@ Un escenario es un archivo `.scenario.json`. Sus transacciones usan el formato p
 {
   "version": 3,
   "accounts": [
-    { "id": "1001", "balance": "100_0000_0000" },
+    { "id": "1001", "balance": "100_0000_0000", "label": "alice" },
     { "id": "555", "balance": "100_0000_0000" }
   ],
   "transactions": [
@@ -55,7 +55,7 @@ Un escenario es un archivo `.scenario.json`. Sus transacciones usan el formato p
 | `messageText`  | Opcional: un mensaje de texto                                                                      |
 | `messageHex`   | Opcional: el mensaje en hex, 8 bytes por número, byte menos significativo primero                  |
 | `txid`         | Opcional: un id de transacción fijo; aleatorio si se omite                                         |
-| `accounts`     | Opcional: saldos iniciales en planck (1 SIGNA = `1_0000_0000`), para que ningún saldo sea negativo |
+| `accounts`     | Opcional: saldos iniciales en planck (1 SIGNA = `1_0000_0000`), para que ningún saldo sea negativo. Un `label` nombra la cuenta en la tabla; sin `balance` solo la nombra |
 | `creator`      | Opcional: la cuenta que despliega el contrato; `555` si se omite                                   |
 | `contractId`   | Opcional: el id del contrato (ver abajo)                                                           |
 | `initializers` | Opcional: valores para los defines `TESTBED_` del contrato, como en las pruebas                    |
@@ -65,6 +65,18 @@ Los números se escriben como cadenas y se permiten separadores `_`. El editor r
 El contrato recibe el id de `contractId`; si no, el `recipient` que comparten todas las transacciones; si no, `999`. Si las transacciones van a destinatarios distintos, como un pago a otra cuenta, define `contractId`. Los archivos en el formato anterior (`"version": 2`, con `block` desde 1) se siguen cargando.
 
 `initializers` siguen las reglas del testbed: un número JSON es un número y una cadena es texto de como máximo 8 caracteres. Los ids de cuenta suelen ser demasiado grandes para un número JSON; escríbelos como cadena terminada en `n`, por ejemplo `"12345678901234567890n"`.
+
+### Editarlo como tabla {#edit-it-as-a-table}
+
+El editor de escenarios abre un escenario como tabla; **JSON** en su barra de herramientas muestra el archivo en sí, **Tabla** vuelve atrás.
+
+- Una fila por transacción: bloque (contado desde 1, como en el simulador), remitente, destinatario, importe en SIGNA, mensaje y descripción.
+- El mensaje se muestra en páginas de cuatro números, tal como lo lee el contrato. Haz clic en `dec` sobre una celda para verla como `hex` o `text`; lo que escribas se lee en ese formato. El primer número muestra el nombre del método según los `#define` del contrato, y la flecha de al lado elige un método.
+- Un `label` en `accounts` nombra una cuenta allí donde aparece su id; el creator y el contrato ya tienen nombre. Una cuenta con `label` y sin `balance` no recibe saldo inicial.
+- Las líneas de comentario `//` justo encima de una transacción son su descripción; al editar la descripción se reescriben esas líneas.
+- Cada cambio se guarda al instante y solo toca lo que cambiaste: los comentarios, los espacios y la forma de escribir los números se quedan como están.
+
+La tabla lee JSON con comentarios. Un archivo con otra sintaxis JSON5, como claves sin comillas, se abre en la vista JSON. Un archivo en el formato anterior (`"version": 2`) se muestra solo para lectura; **Convertir a v3** lo reescribe en el formato actual y conserva sus comentarios.
 
 ### Usar el mismo archivo en una prueba {#use-the-same-file-in-a-test}
 
