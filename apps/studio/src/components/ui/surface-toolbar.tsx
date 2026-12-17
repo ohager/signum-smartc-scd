@@ -38,7 +38,9 @@ export function SurfaceToolbar({
     >
       {/* Both groups may be empty — two surfaces genuinely have no verbs. The
           slots stay anyway, because they are a grid and not a suggestion. */}
-      <div className="flex min-w-0 items-center gap-1.5">{verbs}</div>
+      {/* The verbs keep their width: they are what gets pressed, and when they
+          were allowed to shrink they overflowed into the context beside them. */}
+      <div className="flex shrink-0 items-center gap-1.5">{verbs}</div>
       <div className="flex min-w-0 items-center gap-1.5">{context}</div>
       <div className="ml-auto flex shrink-0 items-center gap-1.5">{readout}</div>
     </section>
