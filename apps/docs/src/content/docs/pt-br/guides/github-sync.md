@@ -41,11 +41,11 @@ Os arquivos `.asm` gerados são rastreados como qualquer outro arquivo. Todo o r
 
 O Studio precisa de um token de acesso pessoal de escopo detalhado (fine-grained):
 
-1. No GitHub, crie um token fine-grained e dê a ele acesso aos repositórios que você quer sincronizar.
+1. No GitHub, crie um token fine-grained e dê a ele acesso aos repositórios que você quer sincronizar. Para um repositório de uma organização, escolha a organização como **Resource owner**; a organização pode precisar aprovar o token.
 2. Defina a permissão de repositório **Contents: read and write**.
 3. Cole-o no Studio quando solicitado.
 
-O token é guardado no `localStorage` deste navegador e é enviado somente a `api.github.com`. Para alterá-lo ou esquecê-lo, abra "Token do GitHub…" na caixa de diálogo de importação ou escolha "Alterar token" quando um erro disser que o GitHub o rejeitou. O assistente de IA não consegue ver o token.
+O token é guardado no `localStorage` deste navegador e é enviado somente a `api.github.com`. Para alterá-lo ou esquecê-lo, abra "Token do GitHub…" no menu do projeto de um projeto vinculado ou na caixa de diálogo de importação, ou escolha "Alterar token" quando um erro disser que o GitHub rejeitou o token ou negou acesso a ele. O assistente de IA não consegue ver o token.
 
 ## Importar {#import}
 
@@ -86,7 +86,7 @@ Para ver onde um projeto está vinculado, passe o mouse sobre o selo, abra o men
 
 ## O assistente {#the-assistant}
 
-O assistente de IA pode verificar o status da sincronização, fazer pull e push, mas nunca vê o token. Se nenhum token estiver guardado, ele pede que você adicione um aqui.
+O assistente de IA pode verificar o status da sincronização, fazer pull e push, mas nunca vê o token. Se nenhum token estiver guardado, ele pede que você adicione um aqui. Se o GitHub rejeitar o token ou negar acesso a ele, por exemplo porque ele pode ler o repositório mas não escrever nele, o Studio mostra a mesma mensagem com "Alterar token" e o assistente pede que você altere o token.
 
 - **Pull:** o assistente só faz pull quando não há conflitos. Com conflitos, nada muda; ele lista os arquivos e pede que você faça o pull e os resolva por conta própria.
 - **Push:** todo push do assistente abre uma caixa de diálogo com o destino, os arquivos alterados e a mensagem de commit. Você pode editar a mensagem; **Negar** ou fechar a caixa de diálogo interrompe o push, assim como uma caixa deixada aberta até a chamada do assistente expirar.

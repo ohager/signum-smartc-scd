@@ -41,11 +41,11 @@ Los archivos `.asm` generados se sincronizan como cualquier otro archivo. Todo l
 
 Studio necesita un token de acceso personal de grano fino:
 
-1. En GitHub, crea un token de grano fino y dale acceso a los repositorios que quieras sincronizar.
+1. En GitHub, crea un token de grano fino y dale acceso a los repositorios que quieras sincronizar. Para un repositorio de una organización, elige la organización como **Resource owner**; puede que la organización tenga que aprobar el token.
 2. Establece el permiso de repositorio **Contents: read and write**.
 3. Pégalo en Studio cuando te lo pida.
 
-El token se guarda en el `localStorage` de este navegador y solo se envía a `api.github.com`. Para cambiarlo u olvidarlo, abre "Token de GitHub…" en el diálogo de importación, o elige "Cambiar token" cuando un error diga que GitHub lo rechazó. El asistente de IA no puede ver el token.
+El token se guarda en el `localStorage` de este navegador y solo se envía a `api.github.com`. Para cambiarlo u olvidarlo, abre "Token de GitHub…" en el menú del proyecto de un proyecto vinculado o en el diálogo de importación, o elige "Cambiar token" cuando un error diga que GitHub rechazó el token o le denegó el acceso. El asistente de IA no puede ver el token.
 
 ## Importar {#import}
 
@@ -86,7 +86,7 @@ Para ver dónde está vinculado un proyecto, pasa el cursor sobre la insignia, a
 
 ## El asistente {#the-assistant}
 
-El asistente de IA puede comprobar el estado de la sincronización, hacer pull y push, pero nunca ve el token. Si no hay ningún token guardado, te pide que añadas uno aquí.
+El asistente de IA puede comprobar el estado de la sincronización, hacer pull y push, pero nunca ve el token. Si no hay ningún token guardado, te pide que añadas uno aquí. Si GitHub rechaza el token o le deniega el acceso, por ejemplo porque puede leer el repositorio pero no escribir en él, el Studio muestra el mismo mensaje con "Cambiar token" y el asistente te pide que cambies el token.
 
 - **Pull:** el asistente hace pull solo cuando no hay conflictos. Con conflictos no cambia nada; enumera los archivos y te pide que hagas pull y los resuelvas tú mismo.
 - **Push:** cada push del asistente abre un diálogo con el destino, los archivos modificados y el mensaje de commit. Puedes editar el mensaje; **Denegar** o cerrar el diálogo detiene el push, y también lo detiene un diálogo que se quede abierto hasta que expire la llamada del asistente.

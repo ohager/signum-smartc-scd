@@ -41,11 +41,11 @@ Erzeugte `.asm`-Dateien werden wie jede andere Datei verfolgt. Alles andere wird
 
 Das Studio braucht ein feingranulares Personal Access Token:
 
-1. Erstelle in GitHub ein feingranulares Token und gib ihm Zugriff auf die Repos, die du synchronisieren willst.
+1. Erstelle in GitHub ein feingranulares Token und gib ihm Zugriff auf die Repos, die du synchronisieren willst. Für ein Repo einer Organisation wähle die Organisation als **Resource owner**; die Organisation muss das Token eventuell freigeben.
 2. Setze die Repository-Berechtigung **Contents: read and write**.
 3. Füge es in das Studio ein, wenn du danach gefragt wirst.
 
-Das Token wird im `localStorage` dieses Browsers gespeichert und nur an `api.github.com` gesendet. Um es zu ändern oder zu vergessen, öffne „GitHub-Token…“ im Import-Dialog oder wähle „Token ändern“, wenn ein Fehler meldet, dass GitHub es abgelehnt hat. Der KI-Assistent kann das Token nicht sehen.
+Das Token wird im `localStorage` dieses Browsers gespeichert und nur an `api.github.com` gesendet. Um es zu ändern oder zu vergessen, öffne „GitHub-Token…“ im Projektmenü eines verknüpften Projekts oder im Import-Dialog, oder wähle „Token ändern“, wenn ein Fehler meldet, dass GitHub das Token abgelehnt oder ihm den Zugriff verweigert hat. Der KI-Assistent kann das Token nicht sehen.
 
 ## Import {#import}
 
@@ -86,7 +86,7 @@ Um zu sehen, wo ein Projekt verknüpft ist, fahre mit der Maus über das Abzeich
 
 ## Der Assistent {#the-assistant}
 
-Der KI-Assistent kann den Sync-Status prüfen, pullen und pushen, sieht aber nie das Token. Ist kein Token gespeichert, bittet er dich, hier eines hinzuzufügen.
+Der KI-Assistent kann den Sync-Status prüfen, pullen und pushen, sieht aber nie das Token. Ist kein Token gespeichert, bittet er dich, hier eines hinzuzufügen. Lehnt GitHub das Token ab oder verweigert ihm den Zugriff, etwa weil es das Repo lesen, aber nicht schreiben darf, zeigt das Studio dieselbe Meldung mit „Token ändern“, und der Assistent bittet dich, das Token zu ändern.
 
 - **Pull:** Der Assistent pullt nur, wenn es keine Konflikte gibt. Bei Konflikten ändert sich nichts; er listet die Dateien auf und bittet dich, sie selbst zu pullen und zu lösen.
 - **Push:** Jeder Push des Assistenten öffnet einen Dialog mit dem Ziel, den geänderten Dateien und der Commit-Nachricht. Du kannst die Nachricht bearbeiten; **Ablehnen** oder das Schließen des Dialogs stoppt den Push, ebenso ein Dialog, der offen bleibt, bis der Aufruf des Assistenten abläuft.
