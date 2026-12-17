@@ -126,6 +126,23 @@ describe("GitSync import", () => {
     expect(folder.metadata.name).toBe(uniqueName("repo", ["repo"]));
   });
 
+  it("uses the given name for the project and makes it unique", async () => {
+    const { gh, fs, sync } = setup();
+    await fs.createFolder(fs.rootFolderId, "My Token");
+    await gh.seed(ref, "main", { "c/.smartc-studio": marker, "c/a.smart.c": "x" });
+    const res = await sync.importProject(ref, "main", "c", "My Token");
+    const folder = fs.listFolderContents(fs.rootFolderId).folders.find((f) => f.id === res.projectId)!;
+    expect(folder.metadata.name).toBe(uniqueName("My Token", ["My Token"]));
+  });
+
+  it("falls back to the folder name for a blank name", async () => {
+    const { gh, fs, sync } = setup();
+    await gh.seed(ref, "main", { "c/.smartc-studio": marker, "c/a.smart.c": "x" });
+    const res = await sync.importProject(ref, "main", "c", "   ");
+    const folder = fs.listFolderContents(fs.rootFolderId).folders.find((f) => f.id === res.projectId)!;
+    expect(folder.metadata.name).toBe("c");
+  });
+
   it("probe lists markers, nested ones and folder stats", async () => {
     const { gh, sync } = setup();
     await gh.seed(ref, "main", {

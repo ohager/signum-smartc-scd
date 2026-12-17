@@ -34,6 +34,7 @@ import {
 import type { BranchHead, GitProvider, RepoRef, TreeEntry } from "@/lib/git-sync/provider";
 import type { RepoLink, RepoLinks } from "@/lib/git-sync/repo-links";
 import { selectTracked, toRepoPath } from "@/lib/git-sync/tracked";
+import { defaultProjectName } from "./import-name";
 import { normalizeFolder, parentFolders } from "./marker-folders";
 import { trackedType } from "./tracked-type";
 
@@ -217,7 +218,8 @@ export class GitSync {
     return (await this.read(ref, branch)).probe;
   }
 
-  async importProject(ref: RepoRef, branch: string, folder: string) {
+  /** `name` names the new project; blank or absent falls back to {@link defaultProjectName}. */
+  async importProject(ref: RepoRef, branch: string, folder: string, name?: string) {
     const { probe, head, entries } = await this.read(ref, branch);
     if (!head) throw new GitSyncError("not_found", `Branch ${branch} not found.`);
     assertNotNested(probe.markers.map((m) => m.folder), probe.nested, folder);
@@ -229,7 +231,7 @@ export class GitSync {
 
     const fs = this.deps.fs;
     const rootNames = fs.listFolderContents(fs.rootFolderId).folders.map((f) => f.metadata.name);
-    const base = folder === "" ? ref.repo : folder.slice(folder.lastIndexOf("/") + 1);
+    const base = name?.trim() || defaultProjectName(ref, folder);
     const projectId = await fs.createFolder(fs.rootFolderId, uniqueName(base, rootNames));
     const { imported } = await fs.transfer.importEntries(
       projectId,
