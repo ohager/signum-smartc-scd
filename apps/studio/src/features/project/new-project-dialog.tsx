@@ -36,6 +36,17 @@ interface Props {
 }
 
 export function NewProjectDialog({ close }: Props) {
+  // DialogContent unmounts on close, while this component stays mounted with the
+  // Dialog. Keeping the state in NewProjectForm makes every opening start fresh.
+  // The GitHub import needs the wider dialog; the form marks itself with data-wide.
+  return (
+    <DialogContent className="sm:max-w-[425px] sm:has-[[data-wide]]:max-w-lg">
+      <NewProjectForm close={close} />
+    </DialogContent>
+  );
+}
+
+function NewProjectForm({ close }: Props) {
   const [name, setName] = useState("");
   // Once the user types a name, the GitHub import stops suggesting one.
   const [nameEdited, setNameEdited] = useState(false);
@@ -111,68 +122,66 @@ export function NewProjectDialog({ close }: Props) {
           : t("project.newProject.inspectDescription");
 
   return (
-    <DialogContent className={isGitHub ? "sm:max-w-lg" : "sm:max-w-[425px]"}>
-      <SubmitOnEnter onSubmit={handleCreateClicked} isEnabled={canSubmit}>
-        <DialogHeader>
-          <DialogTitle>{t("project.newProject.title")}</DialogTitle>
-          <DialogDescription>
-            {description}{" "}
-            <DocsLink page={isGitHub ? "guides/github-sync" : "guides/projects-and-files"} className="whitespace-nowrap text-[var(--accent-2)] underline-offset-2 hover:underline">
-              {t("common.docs.readGuide")} ↗
-            </DocsLink>
-          </DialogDescription>
-        </DialogHeader>
-        <section className="flex flex-col gap-y-2 my-4">
-          <Label htmlFor="type">{t("project.newProject.type")}</Label>
-          <Select name="type" value={projectType} onValueChange={setProjectType}>
-            <SelectTrigger>
-              <SelectValue placeholder={t("project.newProject.selectType")} />
-            </SelectTrigger>
-            <SelectContent>
-                <SelectItem value={"example"}>
-                  {t("project.newProject.example")}
-                </SelectItem>
-                <SelectItem value={"create"}>
-                  {t("project.newProject.create")}
-                </SelectItem>
-                <SelectItem value={"inspect"}>
-                  {t("project.newProject.inspect")}
-                </SelectItem>
-                <SelectItem value={"github"}>
-                  {t("project.newProject.github")}
-                </SelectItem>
-            </SelectContent>
-          </Select>
-          <div className="flex flex-col gap-y-2">
-            <Label htmlFor="name">{t("project.newProject.name")}</Label>
-            <Input
-              id="name"
-              placeholder={t("project.newProject.namePlaceholder")}
-              className="col-span-3"
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                setNameEdited(true);
-              }}
-            />
-          </div>
-        </section>
-        {isGitHub ? (
-          <div className="grid gap-4">
-            <GitHubImportPanel
-              projectName={name}
-              onSuggestName={(suggested) => {
-                if (!nameEdited) setName(suggested);
-              }}
-              onDone={close}
-            />
-          </div>
-        ) : (
-          <DialogFooter className="mt-4">
-            <Button onClick={handleCreateClicked}>{t("common.actions.create")}</Button>
-          </DialogFooter>
-        )}
-      </SubmitOnEnter>
-    </DialogContent>
+    <SubmitOnEnter onSubmit={handleCreateClicked} isEnabled={canSubmit}>
+      <DialogHeader>
+        <DialogTitle>{t("project.newProject.title")}</DialogTitle>
+        <DialogDescription>
+          {description}{" "}
+          <DocsLink page={isGitHub ? "guides/github-sync" : "guides/projects-and-files"} className="whitespace-nowrap text-[var(--accent-2)] underline-offset-2 hover:underline">
+            {t("common.docs.readGuide")} ↗
+          </DocsLink>
+        </DialogDescription>
+      </DialogHeader>
+      <section className="flex flex-col gap-y-2 my-4">
+        <Label htmlFor="type">{t("project.newProject.type")}</Label>
+        <Select name="type" value={projectType} onValueChange={setProjectType}>
+          <SelectTrigger>
+            <SelectValue placeholder={t("project.newProject.selectType")} />
+          </SelectTrigger>
+          <SelectContent>
+              <SelectItem value={"example"}>
+                {t("project.newProject.example")}
+              </SelectItem>
+              <SelectItem value={"create"}>
+                {t("project.newProject.create")}
+              </SelectItem>
+              <SelectItem value={"inspect"}>
+                {t("project.newProject.inspect")}
+              </SelectItem>
+              <SelectItem value={"github"}>
+                {t("project.newProject.github")}
+              </SelectItem>
+          </SelectContent>
+        </Select>
+        <div className="flex flex-col gap-y-2">
+          <Label htmlFor="name">{t("project.newProject.name")}</Label>
+          <Input
+            id="name"
+            placeholder={t("project.newProject.namePlaceholder")}
+            className="col-span-3"
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              setNameEdited(true);
+            }}
+          />
+        </div>
+      </section>
+      {isGitHub ? (
+        <div className="grid gap-4" data-wide>
+          <GitHubImportPanel
+            projectName={name}
+            onSuggestName={(suggested) => {
+              if (!nameEdited) setName(suggested);
+            }}
+            onDone={close}
+          />
+        </div>
+      ) : (
+        <DialogFooter className="mt-4">
+          <Button onClick={handleCreateClicked}>{t("common.actions.create")}</Button>
+        </DialogFooter>
+      )}
+    </SubmitOnEnter>
   );
 }
