@@ -172,6 +172,7 @@ export type MessageParams = {
   "project.git.token.description": undefined;
   "project.git.token.createLink": undefined;
   "project.git.token.scope": undefined;
+  "project.git.token.orgScope": undefined;
   "project.git.token.label": undefined;
   "project.git.token.placeholder": undefined;
   "project.git.token.save": undefined;

@@ -75,6 +75,7 @@
       "description": "Studio se comunica con GitHub mediante un token de acceso personal de permisos específicos. El token se guarda en este navegador y solo se envía a GitHub.",
       "createLink": "Crear un token en GitHub",
       "scope": "Dale acceso a los repositorios que quieras sincronizar, con el permiso «Contents: read and write».",
+      "orgScope": "Para un repositorio de una organización, elige la organización como «Resource owner»; puede que la organización tenga que aprobar el token.",
       "label": "Token",
       "placeholder": "github_pat_…",
       "save": "Guardar token",

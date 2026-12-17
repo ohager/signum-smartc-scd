@@ -23,6 +23,8 @@ export interface GitToolDeps {
   links: Pick<RepoLinks, "get">;
   /** Resolves the message the user confirmed (possibly edited), or null when they denied or the signal aborted. */
   confirmPush(req: PushRequest, signal: AbortSignal): Promise<{ message: string } | null>;
+  /** Called when GitHub rejected the token (401) or denied it access (403), so the Studio can offer to change it. */
+  onTokenProblem?(e: GitSyncError): void;
 }
 
 const ASSISTANT = { actor: "assistant" } as const;
@@ -31,6 +33,7 @@ const ASSISTANT = { actor: "assistant" } as const;
 const PUSH_DEADLINE_MS = toolDef("git_push")!.timeoutMs - 5_000;
 
 const NO_TOKEN: GitSyncErrorCode[] = ["no_token", "auth"];
+const TOKEN_PROBLEM: GitSyncErrorCode[] = ["auth", "forbidden"];
 const UNAVAILABLE: GitSyncErrorCode[] = ["network", "rate_limited", "not_found", "truncated"];
 
 /** Maps a sync failure to the assistant error the agent can act on (spec §7). */
@@ -38,6 +41,7 @@ export function mapGitError(e: unknown): AssistantFailure {
   if (e instanceof AssistantFailure) return e;
   if (e instanceof GitSyncError) {
     if (NO_TOKEN.includes(e.code)) return new AssistantFailure("git_no_token", e.message);
+    if (e.code === "forbidden") return new AssistantFailure("git_forbidden", e.message);
     if (UNAVAILABLE.includes(e.code)) return new AssistantFailure("git_unavailable", e.message);
     if (e.code === "unresolved_conflicts") return new AssistantFailure("git_conflicts", e.message);
     return new AssistantFailure("git_rejected", e.message);
@@ -73,6 +77,7 @@ export function createGitTools(fs: WorkspaceFs, getDeps: () => GitToolDeps | nul
     try {
       return await fn();
     } catch (e) {
+      if (e instanceof GitSyncError && TOKEN_PROBLEM.includes(e.code)) getDeps()?.onTokenProblem?.(e);
       throw mapGitError(e);
     }
   }

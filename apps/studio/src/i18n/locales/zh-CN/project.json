@@ -75,6 +75,7 @@
       "description": "Studio 通过细粒度个人访问令牌与 GitHub 通信。令牌保存在此浏览器中，只会发送给 GitHub。",
       "createLink": "在 GitHub 上创建令牌",
       "scope": "授予它访问你要同步的仓库的权限，并启用“Contents: read and write”权限。",
+      "orgScope": "对于组织的仓库，请选择该组织作为“Resource owner”；组织可能需要批准该令牌。",
       "label": "令牌",
       "placeholder": "github_pat_…",
       "save": "保存令牌",

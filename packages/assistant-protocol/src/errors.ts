@@ -15,6 +15,7 @@ export const ERROR_CODES = [
   "git_not_linked",
   "git_conflicts",
   "git_rejected",
+  "git_forbidden",
   "git_unavailable",
   "internal",
 ] as const;
@@ -41,10 +42,11 @@ export const DEFAULT_HINTS: Record<ErrorCode, string> = {
   timeout: "The Studio did not answer in time. Retry once; if it keeps failing, ask the user to check the Studio tab.",
   protocol_mismatch: "The relay and the Studio speak different protocol versions. Run npx @smartc-studio/mcp@latest or reload the Studio tab.",
   invalid_content: "The content was not saved. Fix the listed problems and write the file again.",
-  git_no_token: "Ask the user to add a GitHub token in the Studio (project Git menu). Never ask for the token itself.",
+  git_no_token: "Ask the user to add or change the GitHub token in the Studio (project Git menu, GitHub token…). Never ask for the token itself.",
   git_not_linked: "This project is not linked to GitHub. Ask the user to link or import it in the Studio.",
   git_conflicts: "Nothing was pulled. Ask the user to pull in the Studio and resolve the listed conflicts, then re-read the files.",
   git_rejected: "GitHub refused the operation; the message says why. If the branch moved, call git_pull first.",
+  git_forbidden: "GitHub denied the token access to this repo (HTTP 403); retrying or pulling does not help. The token needs the repository permission Contents: read and write; for an organization repo, the organization must be the token's resource owner and may have to approve it. Ask the user to change the token in the Studio (project Git menu, GitHub token…). Never ask for the token itself.",
   git_unavailable: "GitHub could not be reached or the repo was not found. Retry later or ask the user to check the repo.",
   internal: "An unexpected error occurred in the Studio. Retry once; if it persists, report it to the user.",
 };

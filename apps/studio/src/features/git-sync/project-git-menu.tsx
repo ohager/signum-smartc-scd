@@ -6,6 +6,7 @@ import {
   GitBranchIcon,
   GitCommitHorizontalIcon,
   GitPullRequestArrowIcon,
+  KeyRoundIcon,
   UnlinkIcon,
 } from "lucide-react";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
@@ -70,6 +71,10 @@ export function useProjectGit(projectId: string): { items: ReactNode; dialogs: R
       >
         <GitCommitHorizontalIcon className="h-4 w-4" />
         {t("project.git.menu.commit")}
+      </DropdownMenuItem>
+      <DropdownMenuItem onClick={() => void openTokenDialog()}>
+        <KeyRoundIcon className="h-4 w-4" />
+        {t("project.git.token.open")}
       </DropdownMenuItem>
       <DropdownMenuItem disabled={busy} onClick={() => setUnlinkOpen(true)}>
         <UnlinkIcon className="h-4 w-4" />

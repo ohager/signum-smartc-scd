@@ -75,6 +75,7 @@
       "description": "Studio communique avec GitHub grâce à un jeton d'accès personnel à granularité fine. Le jeton est conservé dans ce navigateur et envoyé uniquement à GitHub.",
       "createLink": "Créer un jeton sur GitHub",
       "scope": "Donnez-lui accès aux dépôts que vous voulez synchroniser, avec l'autorisation « Contents: read and write ».",
+      "orgScope": "Pour un dépôt d'une organisation, choisissez l'organisation comme « Resource owner » ; l'organisation devra peut-être approuver le jeton.",
       "label": "Jeton",
       "placeholder": "github_pat_…",
       "save": "Enregistrer le jeton",
