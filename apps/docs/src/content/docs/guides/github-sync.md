@@ -51,6 +51,8 @@ The token is stored in this browser's `localStorage` and is sent only to `api.gi
 
 In the project list, choose "Import from GitHub", enter `owner/repo` (or a github.com URL) and a branch, and look the repo up. Studio lists the projects (marker folders) it finds, with how many files are tracked and skipped. Pick one and import it as a new project.
 
+The same import is also a project type in **New Project**: choose **Import from GitHub** there. The name field sets the project's name; it starts as the folder's name (the repo's name for the root), and you can change it.
+
 ## Initialize a folder
 
 If the repo has no marker yet, is empty, or has an existing folder that can still take a marker, choose a folder to initialize (the repo root works too). Studio asks you to confirm, then creates one commit on GitHub, "Initialize SmartC Studio project", that contains only the marker. If the folder already has an invalid marker, the commit overwrites it, after you confirm. A valid marker is left alone. Your token must be able to push to the repo.

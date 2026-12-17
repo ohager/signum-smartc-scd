@@ -36,6 +36,7 @@ sidebar) and choose a **Project Type**:
 | **Start with an example (Tip Jar)**   | A small, commented contract with tests and a scenario — the one the [quick start](/quick-start/) uses |
 | **Create new Smart Contract**         | A starter contract with the usual structure: a transaction loop and a `switch` on the method code |
 | **Inspect Smart Contract(s)**         | A watchlist for looking at contracts that are already on the chain, without any code             |
+| **Import from GitHub** | A project from a folder of a GitHub repo, linked for pull and push — see [GitHub sync](/guides/github-sync/) |
 
 The name you enter becomes the project's name. Project names are unique; if the name
 is taken, the Studio adds a number.

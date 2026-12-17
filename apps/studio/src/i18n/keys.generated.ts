@@ -140,6 +140,8 @@ export type MessageParams = {
   "project.newProject.selectType": undefined;
   "project.newProject.create": undefined;
   "project.newProject.inspect": undefined;
+  "project.newProject.github": undefined;
+  "project.newProject.githubDescription": undefined;
   "project.newProject.name": undefined;
   "project.newProject.namePlaceholder": undefined;
   "project.newProject.example": undefined;

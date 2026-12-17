@@ -38,6 +38,8 @@
     "selectType": "Seleziona il tipo di progetto",
     "create": "Crea un nuovo smart contract",
     "inspect": "Ispeziona smart contract",
+    "github": "Importa da GitHub",
+    "githubDescription": "Importa un progetto di contratto da una cartella di un repository GitHub e mantienilo sincronizzato.",
     "name": "Nome",
     "namePlaceholder": "Il mio nuovo progetto",
     "example": "Inizia con un esempio (Tip Jar)",

@@ -51,6 +51,8 @@ O token é guardado no `localStorage` deste navegador e é enviado somente a `ap
 
 Na lista de projetos, escolha "Importar do GitHub", informe `owner/repo` (ou uma URL do github.com) e uma branch e busque o repositório. O Studio lista os projetos (pastas com marcador) que encontrar, com quantos arquivos são rastreados e ignorados. Escolha um e importe-o como um novo projeto.
 
+A mesma importação também é um tipo de projeto em **Novo projeto**: escolha ali **Importar do GitHub**. O campo de nome define o nome do projeto; ele começa com o nome da pasta (o do repositório para a raiz) e você pode alterá-lo.
+
 ## Inicializar uma pasta {#initialize-a-folder}
 
 Se o repositório ainda não tem marcador, está vazio ou tem uma pasta existente que ainda pode receber um marcador, escolha uma pasta para inicializar (a raiz do repositório também serve). O Studio pede que você confirme e depois cria um commit no GitHub, "Initialize SmartC Studio project", que contém somente o marcador. Se a pasta já tiver um marcador inválido, o commit o sobrescreve, depois da sua confirmação. Um marcador válido é deixado em paz. Seu token precisa ter permissão para fazer push no repositório.
