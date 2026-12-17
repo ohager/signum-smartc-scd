@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.7.1-beta.1 — 2026-12-16
+
+### Highlights
+
+- **Import from GitHub in New Project** — the New Project dialog has a fourth
+  type, **Import from GitHub**, with the same steps as the home page's import:
+  repo, branch, folder or initialize. No starter file is created, so the
+  repo's contract is the project's contract. The name is prefilled from the
+  folder or repo, and a name you type is kept.
+- **Change the GitHub token** — a linked project's Git menu has a new
+  **GitHub token…** entry to add or change the token. The token dialog notes
+  that for an organization repo the organization must be the token's resource
+  owner, and may have to approve it. See the
+  [GitHub sync guide](https://docs.smartc-studio.signum-network.dev/guides/github-sync/).
+- **Assistant** — a 403 from GitHub on an assistant git call is now reported
+  as `git_forbidden`, with a hint that retrying or pulling does not help and
+  that the token needs _Contents: read and write_. A rejected or denied token
+  on an assistant push, pull or status shows the same **Change token** toast as
+  your own sync. No relay update is needed.
+
+### Fixes
+
+- In the scenario table, the description column is gone: each row starts with
+  a **?** that shows the whole description in a tooltip and opens a dialog to
+  edit it on click. Long descriptions are no longer cut off.
+- The simulator's scenario picker follows the theme, fits the toolbar and
+  shows file names without the `.scenario.json` suffix. The toolbar buttons
+  no longer overflow into the picker when space runs short.
+
 ## 0.7.0-beta.1 — 2026-12-16
 
 ### Highlights
