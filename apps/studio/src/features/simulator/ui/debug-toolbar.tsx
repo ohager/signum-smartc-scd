@@ -7,9 +7,29 @@ import {
   ToolbarIconButton,
   ToolbarReadout,
 } from "@/components/ui/surface-toolbar.tsx";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { SimulatorHelp } from "./simulator-help";
 import { transportFor } from "./transport";
 import { t } from "@/i18n/runtime";
+
+/** Radix reserves the empty value, which is what "no scenario file" is here. */
+const BUILT_IN = "__built-in"; // i18n-ignore
+
+const SCENARIO_SUFFIX = ".scenario.json"; // i18n-ignore
+
+/**
+ * Every entry ends in the same 14 characters, which is most of what the picker
+ * had room for. The full name stays on the hover.
+ */
+export function scenarioLabel(name: string): string {
+  return name.endsWith(SCENARIO_SUFFIX) ? name.slice(0, -SCENARIO_SUFFIX.length) : name;
+}
 
 interface Props {
   state: DebugState | null;
@@ -121,21 +141,35 @@ export function DebugToolbar({
       }
       context={
         <>
-          <select
-            aria-label={t("simulator.toolbar.scenario")}
-            className="max-w-[220px] border border-[var(--border-1)] bg-transparent px-2 py-1 font-mono text-[11px]"
-            value={selectedName}
-            onChange={(e) => onSelectScenario(e.target.value)}
-          >
-            {scenarios.length === 0 && (
-              <option value="">{t("simulator.toolbar.builtInDefault")}</option>
-            )}
-            {scenarios.map((scenario) => (
-              <option key={scenario.name} value={scenario.name}>
-                {scenario.name}
-              </option>
-            ))}
-          </select>
+          <Select value={selectedName || BUILT_IN} onValueChange={(v) => onSelectScenario(v === BUILT_IN ? "" : v)}>
+            {/* Square and as tall as the buttons beside it, and the one item in
+                the strip allowed to give way: a long file name truncates instead
+                of pushing the context over the verbs. */}
+            <SelectTrigger
+              aria-label={t("simulator.toolbar.scenario")}
+              title={selectedName || undefined}
+              className="h-[32px] w-auto min-w-[8rem] max-w-[16rem] shrink gap-2 rounded-none border-[var(--border-2)] px-2.5 py-1.5 font-mono text-xs shadow-none hover:border-[var(--accent-2)] focus-visible:ring-1 focus-visible:ring-[var(--ring)] [&>span]:min-w-0 [&>span]:truncate"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="start" className="max-w-[28rem] rounded-none">
+              {scenarios.length === 0 && (
+                <SelectItem value={BUILT_IN} className="rounded-none text-xs">
+                  {t("simulator.toolbar.builtInDefault")}
+                </SelectItem>
+              )}
+              {scenarios.map((scenario) => (
+                <SelectItem
+                  key={scenario.name}
+                  value={scenario.name}
+                  title={scenario.name}
+                  className="rounded-none font-mono text-xs"
+                >
+                  <span className="truncate">{scenarioLabel(scenario.name)}</span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           {onNewScenario && (
             <ToolbarButton
               onClick={onNewScenario}
