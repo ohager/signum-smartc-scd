@@ -69,7 +69,7 @@ Der Contract bekommt die ID aus `contractId`, sonst den `recipient`, den alle Tr
 
 Der Szenario-Editor öffnet ein Szenario als Tabelle; **JSON** in seiner Werkzeugleiste zeigt die Datei selbst, **Tabelle** führt zurück.
 
-- Eine Zeile pro Transaktion: Block (ab 1 gezählt, wie im Simulator), Absender, Empfänger, Betrag in SIGNA, Nachricht und Beschreibung.
+- Eine Zeile pro Transaktion: Block (ab 1 gezählt, wie im Simulator), Absender, Empfänger, Betrag in SIGNA, Nachricht und ein **?** für die Beschreibung: Fahre darüber, um den ganzen Text zu lesen, klicke darauf, um ihn zu bearbeiten.
 - Die Nachricht erscheint als Seiten mit je vier Zahlen, so wie der Contract sie liest. Ein Klick auf `dec` über einer Zelle zeigt sie als `hex` oder `text`; was du eintippst, wird in diesem Format gelesen. Die erste Zahl zeigt den Namen der Methode aus den `#define`s des Contracts, und der Pfeil daneben wählt eine Methode.
 - Ein `label` in `accounts` benennt ein Konto überall, wo seine ID erscheint; creator und Contract sind schon benannt. Ein Konto mit `label` und ohne `balance` bekommt kein Startguthaben.
 - `//`-Kommentarzeilen direkt über einer Transaktion sind ihre Beschreibung; wenn du die Beschreibung änderst, werden diese Zeilen neu geschrieben.

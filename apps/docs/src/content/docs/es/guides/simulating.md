@@ -70,7 +70,7 @@ El contrato recibe el id de `contractId`; si no, el `recipient` que comparten to
 
 El editor de escenarios abre un escenario como tabla; **JSON** en su barra de herramientas muestra el archivo en sí, **Tabla** vuelve atrás.
 
-- Una fila por transacción: bloque (contado desde 1, como en el simulador), remitente, destinatario, importe en SIGNA, mensaje y descripción.
+- Una fila por transacción: bloque (contado desde 1, como en el simulador), remitente, destinatario, importe en SIGNA, mensaje y un **?** para la descripción: pasa el cursor por encima para leer el texto completo y haz clic para editarlo.
 - El mensaje se muestra en páginas de cuatro números, tal como lo lee el contrato. Haz clic en `dec` sobre una celda para verla como `hex` o `text`; lo que escribas se lee en ese formato. El primer número muestra el nombre del método según los `#define` del contrato, y la flecha de al lado elige un método.
 - Un `label` en `accounts` nombra una cuenta allí donde aparece su id; el creator y el contrato ya tienen nombre. Una cuenta con `label` y sin `balance` no recibe saldo inicial.
 - Las líneas de comentario `//` justo encima de una transacción son su descripción; al editar la descripción se reescriben esas líneas.

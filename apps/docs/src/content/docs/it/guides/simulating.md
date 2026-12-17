@@ -70,7 +70,7 @@ Il contratto riceve l'id da `contractId`, altrimenti il `recipient` comune a tut
 
 L'editor degli scenari apre uno scenario come tabella; **JSON** nella sua barra degli strumenti mostra il file stesso, **Tabella** torna indietro.
 
-- Una riga per transazione: blocco (contato da 1, come nel simulatore), mittente, destinatario, importo in SIGNA, messaggio e descrizione.
+- Una riga per transazione: blocco (contato da 1, come nel simulatore), mittente, destinatario, importo in SIGNA, messaggio e un **?** per la descrizione: passaci sopra per leggere tutto il testo, cliccaci per modificarlo.
 - Il messaggio appare in pagine di quattro numeri, come lo legge il contratto. Fai clic su `dec` sopra una cella per vederla come `hex` o `text`; ciò che digiti viene letto in quel formato. Il primo numero mostra il nome del metodo dai `#define` del contratto, e la freccia accanto sceglie un metodo.
 - Un `label` in `accounts` dà un nome a un account ovunque compaia il suo id; il creator e il contratto hanno già un nome. Un account con `label` e senza `balance` non riceve un saldo iniziale.
 - Le righe di commento `//` subito sopra una transazione sono la sua descrizione; modificare la descrizione riscrive quelle righe.
