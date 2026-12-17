@@ -18,7 +18,8 @@ import {
   setSender,
 } from "../scenario-edits";
 import { AccountsStrip } from "./accounts-strip";
-import { CommitInput, CommitTextarea } from "./commit-input";
+import { CommitInput } from "./commit-input";
+import { DescriptionButton } from "./description-button";
 import { accountLabels, labelOf } from "./labels";
 import { MessageGrid } from "./message-grid";
 import { parseBlock, parseId, parseSigna } from "./parsers";
@@ -90,18 +91,28 @@ export function ScenarioTable({ doc, write, contractSource }: { doc: Doc; write:
       <table className="w-full border-collapse">
         <thead className="sticky top-0 z-10 bg-background">
           <tr className="border-b">
+            <th className={HEAD + " w-5"}>
+              <span className="sr-only">{t("simulator.scenario.table.description")}</span>
+            </th>
             <th className={HEAD}>{t("simulator.scenario.table.block")}</th>
             <th className={HEAD}>{t("simulator.scenario.table.sender")}</th>
             <th className={HEAD}>{t("simulator.scenario.table.recipient")}</th>
             <th className={HEAD}>{t("simulator.scenario.table.amount")}</th>
             <th className={HEAD}>{t("simulator.scenario.table.message")}</th>
-            <th className={HEAD}>{t("simulator.scenario.table.description")}</th>
             <th />
           </tr>
         </thead>
         <tbody>
           {scenario.transactions.map((tx, i) => (
             <tr key={i} className={"border-b " + (i % 2 ? "bg-muted/30" : "")}>
+              <td className={CELL + " w-5 pt-1"}>
+                <DescriptionButton
+                  value={descriptions[i] ?? ""}
+                  row={i + 1}
+                  readOnly={readOnly}
+                  onCommit={(v) => write((text) => setDescription(text, i, v))}
+                />
+              </td>
               <td className={CELL + " w-14"}>
                 <CommitInput
                   label={t("simulator.scenario.table.block")}
@@ -143,14 +154,6 @@ export function ScenarioTable({ doc, write, contractSource }: { doc: Doc; write:
               </td>
               <td className={CELL}>
                 <MessageGrid tx={tx} index={i} readOnly={readOnly} defines={defines} write={write} />
-              </td>
-              <td className={CELL + " min-w-40"}>
-                <CommitTextarea
-                  label={t("simulator.scenario.table.description")}
-                  value={descriptions[i] ?? ""}
-                  disabled={readOnly}
-                  onCommit={(v) => write((text) => setDescription(text, i, v))}
-                />
               </td>
               <td className={CELL + " w-16 whitespace-nowrap"}>
                 {!readOnly && (
