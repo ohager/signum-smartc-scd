@@ -21,6 +21,7 @@ import { lockedProjectsAtom } from "@/features/assistant/state";
 import { IdbCheckpointStore } from "@/features/assistant/rounds/idb-checkpoint-store";
 import type { FileSystemEvent } from "@/lib/file-system/file-system-types";
 import { GitSync } from "./sync-service";
+import { toastGitError } from "./git-error-toast";
 import { GitHubTokenDialog } from "./github-token-dialog";
 import { PushConfirmDialog } from "./push-confirm-dialog";
 import { PushConfirmQueue } from "./push-confirm-queue";
@@ -66,12 +67,6 @@ export function GitSyncProvider({ children }: { children: ReactNode }) {
     return { sync, links, tokens, pushQueue: new PushConfirmQueue() };
   }, []);
 
-  // The assistant's git tools run through this sync service; pushes wait for the dialog below.
-  useEffect(() => {
-    if (!runtime) return;
-    return runtime.attachGit({ sync: api.sync, links: api.links, confirmPush: api.pushQueue.request });
-  }, [runtime, api]);
-
   // A deleted project takes its link with it; a project later created never inherits stale state.
   useEffect(() => {
     const fs = FileSystem.getInstance();
@@ -95,6 +90,18 @@ export function GitSyncProvider({ children }: { children: ReactNode }) {
       }),
     [],
   );
+
+  // The assistant's git tools run through this sync service; pushes wait for the dialog below.
+  // A token GitHub rejects or denies shows the same "Change token" toast as the user's own sync.
+  useEffect(() => {
+    if (!runtime) return;
+    return runtime.attachGit({
+      sync: api.sync,
+      links: api.links,
+      confirmPush: api.pushQueue.request,
+      onTokenProblem: (e) => toastGitError(e, openTokenDialog),
+    });
+  }, [runtime, api, openTokenDialog]);
 
   const requireToken = useCallback(
     () => (api.tokens.get() ? Promise.resolve(true) : openTokenDialog()),

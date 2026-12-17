@@ -163,6 +163,44 @@ describe("git_push confirmation", () => {
   });
 });
 
+describe("git tools on a token problem (#65)", () => {
+  async function failingPush(error: GitSyncError) {
+    const ctx = await setup();
+    const seen: GitSyncError[] = [];
+    const deps: GitToolDeps = {
+      ...ctx.deps,
+      sync: { ...ctx.deps.sync, push: async () => Promise.reject(error) },
+      onTokenProblem: (e) => seen.push(e),
+    };
+    await ctx.edit("b.ts", "b2");
+    const tools = createGitTools(ctx.fs, () => deps);
+    const f = await failure(tools.git_push({ project: ctx.project, message: "m" }));
+    return { f, seen };
+  }
+
+  it("a push GitHub denies (403) fails with git_forbidden, a hint on the token, and tells the Studio", async () => {
+    const error = new GitSyncError("forbidden", "GitHub denied access", { status: 403 });
+    const { f, seen } = await failingPush(error);
+    expect(f.code).toBe("git_forbidden");
+    expect(f.hint).toContain("Contents: read and write");
+    expect(f.hint).not.toContain("git_pull");
+    expect(seen).toEqual([error]);
+  });
+
+  it("a rejected token (401) tells the Studio too", async () => {
+    const error = new GitSyncError("auth", "GitHub rejected the token", { status: 401 });
+    const { f, seen } = await failingPush(error);
+    expect(f.code).toBe("git_no_token");
+    expect(seen).toEqual([error]);
+  });
+
+  it("other sync errors do not", async () => {
+    const { f, seen } = await failingPush(new GitSyncError("not_fast_forward", "The branch moved"));
+    expect(f.code).toBe("git_rejected");
+    expect(seen).toEqual([]);
+  });
+});
+
 describe("git tools before git is wired", () => {
   it("fail with git_unavailable", async () => {
     const { fs } = createTestFs();
@@ -176,6 +214,7 @@ describe("mapGitError", () => {
   it("maps sync errors to assistant codes", () => {
     expect(mapGitError(new GitSyncError("no_token", "x")).code).toBe("git_no_token");
     expect(mapGitError(new GitSyncError("auth", "x")).code).toBe("git_no_token");
+    expect(mapGitError(new GitSyncError("forbidden", "x")).code).toBe("git_forbidden");
     expect(mapGitError(new GitSyncError("not_fast_forward", "moved")).code).toBe("git_rejected");
     expect(mapGitError(new GitSyncError("invalid_marker", "x")).code).toBe("git_rejected");
     expect(mapGitError(new GitSyncError("network", "x")).code).toBe("git_unavailable");

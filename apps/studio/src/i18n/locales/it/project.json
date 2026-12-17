@@ -75,6 +75,7 @@
       "description": "Studio comunica con GitHub tramite un personal access token a granularità fine. Il token è salvato in questo browser e inviato solo a GitHub.",
       "createLink": "Crea un token su GitHub",
       "scope": "Dagli accesso ai repo che vuoi sincronizzare, con il permesso «Contents: read and write».",
+      "orgScope": "Per un repo di un'organizzazione, scegli l'organizzazione come «Resource owner»; l'organizzazione potrebbe dover approvare il token.",
       "label": "Token",
       "placeholder": "github_pat_…",
       "save": "Salva token",

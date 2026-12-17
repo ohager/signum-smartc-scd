@@ -41,11 +41,11 @@ I file `.asm` generati vengono tracciati come qualsiasi altro file. Tutto il res
 
 Studio ha bisogno di un personal access token a granularità fine:
 
-1. In GitHub, crea un token a granularità fine e dagli accesso ai repo che vuoi sincronizzare.
+1. In GitHub, crea un token a granularità fine e dagli accesso ai repo che vuoi sincronizzare. Per un repo di un'organizzazione, scegli l'organizzazione come **Resource owner**; l'organizzazione potrebbe dover approvare il token.
 2. Imposta il permesso del repository **Contents: read and write**.
 3. Incollalo in Studio quando richiesto.
 
-Il token è salvato nel `localStorage` di questo browser e viene inviato solo a `api.github.com`. Per cambiarlo o dimenticarlo, apri «Token GitHub…» nella finestra di importazione, oppure scegli «Cambia token» quando un errore dice che GitHub l'ha rifiutato. L'assistente IA non può vedere il token.
+Il token è salvato nel `localStorage` di questo browser e viene inviato solo a `api.github.com`. Per cambiarlo o dimenticarlo, apri «Token GitHub…» nel menu del progetto di un progetto collegato o nella finestra di importazione, oppure scegli «Cambia token» quando un errore dice che GitHub ha rifiutato il token o gli ha negato l'accesso. L'assistente IA non può vedere il token.
 
 ## Importare {#import}
 
@@ -86,7 +86,7 @@ Per vedere dove è collegato un progetto, passa il mouse sul badge, apri il menu
 
 ## L'assistente {#the-assistant}
 
-L'assistente IA può controllare lo stato della sincronizzazione, fare pull e push, ma non vede mai il token. Se non è salvato alcun token, ti chiede di aggiungerne uno qui.
+L'assistente IA può controllare lo stato della sincronizzazione, fare pull e push, ma non vede mai il token. Se non è salvato alcun token, ti chiede di aggiungerne uno qui. Se GitHub rifiuta il token o gli nega l'accesso, per esempio perché può leggere il repo ma non scriverci, lo Studio mostra lo stesso messaggio con «Cambia token» e l'assistente ti chiede di cambiare il token.
 
 - **Pull:** l'assistente fa pull solo quando non ci sono conflitti. Con dei conflitti non cambia nulla; elenca i file e ti chiede di fare pull e risolverli tu stesso.
 - **Push:** ogni push dell'assistente apre una finestra con la destinazione, i file modificati e il messaggio di commit. Puoi modificare il messaggio; **Nega** o la chiusura della finestra ferma il push, e lo ferma anche una finestra lasciata aperta fino alla scadenza della chiamata dell'assistente.

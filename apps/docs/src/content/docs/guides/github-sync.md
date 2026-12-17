@@ -41,11 +41,11 @@ Generated `.asm` files are tracked like any other file. Everything else is never
 
 Studio needs a fine-grained personal access token:
 
-1. In GitHub, create a fine-grained token and give it access to the repos you want to sync.
+1. In GitHub, create a fine-grained token and give it access to the repos you want to sync. For a repo of an organization, choose the organization as **Resource owner**; the organization may have to approve the token.
 2. Set the repository permission **Contents: read and write**.
 3. Paste it into Studio when asked.
 
-The token is stored in this browser's `localStorage` and is sent only to `api.github.com`. To change or forget it, open "GitHub token…" in the import dialog, or choose "Change token" when an error says GitHub rejected it. The AI assistant cannot see the token.
+The token is stored in this browser's `localStorage` and is sent only to `api.github.com`. To change or forget it, open "GitHub token…" in the project menu of a linked project or in the import dialog, or choose "Change token" when an error says GitHub rejected the token or denied it access. The AI assistant cannot see the token.
 
 ## Import
 
@@ -86,7 +86,7 @@ To see where a project is linked, hover the badge, open the project menu, or loo
 
 ## The assistant
 
-The AI assistant can check the sync status, pull and push, but it never sees the token. If no token is stored, it asks you to add one here.
+The AI assistant can check the sync status, pull and push, but it never sees the token. If no token is stored, it asks you to add one here. If GitHub rejects the token or denies it access, for example because it can read the repo but not write to it, the Studio shows the same "Change token" message, and the assistant asks you to change the token.
 
 - **Pull:** the assistant pulls only when there are no conflicts. With conflicts nothing changes; it lists the files and asks you to pull and resolve them yourself.
 - **Push:** every assistant push opens a dialog with the target, the changed files and the commit message. You can edit the message; **Deny** or closing the dialog stops the push, and so does a dialog left open until the assistant's call times out.

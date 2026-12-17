@@ -75,6 +75,7 @@
       "description": "Studio talks to GitHub with a fine-grained personal access token. The token is stored in this browser and sent only to GitHub.",
       "createLink": "Create a token on GitHub",
       "scope": "Give it access to the repos you want to sync, with the permission \"Contents: read and write\".",
+      "orgScope": "For a repo of an organization, choose the organization as \"Resource owner\"; the organization may have to approve the token.",
       "label": "Token",
       "placeholder": "github_pat_…",
       "save": "Save token",

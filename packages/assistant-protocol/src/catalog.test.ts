@@ -44,6 +44,11 @@ describe("catalog", () => {
     expect(DEFAULT_HINTS.git_no_token).toContain("Studio");
     expect(DEFAULT_HINTS.git_no_token).not.toMatch(/paste/i);
   });
+  it("the forbidden hint names the token permission, not a moved branch (#65)", () => {
+    expect(DEFAULT_HINTS.git_forbidden).toContain("Contents: read and write");
+    expect(DEFAULT_HINTS.git_forbidden).toContain("Studio");
+    expect(DEFAULT_HINTS.git_forbidden).not.toMatch(/git_pull|paste/i);
+  });
   it("rejects unknown keys and relative paths", () => {
     expect(toolDef("read_file")!.input.safeParse({ path: "a.smart.c" }).success).toBe(false);
     expect(toolDef("read_file")!.input.safeParse({ path: "/p/a.smart.c", x: 1 }).success).toBe(false);

@@ -84,6 +84,7 @@ export function GitHubTokenDialog({ open, onOpenChange, tokens }: Props) {
             {". "}
             {t("project.git.token.scope")}
           </p>
+          <p className="text-sm text-muted-foreground">{t("project.git.token.orgScope")}</p>
           <div className="space-y-1.5">
             <Label htmlFor="github-token">{t("project.git.token.label")}</Label>
             <Input

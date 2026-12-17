@@ -41,11 +41,11 @@ Les fichiers `.asm` générés sont suivis comme n'importe quel autre fichier. T
 
 Le Studio a besoin d'un jeton d'accès personnel à granularité fine :
 
-1. Dans GitHub, créez un jeton à granularité fine et donnez-lui accès aux dépôts que vous voulez synchroniser.
+1. Dans GitHub, créez un jeton à granularité fine et donnez-lui accès aux dépôts que vous voulez synchroniser. Pour un dépôt d'une organisation, choisissez l'organisation comme **Resource owner** ; l'organisation devra peut-être approuver le jeton.
 2. Définissez la permission de dépôt **Contents: read and write**.
 3. Collez-le dans le Studio quand il le demande.
 
-Le jeton est stocké dans le `localStorage` de ce navigateur et n'est envoyé qu'à `api.github.com`. Pour le changer ou l'oublier, ouvrez « Jeton GitHub… » dans la boîte de dialogue d'import, ou choisissez « Changer de jeton » quand une erreur indique que GitHub l'a rejeté. L'assistant IA ne peut pas voir le jeton.
+Le jeton est stocké dans le `localStorage` de ce navigateur et n'est envoyé qu'à `api.github.com`. Pour le changer ou l'oublier, ouvrez « Jeton GitHub… » dans le menu du projet d'un projet lié ou dans la boîte de dialogue d'import, ou choisissez « Changer de jeton » quand une erreur indique que GitHub a rejeté le jeton ou lui a refusé l'accès. L'assistant IA ne peut pas voir le jeton.
 
 ## Importer {#import}
 
@@ -86,7 +86,7 @@ Pour voir où un projet est lié, survolez le badge, ouvrez le menu du projet, o
 
 ## L'assistant {#the-assistant}
 
-L'assistant IA peut vérifier l'état de la synchronisation, faire un pull et un push, mais il ne voit jamais le jeton. Si aucun jeton n'est stocké, il vous demande d'en ajouter un ici.
+L'assistant IA peut vérifier l'état de la synchronisation, faire un pull et un push, mais il ne voit jamais le jeton. Si aucun jeton n'est stocké, il vous demande d'en ajouter un ici. Si GitHub rejette le jeton ou lui refuse l'accès, par exemple parce qu'il peut lire le dépôt mais pas y écrire, le Studio affiche le même message avec « Changer de jeton », et l'assistant vous demande de changer le jeton.
 
 - **Pull :** l'assistant ne fait un pull que s'il n'y a pas de conflits. En cas de conflits, rien ne change ; il liste les fichiers et vous demande de faire le pull et de les résoudre vous-même.
 - **Push :** chaque push de l'assistant ouvre une boîte de dialogue avec la cible, les fichiers modifiés et le message de commit. Vous pouvez modifier le message ; **Refuser** ou la fermeture de la boîte de dialogue arrête le push, tout comme une boîte de dialogue laissée ouverte jusqu'à l'expiration de l'appel de l'assistant.
