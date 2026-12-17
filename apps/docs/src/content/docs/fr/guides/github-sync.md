@@ -51,6 +51,8 @@ Le jeton est stocké dans le `localStorage` de ce navigateur et n'est envoyé qu
 
 Dans la liste des projets, choisissez « Importer depuis GitHub », saisissez `owner/repo` (ou une URL github.com) et une branche, puis recherchez le dépôt. Le Studio liste les projets (dossiers marqueurs) qu'il trouve, avec le nombre de fichiers suivis et ignorés. Choisissez-en un et importez-le comme nouveau projet.
 
+La même importation est aussi un type de projet dans **Nouveau projet** : choisissez-y **Importer depuis GitHub**. Le champ de nom fixe le nom du projet ; il reprend d'abord le nom du dossier (celui du dépôt pour la racine), et vous pouvez le modifier.
+
 ## Initialiser un dossier {#initialize-a-folder}
 
 Si le dépôt n'a pas encore de marqueur, est vide, ou a un dossier existant qui peut encore recevoir un marqueur, choisissez un dossier à initialiser (la racine du dépôt convient aussi). Le Studio vous demande de confirmer, puis crée sur GitHub un commit, « Initialize SmartC Studio project », qui ne contient que le marqueur. Si le dossier contient déjà un marqueur invalide, le commit l'écrase, après votre confirmation. Un marqueur valide est laissé tel quel. Votre jeton doit pouvoir pousser vers le dépôt.

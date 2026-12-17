@@ -36,6 +36,7 @@ Haz clic en **Nuevo proyecto** en la página de inicio (o en **+** junto a
 | **Empezar con un ejemplo (Tip Jar)**                | Un contrato pequeño y comentado, con pruebas y un escenario: el que usa la [guía rápida](/es/quick-start/) |
 | **Crear nuevo contrato inteligente**                | Un contrato inicial con la estructura habitual: un bucle de transacciones y un `switch` sobre el código de método |
 | **Inspeccionar contrato(s) inteligente(s)**         | Una lista de seguimiento para examinar contratos que ya están en la cadena, sin ningún código      |
+| **Importar desde GitHub** | Un proyecto a partir de una carpeta de un repositorio de GitHub, vinculado para pull y push — consulta [Sincronización con GitHub](/es/guides/github-sync/) |
 
 El nombre que introduces pasa a ser el nombre del proyecto. Los nombres de proyecto
 son únicos; si el nombre ya está en uso, Studio añade un número.

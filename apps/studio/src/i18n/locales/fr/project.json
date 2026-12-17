@@ -38,6 +38,8 @@
     "selectType": "Choisir le type de projet",
     "create": "Créer un contrat intelligent",
     "inspect": "Inspecter des contrats intelligents",
+    "github": "Importer depuis GitHub",
+    "githubDescription": "Importer un projet de contrat depuis un dossier d'un dépôt GitHub et le garder synchronisé.",
     "name": "Nom",
     "namePlaceholder": "Mon nouveau projet",
     "example": "Commencer avec un exemple (Tip Jar)",

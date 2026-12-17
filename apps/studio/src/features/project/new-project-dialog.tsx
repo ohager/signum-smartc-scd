@@ -27,8 +27,9 @@ import { uniqueName } from "./file-naming";
 import { useNavigate } from "react-router";
 import { emptyWatchlist } from "@/features/inspector/model/watchlist";
 import { t } from "@/i18n/runtime";
+import { GitHubImportPanel } from "@/features/git-sync/github-import-panel";
 
-type ProjectType = "example" | "create" | "inspect";
+type ProjectType = "example" | "create" | "inspect" | "github";
 
 interface Props {
   close: () => void;
@@ -36,13 +37,16 @@ interface Props {
 
 export function NewProjectDialog({ close }: Props) {
   const [name, setName] = useState("");
+  // Once the user types a name, the GitHub import stops suggesting one.
+  const [nameEdited, setNameEdited] = useState(false);
   const [projectType, setProjectType] = useState<ProjectType | string>(
     "create",
   );
 
   const fs = useFileSystem()
   const navigate = useNavigate();
-  const canSubmit = name.length > 3;
+  const isGitHub = projectType === "github";
+  const canSubmit = !isGitHub && name.length > 3;
 
   const handleCreateClicked = async () => {
     if (!canSubmit) return;
@@ -102,16 +106,18 @@ export function NewProjectDialog({ close }: Props) {
       ? t("project.newProject.exampleDescription")
       : projectType === "create"
         ? t("project.newProject.createDescription")
-        : t("project.newProject.inspectDescription");
+        : isGitHub
+          ? t("project.newProject.githubDescription")
+          : t("project.newProject.inspectDescription");
 
   return (
-    <DialogContent className="sm:max-w-[425px]">
+    <DialogContent className={isGitHub ? "sm:max-w-lg" : "sm:max-w-[425px]"}>
       <SubmitOnEnter onSubmit={handleCreateClicked} isEnabled={canSubmit}>
         <DialogHeader>
           <DialogTitle>{t("project.newProject.title")}</DialogTitle>
           <DialogDescription>
             {description}{" "}
-            <DocsLink page="guides/projects-and-files" className="whitespace-nowrap text-[var(--accent-2)] underline-offset-2 hover:underline">
+            <DocsLink page={isGitHub ? "guides/github-sync" : "guides/projects-and-files"} className="whitespace-nowrap text-[var(--accent-2)] underline-offset-2 hover:underline">
               {t("common.docs.readGuide")} ↗
             </DocsLink>
           </DialogDescription>
@@ -132,6 +138,9 @@ export function NewProjectDialog({ close }: Props) {
                 <SelectItem value={"inspect"}>
                   {t("project.newProject.inspect")}
                 </SelectItem>
+                <SelectItem value={"github"}>
+                  {t("project.newProject.github")}
+                </SelectItem>
             </SelectContent>
           </Select>
           <div className="flex flex-col gap-y-2">
@@ -140,13 +149,29 @@ export function NewProjectDialog({ close }: Props) {
               id="name"
               placeholder={t("project.newProject.namePlaceholder")}
               className="col-span-3"
-              onChange={(e) => setName(e.target.value)}
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                setNameEdited(true);
+              }}
             />
           </div>
         </section>
-        <DialogFooter className="mt-4">
-          <Button onClick={handleCreateClicked}>{t("common.actions.create")}</Button>
-        </DialogFooter>
+        {isGitHub ? (
+          <div className="grid gap-4">
+            <GitHubImportPanel
+              projectName={name}
+              onSuggestName={(suggested) => {
+                if (!nameEdited) setName(suggested);
+              }}
+              onDone={close}
+            />
+          </div>
+        ) : (
+          <DialogFooter className="mt-4">
+            <Button onClick={handleCreateClicked}>{t("common.actions.create")}</Button>
+          </DialogFooter>
+        )}
       </SubmitOnEnter>
     </DialogContent>
   );

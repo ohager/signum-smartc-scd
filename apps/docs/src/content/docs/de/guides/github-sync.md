@@ -51,6 +51,8 @@ Das Token wird im `localStorage` dieses Browsers gespeichert und nur an `api.git
 
 Wähle in der Projektliste „Von GitHub importieren“, gib `owner/repo` (oder eine github.com-URL) und einen Branch ein und schlage das Repo nach. Das Studio listet die Projekte (Markierungsordner) auf, die es findet, mit der Zahl der verfolgten und übersprungenen Dateien. Wähle eines aus und importiere es als neues Projekt.
 
+Derselbe Import ist auch ein Projekttyp in **Neues Projekt**: Wähle dort **Von GitHub importieren**. Das Namensfeld legt den Namen des Projekts fest; es beginnt mit dem Namen des Ordners (bei der Wurzel mit dem Namen des Repos), und du kannst ihn ändern.
+
 ## Einen Ordner initialisieren {#initialize-a-folder}
 
 Hat das Repo noch keine Markierung, ist es leer oder hat es einen vorhandenen Ordner, der noch eine Markierung aufnehmen kann, wähle einen Ordner zum Initialisieren (das Stammverzeichnis des Repos geht auch). Das Studio bittet dich um Bestätigung und erstellt dann auf GitHub einen Commit, „Initialize SmartC Studio project“, der nur die Markierung enthält. Hat der Ordner bereits eine ungültige Markierung, überschreibt der Commit sie, nach deiner Bestätigung. Eine gültige Markierung bleibt unberührt. Dein Token muss in das Repo pushen dürfen.

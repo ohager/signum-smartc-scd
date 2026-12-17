@@ -36,6 +36,7 @@ neben **Projekte**) und wähle einen **Projekttyp**:
 | **Mit einem Beispiel starten (Tip Jar)**      | Ein kleiner, kommentierter Contract mit Tests und einem Szenario — der, den der [Schnellstart](/de/quick-start/) verwendet |
 | **Neuen Smart Contract erstellen**            | Ein Start-Contract mit der üblichen Struktur: eine Transaktionsschleife und ein `switch` auf den Methodencode |
 | **Smart Contract(s) untersuchen**             | Eine Watchlist, um Contracts anzusehen, die schon auf der Chain liegen, ganz ohne Code            |
+| **Von GitHub importieren** | Ein Projekt aus einem Ordner eines GitHub-Repos, verknüpft für Pull und Push — siehe [GitHub-Sync](/de/guides/github-sync/) |
 
 Der eingegebene Name wird zum Namen des Projekts. Projektnamen sind eindeutig; ist
 der Name vergeben, hängt das Studio eine Zahl an.

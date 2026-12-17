@@ -36,6 +36,7 @@ barre latérale) et choisissez un **Type de projet** :
 | **Commencer avec un exemple (Tip Jar)**   | Un petit contrat commenté avec des tests et un scénario — celui qu'utilise le [démarrage rapide](/fr/quick-start/) |
 | **Créer un contrat intelligent**          | Un contrat de départ avec la structure habituelle : une boucle sur les transactions et un `switch` sur le code de méthode |
 | **Inspecter des contrats intelligents**   | Une liste de suivi pour observer des contrats déjà présents sur la blockchain, sans aucun code   |
+| **Importer depuis GitHub** | Un projet issu d'un dossier d'un dépôt GitHub, lié pour le pull et le push — voir [Synchronisation GitHub](/fr/guides/github-sync/) |
 
 Le nom que vous saisissez devient le nom du projet. Les noms de projet sont uniques ; si le nom
 est déjà pris, le Studio ajoute un numéro.
