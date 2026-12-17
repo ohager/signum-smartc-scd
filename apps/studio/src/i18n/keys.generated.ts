@@ -393,6 +393,9 @@ export type MessageParams = {
   "simulator.scenario.table.amount": undefined;
   "simulator.scenario.table.message": undefined;
   "simulator.scenario.table.description": undefined;
+  "simulator.scenario.table.describe": undefined;
+  "simulator.scenario.table.descriptionTitle": { row: string | number };
+  "simulator.scenario.table.descriptionHint": undefined;
   "simulator.scenario.table.addBelow": undefined;
   "simulator.scenario.table.duplicate": undefined;
   "simulator.scenario.table.delete": undefined;

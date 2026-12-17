@@ -68,7 +68,7 @@ The contract gets the id in `contractId`, otherwise the `recipient` all transact
 
 The scenario editor opens a scenario as a table; **JSON** in its toolbar shows the file itself, **Table** goes back.
 
-- One row per transaction: block (counted from 1, as in the simulator), sender, recipient, amount in SIGNA, message and description.
+- One row per transaction: block (counted from 1, as in the simulator), sender, recipient, amount in SIGNA, message, and a **?** for the description: hover over it to read the whole text, click it to edit it.
 - The message shows as pages of four numbers, the way the contract reads it. Click `dec` above a cell to show it as `hex` or `text`; what you type is read in that format. The first number shows the method's name from the contract's `#define`s, and the arrow next to it picks a method.
 - A `label` in `accounts` names an account wherever its id appears; the creator and the contract are named for you. An account with a `label` and no `balance` gets no starting balance.
 - `//` comment lines directly above a transaction are its description; editing the description rewrites those lines.

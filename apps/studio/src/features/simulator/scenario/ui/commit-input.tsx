@@ -72,39 +72,3 @@ export function CommitInput({
     />
   );
 }
-
-/** Multi-line text committed on blur (Enter makes a new line); Escape reverts. */
-export function CommitTextarea({
-  value,
-  onCommit,
-  disabled,
-  label,
-  placeholder,
-}: {
-  value: string;
-  onCommit: (value: string) => void;
-  disabled?: boolean;
-  label: string;
-  placeholder?: string;
-}) {
-  const [draft, setDraft] = useState<string | null>(null);
-  const shown = draft ?? value;
-  return (
-    <textarea
-      aria-label={label}
-      className={cn(CELL, "h-auto min-h-6 resize-y font-sans")}
-      rows={Math.max(1, shown.split("\n").length)}
-      value={shown}
-      placeholder={placeholder}
-      disabled={disabled}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={() => {
-        if (draft !== null && draft !== value) onCommit(draft);
-        setDraft(null);
-      }}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") setDraft(null);
-      }}
-    />
-  );
-}

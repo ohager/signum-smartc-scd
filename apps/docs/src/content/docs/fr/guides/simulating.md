@@ -68,7 +68,7 @@ Le contrat reçoit l'identifiant de `contractId`, sinon le `recipient` commun à
 
 L'éditeur de scénarios ouvre un scénario sous forme de tableau ; **JSON** dans sa barre d'outils affiche le fichier lui-même, **Tableau** y revient.
 
-- Une ligne par transaction : bloc (compté à partir de 1, comme dans le simulateur), expéditeur, destinataire, montant en SIGNA, message et description.
+- Une ligne par transaction : bloc (compté à partir de 1, comme dans le simulateur), expéditeur, destinataire, montant en SIGNA, message et un **?** pour la description : survolez-le pour lire tout le texte, cliquez dessus pour le modifier.
 - Le message s'affiche en pages de quatre nombres, comme le contrat le lit. Cliquez sur `dec` au-dessus d'une cellule pour l'afficher en `hex` ou en `text` ; ce que vous tapez est lu dans ce format. Le premier nombre affiche le nom de la méthode d'après les `#define` du contrat, et la flèche à côté choisit une méthode.
 - Un `label` dans `accounts` nomme un compte partout où son id apparaît ; le creator et le contrat sont déjà nommés. Un compte avec un `label` et sans `balance` ne reçoit pas de solde de départ.
 - Les lignes de commentaire `//` juste au-dessus d'une transaction sont sa description ; modifier la description réécrit ces lignes.
